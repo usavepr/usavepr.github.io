@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR · Shuttle en Vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{
+    --orange:#E1C130;
+    --anthracite:#141414;
+    --panel:#1E1E1E;
+    --line:#333;
+    --ok:#2ECC71;
+    --warn:#F1C40F;
+    --txt:#F5F5F5;
+    --muted:#9A9A9A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--anthracite);font-family:'Inter',sans-serif;color:var(--txt)}
+  body{display:flex;flex-direction:column}
+  header{
+    background:var(--panel);
+    border-bottom:3px solid var(--orange);
+    padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;letter-spacing:1px}
+  .logo span{color:var(--orange)}
+  .logo small{
+    display:block;font-family:'Inter',sans-serif;font-weight:600;
+    font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:2px;
+  }
+  .lang-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  #map{flex:1;min-height:44vh;background:#0e0e0e}
+  .sheet{
+    background:var(--panel);
+    border-top:1px solid var(--line);
+    padding:14px 16px 20px;
+    flex-shrink:0;
+    max-height:42vh;
+    overflow-y:auto;
+  }
+  .sheet-title{
+    font-size:12px;color:var(--muted);font-weight:700;
+    text-transform:uppercase;letter-spacing:1.5px;margin-bottom:4px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:blink 1.6s infinite}
+  @keyframes blink{50%{opacity:.35}}
+  .empty{
+    color:var(--muted);font-size:14px;line-height:1.6;padding:10px 0;
+  }
+  .shuttle-row{
+    display:flex;align-items:center;gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .shuttle-row:last-child{border-bottom:none}
+  .row-icon{
+    width:42px;height:42px;border-radius:50%;
+    background:var(--orange);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;flex-shrink:0;
+    border:2px solid #fff;
+  }
+  .row-info{flex:1;min-width:0}
+  .row-name{font-weight:800;font-size:16px;text-transform:capitalize}
+  .row-dir{color:var(--muted);font-size:13px;margin-top:2px}
+  .row-eta{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;font-size:40px;color:var(--orange);line-height:1;
+    text-align:right;min-width:60px;
+  }
+  .row-eta small{
+    display:block;font-family:'Inter',sans-serif;
+    font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.5px;
+  }
+  .note{
+    margin-top:10px;font-size:11px;color:var(--muted);line-height:1.5;
+  }
+  .paused{
+    position:fixed;inset:0;z-index:3000;
+    background:rgba(20,20,20,.96);
+    display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:24px;text-align:center;
+  }
+  .paused.show{display:flex}
+  .paused p{color:var(--muted);font-size:15px;line-height:1.6;max-width:300px}
+  .paused button{
+    background:var(--orange);border:none;color:#17181B;border-radius:12px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;
+    letter-spacing:1px;padding:13px 42px;cursor:pointer;
+  }
+  .pin-label{
+    background:rgba(20,20,20,.92);border:1px solid var(--line);
+    border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;
+    color:var(--txt);white-space:nowrap;
+  }
+  .cust-marker{position:relative}
+  .cust-marker .ring{
+    position:absolute;inset:-12px;border-radius:50%;
+    border:3px solid var(--orange);
+    animation:ring 2s infinite;
+  }
+  @keyframes ring{
+    0%{transform:scale(.5);opacity:1}
+    100%{transform:scale(1.4);opacity:0}
+  }
+  .cust-marker .van{
+    width:40px;height:40px;border-radius:50%;
+    background:var(--orange);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;border:3px solid #fff;
+    box-shadow:0 4px 14px rgba(0,0,0,.6);
+  }
+  .van-name{
+    position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    margin-top:5px;
+    background:rgba(20,20,20,.92);border:1px solid var(--orange);
+    border-radius:6px;padding:2px 8px;
+    font-size:11px;font-weight:800;color:var(--txt);
+    white-space:nowrap;text-transform:capitalize;
+  }
+  .leaflet-container{font-family:'Inter',sans-serif}
+  /* ---------- Request shuttle ---------- */
+  .req-area{margin-bottom:12px}
+  .req-btn{
+    width:100%;
+    background:var(--orange);border:none;color:#17181B;
+    border-radius:12px;padding:16px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;
+    font-size:22px;letter-spacing:1px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .req-btn:active{transform:scale(.98)}
+  .req-loc{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+  .req-q{font-size:13px;color:var(--muted);font-weight:600;text-align:center;margin-bottom:2px}
+  .req-loc button{
+    background:var(--panel);border:1px solid var(--orange);color:var(--txt);
+    border-radius:10px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;
+    font-family:'Inter',sans-serif;
+  }
+  .req-status{
+    border-radius:12px;padding:16px;text-align:center;line-height:1.5;
+  }
+  .req-status.pending{
+    background:rgba(241,196,15,.1);border:1px solid rgba(241,196,15,.4);
+    color:var(--warn);font-size:14px;font-weight:600;
+  }
+  .req-status.accepted{
+    background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.5);
+    color:var(--ok);
+  }
+  .req-status.accepted .big{
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;
+    font-size:30px;letter-spacing:1px;display:block;margin-bottom:4px;
+  }
+  .req-status.accepted small{color:var(--muted);font-size:13px;font-weight:600}
+  .spin{
+    display:inline-block;width:14px;height:14px;border:2px solid var(--warn);
+    border-top-color:transparent;border-radius:50%;
+    animation:spin 1s linear infinite;vertical-align:-2px;margin-right:8px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+.brandimg{height:1.6em;width:auto;vertical-align:middle;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"><small data-i18n="tag">SHUTTLE EN VIVO · ISLA VERDE</small></div>
+  <button class="lang-btn" id="langBtn">EN</button>
+</header>
+
+<div id="map"></div>
+
+<div class="sheet">
+  <div class="req-area">
+    <button class="req-btn" id="reqBtn">🚐 <span data-i18n="reqBtn">SOLICITAR SHUTTLE</span></button>
+    <div class="req-status" id="reqStatus" style="display:none"></div>
+  </div>
+  <div class="sheet-title"><div class="live-dot" id="liveDot"></div><span data-i18n="title">Shuttles en servicio</span></div>
+  <div id="list"><div class="empty" data-i18n="loading">Cargando...</div></div>
+  <div class="note" data-i18n="note">La ubicación se actualiza cada 10 segundos. Nuestro shuttle es gratuito entre el aeropuerto SJU y U-Save Isla Verde.</div>
+</div>
+
+<div class="paused" id="paused">
+  <div class="logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"></div>
+  <p data-i18n="pausedTxt">La actualización se pausó para ahorrar datos.</p>
+  <button id="resumeBtn" data-i18n="resume">REANUDAR</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ============================================================
+   Página PÚBLICA para clientes — sin PIN.
+   Usa consultas REST (no conexiones en vivo) para no consumir
+   el límite de conexiones simultáneas de Firebase.
+   ============================================================ */
+const REST_URL = window.HUB.firebase.databaseURL + "/shuttle-location/" + window.HUB.sucursal.codigo + ".json";
+const POLL_MS = 10000;          // consulta cada 10 s
+const AUTO_STOP_MIN = 30;       // pausa automática a los 30 min
+const STALE_AFTER_MS = 60000;   // 60 s sin señal → no se muestra
+const AVG_SPEED_KMH = 25;
+
+const BRANCH_COORDS  = window.HUB.sucursal.coords;   // config.js
+const AIRPORT_COORDS = window.HUB.sucursal.aeropuerto; // config.js
+
+/* ---------------- i18n ---------------- */
+const T = {
+  es:{tag:"SHUTTLE EN VIVO · ISLA VERDE", title:"Shuttles en servicio",
+      loading:"Cargando...",
+      none:"En este momento ningún shuttle está transmitiendo su ubicación. El servicio de shuttle opera continuamente — tu shuttle está en camino.",
+      toAirport:"→ Hacia el aeropuerto (SJU)", toBranch:"→ Hacia U-Save Isla Verde",
+      etaLbl:"MIN", arriving:"🏁",
+      note:"La ubicación se actualiza cada 10 segundos. Nuestro shuttle es gratuito entre el aeropuerto SJU y U-Save Isla Verde.",
+      pausedTxt:"La actualización se pausó para ahorrar datos.", resume:"REANUDAR",
+      reqBtn:"SOLICITAR SHUTTLE", reqWhere:"¿Dónde te encuentras?",
+      locAirport:"✈ Aeropuerto SJU", locBranch:"🏢 U-Save Isla Verde",
+      reqPending:"Solicitud enviada — notificando a nuestros choferes...",
+      reqAccepted:"¡VAMOS EN CAMINO!", reqAcceptedSub:"te está recogiendo — síguelo en el mapa",
+      reqTimeout:"Nuestros choferes están en ruta. Tu shuttle pasará pronto por el punto de recogida.",
+      branch:"U-Save Isla Verde", airport:"✈ Aeropuerto SJU"},
+  en:{tag:"LIVE SHUTTLE · ISLA VERDE", title:"Shuttles in service",
+      loading:"Loading...",
+      none:"No shuttle is broadcasting its location right now. Our shuttle service runs continuously — your shuttle is on its way.",
+      toAirport:"→ Heading to the airport (SJU)", toBranch:"→ Heading to U-Save Isla Verde",
+      etaLbl:"MIN", arriving:"🏁",
+      note:"Location updates every 10 seconds. Our shuttle is free between SJU airport and U-Save Isla Verde.",
+      pausedTxt:"Updates were paused to save data.", resume:"RESUME",
+      reqBtn:"REQUEST SHUTTLE", reqWhere:"Where are you?",
+      locAirport:"✈ SJU Airport", locBranch:"🏢 U-Save Isla Verde",
+      reqPending:"Request sent — notifying our drivers...",
+      reqAccepted:"ON OUR WAY!", reqAcceptedSub:"is coming to pick you up — follow the map",
+      reqTimeout:"Our drivers are on route. Your shuttle will stop by the pickup point shortly.",
+      branch:"U-Save Isla Verde", airport:"✈ SJU Airport"}
+};
+/* Página de clientes: inglés por defecto (mayoría turistas), con toggle a ES */
+let lang = localStorage.getItem("usave-lang-cust") || "en";
+function applyLang(){
+  document.getElementById("langBtn").textContent = lang === "es" ? "EN" : "ES";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(T[lang][k]) el.innerHTML = T[lang][k];
+  });
+  render();
+}
+document.getElementById("langBtn").onclick = ()=>{
+  lang = lang === "es" ? "en" : "es";
+  localStorage.setItem("usave-lang-cust", lang);
+  applyLang();
+};
+
+/* ---------------- Map ---------------- */
+const map = L.map("map", { zoomControl:false })
+  .setView([18.4402, -66.0103], 14);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+  attribution:'&copy; OpenStreetMap &copy; CARTO', maxZoom:19
+}).addTo(map);
+
+function labelIcon(text){
+  return L.divIcon({ className:"", html:`<div class="pin-label">${text}</div>`, iconAnchor:[0,0] });
+}
+L.circleMarker(BRANCH_COORDS,{radius:8,color:"#fff",weight:2,fillColor:"#E1C130",fillOpacity:1}).addTo(map);
+L.circleMarker(AIRPORT_COORDS,{radius:8,color:"#fff",weight:2,fillColor:"#555",fillOpacity:1}).addTo(map);
+const branchLbl  = L.marker([BRANCH_COORDS[0]+0.0011, BRANCH_COORDS[1]],{icon:labelIcon(T[lang].branch),interactive:false}).addTo(map);
+const airportLbl = L.marker([AIRPORT_COORDS[0]+0.0011, AIRPORT_COORDS[1]],{icon:labelIcon(T[lang].airport),interactive:false}).addTo(map);
+
+function shuttleIcon(name){
+  return L.divIcon({
+    className:"",
+    html:`<div class="cust-marker"><div class="ring"></div><div class="van">🚐</div><div class="van-name">${name}</div></div>`,
+    iconSize:[40,40], iconAnchor:[20,20]
+  });
+}
+
+/* ---------------- Polling REST ---------------- */
+const listEl = document.getElementById("list");
+const liveDot = document.getElementById("liveDot");
+const pausedEl = document.getElementById("paused");
+const markers = {};
+let shuttles = {};
+let pollTimer = null;
+let startedAt = Date.now();
+
+function haversineKm(a, b){
+  const R = 6371, toRad = d => d*Math.PI/180;
+  const dLat = toRad(b[0]-a[0]), dLng = toRad(b[1]-a[1]);
+  const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function esc(s){ return String(s || "").replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])); }
+
+async function poll(){
+  try{
+    const res = await fetch(REST_URL, {cache:"no-store"});
+    shuttles = await res.json() || {};
+    liveDot.style.background = "var(--ok)";
+  }catch(e){
+    liveDot.style.background = "var(--warn)";
+  }
+  render();
+}
+
+function render(){
+  const now = Date.now();
+  let rows = "";
+  const positions = [];
+  const seen = new Set();
+
+  for(const [id, s] of Object.entries(shuttles)){
+    if(!s || typeof s !== "object" || s.lat === undefined || s.lng === undefined) continue;
+    const age = s.updatedAt ? now - s.updatedAt : Infinity;
+    if(!s.active || age > STALE_AFTER_MS) continue;
+
+    seen.add(id);
+    const name = esc(s.name || id);
+    const pos = [s.lat, s.lng];
+    positions.push(pos);
+
+    if(!markers[id]){
+      markers[id] = L.marker(pos, {icon:shuttleIcon(name), zIndexOffset:1000}).addTo(map);
+    } else {
+      markers[id].setLatLng(pos);
+    }
+
+    const dest = s.direction === "branch" ? BRANCH_COORDS : AIRPORT_COORDS;
+    const distKm = haversineKm(pos, dest);
+    const spd = (s.speed && s.speed > 8) ? s.speed : AVG_SPEED_KMH;
+    const etaMin = Math.max(1, Math.round((distKm / spd) * 60));
+    const etaTxt = distKm < 0.15 ? T[lang].arriving : etaMin;
+    const dirTxt = s.direction === "branch" ? T[lang].toBranch : T[lang].toAirport;
+
+    rows += `
+      <div class="shuttle-row">
+        <div class="row-icon">🚐</div>
+        <div class="row-info">
+          <div class="row-name">${name}</div>
+          <div class="row-dir">${dirTxt}</div>
+        </div>
+        <div class="row-eta">${etaTxt}<small>${T[lang].etaLbl}</small></div>
+      </div>`;
+  }
+
+  /* quitar markers de shuttles que ya no transmiten */
+  for(const id of Object.keys(markers)){
+    if(!seen.has(id)){ map.removeLayer(markers[id]); delete markers[id]; }
+  }
+
+  listEl.innerHTML = rows || `<div class="empty">${T[lang].none}</div>`;
+
+  if(positions.length){
+    map.fitBounds(L.latLngBounds([...positions, BRANCH_COORDS, AIRPORT_COORDS]).pad(0.2), {animate:true, maxZoom:16});
+  }
+}
+
+function startPolling(){
+  stopPolling();
+  startedAt = Date.now();
+  poll();
+  pollTimer = setInterval(()=>{
+    if(Date.now() - startedAt > AUTO_STOP_MIN * 60000){ pause(); return; }
+    poll();
+  }, POLL_MS);
+}
+function stopPolling(){
+  if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+}
+function pause(){
+  stopPolling();
+  pausedEl.classList.add("show");
+}
+document.getElementById("resumeBtn").onclick = ()=>{
+  pausedEl.classList.remove("show");
+  startPolling();
+};
+
+/* pausa el polling cuando la página no está visible (ahorra datos del cliente) */
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "hidden"){ stopPolling(); }
+  else if(!pausedEl.classList.contains("show")){ startPolling(); }
+});
+
+applyLang();
+startPolling();
+
+/* ---------------- Solicitar shuttle ---------------- */
+const REQ_BASE = window.HUB.firebase.databaseURL + "/shuttle-requests/" + window.HUB.sucursal.codigo;
+const REQ_TIMEOUT_MIN = 10;     // sin aceptación en 10 min → mensaje tranquilizador
+const REQ_TTL_MIN = 15;         // una solicitud "viva" máximo 15 min al recargar
+
+const reqBtn = document.getElementById("reqBtn");
+const reqStatus = document.getElementById("reqStatus");
+let reqPollTimer = null;
+
+/* la solicitud siempre es desde el aeropuerto (recogida SJU → branch) */
+reqBtn.onclick = ()=>{
+  reqBtn.style.display = "none";
+  sendRequest("airport");
+};
+
+async function sendRequest(loc){
+  showPending();
+  try{
+    const res = await fetch(REQ_BASE + ".json", {
+      method:"POST",
+      body: JSON.stringify({ at: Date.now(), status:"pending", loc: loc })
+    });
+    const d = await res.json();
+    localStorage.setItem("usave-req-id", d.name);
+    localStorage.setItem("usave-req-at", Date.now());
+    startReqPoll(d.name, Date.now());
+  }catch(e){
+    resetReq();
+  }
+}
+
+function showPending(){
+  reqStatus.style.display = "block";
+  reqStatus.className = "req-status pending";
+  reqStatus.innerHTML = `<span class="spin"></span>${T[lang].reqPending}`;
+}
+function showAccepted(by){
+  reqStatus.style.display = "block";
+  reqStatus.className = "req-status accepted";
+  const driver = by ? `<b style="text-transform:capitalize">${esc(by)}</b> ` : "";
+  reqStatus.innerHTML = `<span class="big">🚐 ${T[lang].reqAccepted}</span><small>${driver}${T[lang].reqAcceptedSub}</small>`;
+  if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  /* limpiar a los 20 min */
+  setTimeout(resetReq, 20*60000);
+}
+function showTimeout(){
+  reqStatus.style.display = "block";
+  reqStatus.className = "req-status pending";
+  reqStatus.innerHTML = T[lang].reqTimeout;
+  setTimeout(resetReq, 5*60000);
+}
+function resetReq(){
+  if(reqPollTimer){ clearInterval(reqPollTimer); reqPollTimer = null; }
+  localStorage.removeItem("usave-req-id");
+  localStorage.removeItem("usave-req-at");
+  reqStatus.style.display = "none";
+  reqBtn.style.display = "flex";
+}
+
+function startReqPoll(id, since){
+  if(reqPollTimer) clearInterval(reqPollTimer);
+  reqPollTimer = setInterval(async ()=>{
+    if(Date.now() - since > REQ_TIMEOUT_MIN*60000){
+      clearInterval(reqPollTimer); reqPollTimer = null;
+      localStorage.removeItem("usave-req-id");
+      showTimeout();
+      return;
+    }
+    try{
+      const res = await fetch(`${REQ_BASE}/${id}.json`, {cache:"no-store"});
+      const r = await res.json();
+      if(r && r.status === "accepted"){
+        clearInterval(reqPollTimer); reqPollTimer = null;
+        showAccepted(r.by);
+      }
+    }catch(e){ /* reintenta en el próximo ciclo */ }
+  }, 4000);
+}
+
+/* restaurar solicitud viva si el cliente recarga la página */
+(function restoreReq(){
+  const id = localStorage.getItem("usave-req-id");
+  const at = +localStorage.getItem("usave-req-at") || 0;
+  if(!id || Date.now() - at > REQ_TTL_MIN*60000){ resetReq(); return; }
+  reqBtn.style.display = "none";
+  fetch(`${REQ_BASE}/${id}.json`, {cache:"no-store"})
+    .then(r=>r.json())
+    .then(r=>{
+      if(r && r.status === "accepted") showAccepted(r.by);
+      else if(r && r.status === "pending"){ showPending(); startReqPoll(id, at); }
+      else resetReq();
+    })
+    .catch(resetReq);
+})();
+</script>
+</body>
+</html>

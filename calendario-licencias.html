@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario de Licencias · U-Save PR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root{
+  --orange:#E1C130; --ink:#0E0E0E; --panel:#171717; --panel2:#1E1E1E; --line:#2C2C2C;
+  --txt:#F3F3F3; --muted:#9A9A9A; --ok:#26C281; --warn:#FFB020; --bad:#FF3B3B; --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--txt);font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit}
+input,select,textarea{font-family:inherit}
+body:not(.mgr) .mgronly{display:none!important}
+
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 18px;background:#111;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mark{font-family:'Archivo Black',sans-serif;font-size:20px;letter-spacing:-.03em;background:var(--orange);color:#000;padding:3px 9px 4px;border-radius:4px}
+.brand .t{font-size:15px;font-weight:700}
+.brand .t small{display:block;font-weight:400;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.spacer{flex:1}
+.btn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:8px 13px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:.15s}
+.btn:hover{border-color:#4a4a4a;background:#262626}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#0E0E0E}
+.btn.primary:hover{background:#ff7526;border-color:#ff7526}
+.btn.ghost{background:transparent}
+.btn.sm{padding:5px 9px;font-size:12px}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.sync{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:5px 10px;border:1px solid var(--line);border-radius:20px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync.on i{background:var(--ok)} .sync.off i{background:var(--bad)} .sync.local i{background:var(--warn)}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{background:#101010;border:none;color:var(--muted);padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.lang button.on{background:var(--orange);color:#000}
+
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px 18px 60px;align-items:start}
+@media(max-width:1080px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.card .hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.card .hd h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.card .bd{padding:14px}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.mnav{display:flex;align-items:center;gap:6px}
+.mnav .m{min-width:190px;text-align:center;font-size:17px;font-weight:700;text-transform:capitalize}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+select,input[type=text],input[type=password],input[type=date],input[type=number],textarea{background:#101010;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13px}
+select{cursor:pointer}
+
+.dow{display:grid;grid-template-columns:repeat(7,1fr);background:var(--panel2);border-bottom:1px solid var(--line)}
+.dow div{padding:7px 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cell{min-height:112px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 5px 6px;position:relative;cursor:pointer;transition:background .12s}
+.cell:nth-child(7n){border-right:none}
+.cell:hover{background:#1c1c1c}
+.cell.off{background:#131313;color:#555}
+.cell.today{box-shadow:inset 0 0 0 2px var(--orange)}
+.cell.blackout::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(135deg,var(--bad) 0 6px,transparent 6px 13px)}
+.cell.conflict{background:#241414}
+.cell.conflict:hover{background:#2b1717}
+.dnum{font-size:12px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.cell.today .dnum{color:var(--orange)}
+.cnt{font-size:9px;font-weight:700;padding:1px 5px;border-radius:20px;background:#333;color:#ddd}
+.cnt.hot{background:var(--bad);color:#fff}
+.chip{display:flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;padding:2px 5px;border-radius:5px;margin-bottom:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:3px solid}
+.chip.pend{border-style:dashed;border-width:1px 1px 1px 3px}
+.chip.den{opacity:.4;text-decoration:line-through}
+.chip .b{font-size:8px;opacity:.75;font-weight:700}
+.more{font-size:10px;color:var(--muted);padding-left:2px}
+
+.drop{border:2px dashed #3a3a3a;border-radius:var(--r);padding:22px 14px;text-align:center;cursor:pointer;transition:.15s;background:#131313}
+.drop:hover,.drop.hot{border-color:var(--orange);background:#1b1310}
+.drop .ic{font-size:26px;line-height:1}
+.drop b{display:block;margin-top:7px;font-size:13px}
+.drop span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+.list{max-height:340px;overflow:auto}
+.row{display:flex;gap:9px;padding:9px 12px;border-bottom:1px solid #242424;align-items:flex-start}
+.row:last-child{border-bottom:none}
+.row .dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:0 0 auto}
+.row .info{flex:1;min-width:0}
+.row .nm{font-weight:700;font-size:12.5px}
+.row .sub{font-size:11px;color:var(--muted)}
+.iconbtn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;padding:2px 4px;border-radius:5px}
+.iconbtn:hover{background:#2a2a2a;color:var(--txt)}
+.pill{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+.pill.aprobado{background:rgba(38,194,129,.16);color:var(--ok)}
+.pill.pendiente{background:rgba(255,176,32,.16);color:var(--warn)}
+.pill.denegado{background:rgba(255,59,59,.16);color:var(--bad)}
+.empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12.5px}
+.warnbox{padding:9px 11px;border-radius:8px;font-size:12px;margin-bottom:9px;border:1px solid}
+.warnbox.red{background:rgba(255,59,59,.09);border-color:rgba(255,59,59,.35);color:#ffb3b3}
+.warnbox.amber{background:rgba(255,176,32,.09);border-color:rgba(255,176,32,.35);color:#ffd894}
+.warnbox b{color:#fff}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1px solid var(--line);background:var(--panel2);position:sticky;top:0}
+td{padding:8px 10px;border-bottom:1px solid #232323;vertical-align:middle}
+tr:hover td{background:#1b1b1b}
+.thumb{width:34px;height:44px;object-fit:cover;border-radius:4px;border:1px solid var(--line);cursor:zoom-in;background:#000}
+
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:24px 16px;overflow:auto}
+.ov.on{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:100%;max-width:900px;overflow:hidden}
+.modal .hd{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.modal .hd h2{font-size:14px}
+.mbody{display:grid;grid-template-columns:270px minmax(0,1fr);gap:0}
+@media(max-width:760px){.mbody{grid-template-columns:1fr}}
+.mimg{background:#0a0a0a;border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:9px}
+.mimg img{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#000}
+.mimg textarea{width:100%;resize:vertical;line-height:1.5}
+.mform{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.fgrid.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){.fgrid,.fgrid.three{grid-template-columns:1fr}}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:#101010;border:none;color:var(--muted);padding:7px;font-size:12px;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--orange);color:#000}
+.datechips{display:flex;flex-wrap:wrap;gap:5px;min-height:26px}
+.dchip{background:#252525;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:600}
+.dchip.bo{border-color:rgba(255,59,59,.5);color:#ff9c9c}
+.dchip.cf{border-color:rgba(255,176,32,.6);color:var(--warn)}
+.foot{display:flex;gap:9px;padding:12px 16px;border-top:1px solid var(--line);background:var(--panel2);justify-content:flex-end;flex-wrap:wrap}
+.hint{font-size:11px;color:var(--muted)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lightbox.on{display:flex}
+.lightbox img{max-width:100%;max-height:100%;border-radius:8px}
+.lightbox pre{max-width:560px;max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:10px;padding:16px 18px;white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.55;cursor:auto}
+.dragover{position:fixed;inset:0;z-index:150;background:rgba(225,193,48,.14);border:4px dashed var(--orange);display:none;align-items:center;justify-content:center;pointer-events:none}
+.dragover.on{display:flex}
+.dragover div{background:#111;border:1px solid var(--orange);padding:18px 26px;border-radius:12px;font-size:17px;font-weight:700}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;border:1px solid var(--line);border-left:4px solid var(--orange);padding:11px 16px;border-radius:9px;z-index:300;font-size:13px;box-shadow:0 8px 26px rgba(0,0,0,.5);display:none;max-width:90vw}
+.toast.on{display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+details.set summary{cursor:pointer;font-size:12px;color:var(--muted);padding:6px 0}
+.banner{margin:0 18px 8px;padding:9px 12px;border-radius:8px;font-size:12px;background:rgba(255,176,32,.09);border:1px solid rgba(255,176,32,.35);color:#ffd894;display:none}
+.banner.on{display:block}
+@media print{
+  body{background:#fff;color:#000}
+  .top,.controls,.side,.noprint,.legend,.banner{display:none!important}
+  .wrap{grid-template-columns:1fr;padding:0}
+  .card{border-color:#bbb}
+  .cell{min-height:96px;border-color:#ccc}
+  .chip{border:1px solid #999!important;color:#000!important;background:#eee!important}
+  .dnum{color:#000}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <div class="mark">U-Save</div>
+    <div class="t"><span data-i18n="title">Calendario de Licencias</span><small>U-Save · Green Motion · Isla Verde Mall</small></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="sync local" id="syncPill"><i></i><span id="syncTxt">—</span></div>
+  <div class="lang">
+    <button id="langEs" class="on" onclick="setLang('es')">ES</button>
+    <button id="langEn" onclick="setLang('en')">EN</button>
+  </div>
+  <button class="btn primary mgronly" onclick="openNew()" data-i18n="newReq">+ Nueva solicitud</button>
+  <button class="btn" onclick="window.print()" data-i18n="print">Imprimir</button>
+  <button class="btn mgronly" onclick="exportJSON()" data-i18n="backup">Respaldo</button>
+  <button class="btn ghost mgronly" onclick="document.getElementById('importFile').click()" data-i18n="restore">Restaurar</button>
+  <button class="btn" id="lockBtn" onclick="toggleLock()"></button>
+  <input type="file" id="importFile" accept="application/json" hidden onchange="importJSON(this)">
+</div>
+
+<div class="banner" id="banner"></div>
+
+<div class="wrap">
+  <div>
+    <div class="card">
+      <div class="controls">
+        <div class="mnav">
+          <button class="btn sm" onclick="shiftMonth(-1)">‹</button>
+          <div class="m" id="mLabel"></div>
+          <button class="btn sm" onclick="shiftMonth(1)">›</button>
+          <button class="btn sm ghost" onclick="goToday()" data-i18n="today">Hoy</button>
+        </div>
+        <div class="spacer"></div>
+        <label class="f" data-i18n="branch">Sucursal
+          <select id="fBranch" onchange="render()">
+            <option value="" data-i18n="all">Todas</option>
+            <option value="IV">Isla Verde</option>
+            
+          </select>
+        </label>
+        <label class="f mgronly" data-i18n="type">Tipo
+          <select id="fType" onchange="render()"></select>
+        </label>
+        <label class="f" data-i18n="status">Estatus
+          <select id="fStatus" onchange="render()">
+            <option value="" data-i18n="all">Todos</option>
+            <option value="aprobado" data-i18n="approved">Aprobado</option>
+            <option value="pendiente" data-i18n="pending">Pendiente</option>
+            <option value="denegado" data-i18n="denied">Denegado</option>
+          </select>
+        </label>
+        <label class="f mgronly" data-i18n="alertFrom">Alerta desde
+          <select id="fThreshold" onchange="saveCfg();render()">
+            <option value="2">2</option><option value="3">3</option><option value="4">4</option>
+          </select>
+        </label>
+      </div>
+      <div class="dow" id="dow"></div>
+      <div class="grid" id="grid"></div>
+      <div class="legend">
+        <span><i style="background:var(--ok)"></i><span data-i18n="approved">Aprobado</span></span>
+        <span><i style="background:var(--warn);border:1px dashed #fff"></i><span data-i18n="pending">Pendiente</span></span>
+        <span><i style="background:#2b1717;border:1px solid var(--bad)"></i><span data-i18n="lgOverlap">Día con solape</span></span>
+        <span><i style="background:repeating-linear-gradient(135deg,#FF3B3B 0 3px,#333 3px 6px)"></i><span data-i18n="lgPeak">Temporada alta</span></span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="hd"><h2 data-i18n="tblTitle">Solicitudes registradas</h2><div class="spacer"></div>
+        <input type="text" id="q" data-i18n-ph="search" placeholder="Buscar empleado…" oninput="render()" style="width:170px">
+        <button class="btn sm mgronly" onclick="exportCSV()">CSV</button>
+      </div>
+      <div style="max-height:430px;overflow:auto">
+        <table>
+          <thead><tr>
+            <th class="mgronly"></th>
+            <th data-i18n="thEmp">Empleado</th><th data-i18n="thBr">Suc.</th>
+            <th data-i18n="thType">Tipo</th><th data-i18n="thDates">Fechas</th>
+            <th data-i18n="thDays">Días</th><th class="mgronly" data-i18n="thHrs">Hrs</th>
+            <th data-i18n="thBack">Regresa</th><th data-i18n="status">Estatus</th><th class="mgronly"></th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="side" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card mgronly">
+      <div class="bd">
+        <div class="drop" id="drop">
+          <div class="ic">🖼️</div>
+          <b data-i18n="dropTitle">Arrastra la solicitud aquí</b>
+          <span data-i18n="dropSub">Foto o captura del formulario. También puedes pegar con Ctrl+V o hacer clic para buscarla.</span>
+        </div>
+        <input type="file" id="file" accept="image/*" hidden>
+        <button class="btn sm ghost" style="width:100%;justify-content:center;margin-top:9px" onclick="openNew('txt')" data-i18n="writeText">✍️ Escribir o pegar el texto</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2 id="conflictTitle"></h2></div>
+      <div id="conflicts" class="list"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2 data-i18n="upTitle">Próximas licencias</h2></div>
+      <div id="upcoming" class="list"></div>
+    </div>
+
+    <div class="card">
+      <div class="hd"><h2 data-i18n="totTitle">Días por empleado</h2><div class="spacer"></div>
+        <select id="yearSel" onchange="render()" style="padding:3px 6px;font-size:12px"></select></div>
+      <div id="totals" class="list"></div>
+    </div>
+
+    <div class="card mgronly">
+      <div class="hd"><h2 data-i18n="stTitle">Almacenamiento</h2></div>
+      <div class="bd" style="display:flex;flex-direction:column;gap:10px">
+        <div id="stStatus" class="hint"></div>
+        <button class="btn sm" id="btnPersist" onclick="requestPersist()" style="justify-content:center" data-i18n="stPersist">🔒 Activar guardado permanente</button>
+        <label class="f" data-i18n="stPurgeImg">Borrar la foto cuando la licencia pasó hace
+          <select id="cfgPurgeImg" onchange="saveCfg();autoClean(false)">
+            <option value="0" data-i18n="never">Nunca</option><option value="3">3</option>
+            <option value="6">6</option><option value="12">12</option>
+          </select>
+        </label>
+        <label class="f" data-i18n="stPurgeRec">Borrar el registro completo cuando pasó hace
+          <select id="cfgPurgeRec" onchange="saveCfg()">
+            <option value="0" data-i18n="never">Nunca</option><option value="12">12</option>
+            <option value="24">24</option><option value="36">36</option>
+          </select>
+        </label>
+        <button class="btn sm ghost" onclick="autoClean(false)" style="justify-content:center" data-i18n="cleanNow">Limpiar ahora</button>
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);cursor:pointer">
+          <input type="checkbox" id="cfgHide" onchange="setHideReason(this.checked)" style="margin-top:2px">
+          <span data-i18n="hideReason">Ocultarle a los empleados el motivo de la licencia</span>
+        </label>
+        <div class="hint" data-i18n="stHint">La foto es lo pesado; el registro pesa casi nada.</div>
+      </div>
+    </div>
+
+    <div class="card mgronly">
+      <div class="bd">
+        <details class="set">
+          <summary data-i18n="aiTitle">⚙️ Lectura automática con IA (opcional)</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <div class="hint" data-i18n="aiHint">La llave queda solo en este navegador.</div>
+            <input type="text" id="apiKey" placeholder="sk-ant-…" onchange="saveCfg()">
+            <input type="text" id="apiModel" placeholder="claude-sonnet-5" onchange="saveCfg()">
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- request modal -->
+<div class="ov" id="ov">
+  <div class="modal">
+    <div class="hd"><h2 id="mTitle"></h2><div class="spacer"></div><button class="iconbtn" onclick="closeModal()" style="font-size:18px">✕</button></div>
+    <div class="mbody">
+      <div class="mimg">
+        <div class="seg">
+          <button id="srcImg" class="on" onclick="setSrc('img')" data-i18n="tabImg">Imagen</button>
+          <button id="srcTxt" onclick="setSrc('txt')" data-i18n="tabTxt">Texto</button>
+        </div>
+        <div id="paneImg" style="display:flex;flex-direction:column;gap:9px">
+          <img id="mPreview" style="display:none" onclick="lightbox(this.src)">
+          <div id="mNoImg" class="drop" style="padding:26px 10px" onclick="document.getElementById('file2').click()">
+            <div class="ic">📄</div><b data-i18n="noImg">Sin imagen</b><span data-i18n="noImgSub">Arrastra la solicitud o haz clic</span>
+          </div>
+          <button class="btn sm" id="btnAI" onclick="readWithAI()" style="display:none" data-i18n="aiRead">⚡ Leer solicitud</button>
+          <button class="btn sm ghost" onclick="document.getElementById('file2').click()" data-i18n="changeImg">Cambiar imagen</button>
+          <input type="file" id="file2" accept="image/*" hidden>
+        </div>
+        <div id="paneTxt" style="display:none;flex-direction:column;gap:9px">
+          <textarea id="iRaw" rows="10" data-i18n-ph="rawPh"></textarea>
+          <button class="btn sm primary" style="justify-content:center" onclick="parseAndFill()" data-i18n="parse">Analizar texto</button>
+          <div class="hint" data-i18n="parseHint">Verifica siempre las fechas detectadas antes de guardar.</div>
+        </div>
+      </div>
+      <div class="mform">
+        <div class="fgrid">
+          <label class="f" data-i18n="thEmp">Empleado
+            <input type="text" id="iName" list="roster"><datalist id="roster"></datalist>
+          </label>
+          <label class="f" data-i18n="branch">Sucursal
+            <select id="iBranch"><option value="IV">Isla Verde</option></select>
+          </label>
+        </div>
+        <div>
+          <label class="f" style="margin-bottom:6px" data-i18n="howDates">Cómo entras las fechas</label>
+          <div class="seg">
+            <button id="segRange" class="on" onclick="setMode('range')" data-i18n="modeRange">Rango</button>
+            <button id="segList" onclick="setMode('list')" data-i18n="modeList">Días sueltos</button>
+          </div>
+        </div>
+        <div id="modeRange" class="fgrid">
+          <label class="f" data-i18n="from">Desde<input type="date" id="iFrom" onchange="recalc()"></label>
+          <label class="f" data-i18n="to">Hasta<input type="date" id="iTo" onchange="recalc()"></label>
+        </div>
+        <div id="modeList" style="display:none">
+          <label class="f" data-i18n="daysReq">Días solicitados<input type="text" id="iList" placeholder="9-24, 9-25, 9-26" oninput="recalc()"></label>
+          <div class="hint" style="margin-top:4px"><span data-i18n="yearHint">Año base</span>
+            <select id="iYear" onchange="recalc()" style="padding:2px 5px;font-size:12px"></select>
+          </div>
+        </div>
+        <div>
+          <label class="f" style="margin-bottom:5px"><span data-i18n="detected">Fechas detectadas</span> <span id="dCount" style="color:var(--txt)"></span></label>
+          <div class="datechips" id="dChips"></div>
+        </div>
+        <div id="alerts"></div>
+        <div class="fgrid three">
+          <label class="f" data-i18n="type">Tipo<select id="iType"></select></label>
+          <label class="f" data-i18n="thHrs">Horas<input type="number" id="iHours" min="0" step="1"></label>
+          <label class="f" data-i18n="backAt">Regresa<input type="date" id="iBack"></label>
+        </div>
+        <div class="fgrid">
+          <label class="f" data-i18n="status">Estatus
+            <select id="iStatus">
+              <option value="pendiente" data-i18n="pending">Pendiente</option>
+              <option value="aprobado" data-i18n="approved">Aprobado</option>
+              <option value="denegado" data-i18n="denied">Denegado</option>
+            </select>
+          </label>
+          <label class="f" data-i18n="specify">Especifique<input type="text" id="iSpec"></label>
+        </div>
+        <label class="f" data-i18n="notes">Comentarios de gerencia<textarea id="iNotes" rows="2"></textarea></label>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn ghost" id="btnDel" onclick="delCurrent()" style="margin-right:auto;display:none" data-i18n="delete">Eliminar</button>
+      <button class="btn" onclick="closeModal()" data-i18n="cancel">Cancelar</button>
+      <button class="btn primary" onclick="saveReq()" data-i18n="save">Guardar solicitud</button>
+    </div>
+  </div>
+</div>
+
+<!-- day modal -->
+<div class="ov" id="ovDay">
+  <div class="modal" style="max-width:460px">
+    <div class="hd"><h2 id="dTitle"></h2><div class="spacer"></div><button class="iconbtn" onclick="document.getElementById('ovDay').classList.remove('on')" style="font-size:18px">✕</button></div>
+    <div id="dBody" class="list" style="max-height:60vh"></div>
+    <div class="foot"><button class="btn ghost" onclick="document.getElementById('ovDay').classList.remove('on')" data-i18n="close">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- pin modal -->
+<div class="ov" id="ovPin">
+  <div class="modal" style="max-width:340px">
+    <div class="hd"><h2 data-i18n="mgrAccess">Acceso de gerencia</h2></div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="hint" data-i18n="pinHint">Entra el PIN del Hub para registrar y aprobar licencias.</div>
+      <input type="password" id="pinIn" inputmode="numeric" placeholder="••••" onkeydown="if(event.key==='Enter')checkPin()">
+      <div id="pinErr" class="warnbox red" style="display:none"></div>
+    </div>
+    <div class="foot">
+      <button class="btn" onclick="document.getElementById('ovPin').classList.remove('on')" data-i18n="cancel">Cancelar</button>
+      <button class="btn primary" onclick="checkPin()" data-i18n="enter">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="lightbox" id="lb" onclick="this.classList.remove('on')"><img id="lbImg"><pre id="lbTxt" style="display:none"></pre></div>
+<div class="dragover" id="dragover"><div data-i18n="dropNow">Suelta la solicitud aquí</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   U-Save PR — Calendario de Licencias (Hub)
+   Lectura pública para el equipo · edición tras PIN (config.js)
+   Sync en tiempo real vía Firebase Realtime Database
+   ============================================================ */
+
+/* >>> PEGA AQUÍ LA MISMA CONFIGURACIÓN DE FIREBASE QUE USAN LOS DEMÁS
+       ARCHIVOS DEL HUB (queue-agent.html / review-race.html) <<< */
+const FB=window.HUB.firebase;
+const FB_ROOT='licencias';
+const PIN_HASH=window.HUB.pinHash;
+const PIN_LS='usave_hub_pin_ok';
+
+const TIPOS=['Vacaciones','Enfermedad','Enfermedad Familiar','Maternidad','SINOT','Fondo','FMLA','Jurado','Sin paga','Otra'];
+const TIPOS_EN={'Vacaciones':'Vacation','Enfermedad':'Sick','Enfermedad Familiar':'Family sick','Maternidad':'Maternity','SINOT':'SINOT','Fondo':'Fondo','FMLA':'FMLA','Jurado':'Jury duty','Sin paga':'Unpaid','Otra':'Other'};
+
+/* Roster de U-Save: [nombre, sucursal]. PENDIENTE: llenar con el equipo de U-Save.
+   Ej.: ['Nombre Apellido','IV'], */
+const ROSTER=[];
+
+const KEY='usave_licencias_v1', CFGKEY='usave_licencias_cfg';
+let DB=[], CFG={threshold:2,apiKey:'',apiModel:'claude-sonnet-5',purgeImg:6,purgeRec:0,lastBackup:null};
+let SHARED={hideReason:true};
+let cur=null, curImg=null, mode='range', srcMode='img', ROLE='view', LANG='es';
+let view=new Date(); view.setDate(1);
+let fbSol=null, fbFotos=null, fbCfg=null;
+
+/* ---------- idioma ---------- */
+const I18N={
+ es:{title:'Calendario de Licencias',newReq:'+ Nueva solicitud',print:'Imprimir',backup:'Respaldo',restore:'Restaurar',
+  today:'Hoy',branch:'Sucursal',type:'Tipo',status:'Estatus',all:'Todas',alertFrom:'Alerta desde',
+  approved:'Aprobado',pending:'Pendiente',denied:'Denegado',lgOverlap:'Día con solape',lgPeak:'Temporada alta',
+  tblTitle:'Solicitudes registradas',search:'Buscar empleado…',thEmp:'Empleado',thBr:'Suc.',thType:'Tipo',
+  thDates:'Fechas',thDays:'Días',thHrs:'Horas',thBack:'Regresa',
+  dropTitle:'Arrastra la solicitud aquí',dropSub:'Foto o captura del formulario. También puedes pegar con Ctrl+V o hacer clic.',
+  writeText:'✍️ Escribir o pegar el texto',upTitle:'Próximas licencias',totTitle:'Días por empleado',
+  stTitle:'Almacenamiento',stPersist:'🔒 Activar guardado permanente',stPurgeImg:'Borrar la foto pasados (meses)',
+  stPurgeRec:'Borrar el registro pasados (meses)',cleanNow:'Limpiar ahora',never:'Nunca',
+  hideReason:'Ocultarle a los empleados el motivo de la licencia',
+  stHint:'La foto es lo pesado; el registro pesa casi nada. Lo normal es borrar fotos viejas y conservar el historial.',
+  aiTitle:'⚙️ Lectura automática con IA (opcional)',aiHint:'La llave queda solo en este navegador.',
+  tabImg:'Imagen',tabTxt:'Texto',noImg:'Sin imagen',noImgSub:'Arrastra la solicitud o haz clic',
+  aiRead:'⚡ Leer solicitud',changeImg:'Cambiar imagen',parse:'Analizar texto',
+  parseHint:'Entiende 9-24, "3 al 7 de noviembre", "return 9-27", horas y tipo. Verifica antes de guardar.',
+  rawPh:'Ejemplo:\nMadeline — 9-24, 9-25, 9-26, return 9-27, family reunion, 24 horas',
+  howDates:'Cómo entras las fechas',modeRange:'Rango',modeList:'Días sueltos',from:'Desde',to:'Hasta',
+  daysReq:'Días solicitados',yearHint:'Año base',detected:'Fechas detectadas',backAt:'Regresa',
+  specify:'Especifique',notes:'Comentarios de gerencia',save:'Guardar solicitud',cancel:'Cancelar',
+  delete:'Eliminar',close:'Cerrar',dropNow:'Suelta la solicitud aquí',
+  mgrAccess:'Acceso de gerencia',pinHint:'Entra el PIN del Hub para registrar y aprobar licencias.',enter:'Entrar',
+  pinBad:'PIN incorrecto.',lockIn:'🔑 Gerencia',lockOut:'🔓 Salir de gerencia',
+  newTitle:'Nueva solicitud',editTitle:'Editar solicitud',viewTitle:'Detalle de la licencia',
+  overlap:'Días con solape',noOverlap:'Ningún día futuro tiene {n} o más personas fuera.',
+  noUpcoming:'No hay licencias futuras registradas.',noTotals:'Sin días aprobados en {y}.',
+  noRows:'Todavía no hay solicitudes.',nobody:'Nadie fuera este día.',addHere:'+ Registrar licencia este día',
+  leave:'Licencia',days:'días',syncOn:'En vivo',syncOff:'Sin conexión',syncLocal:'Solo este equipo',
+  bannerLocal:'Modo local: falta la configuración de Firebase, así que el equipo no ve estos datos todavía.',
+  needPin:'Entra como gerencia para hacer cambios.'},
+ en:{title:'Leave Calendar',newReq:'+ New request',print:'Print',backup:'Backup',restore:'Restore',
+  today:'Today',branch:'Branch',type:'Type',status:'Status',all:'All',alertFrom:'Alert from',
+  approved:'Approved',pending:'Pending',denied:'Denied',lgOverlap:'Overlap day',lgPeak:'Peak season',
+  tblTitle:'Requests on file',search:'Search employee…',thEmp:'Employee',thBr:'Br.',thType:'Type',
+  thDates:'Dates',thDays:'Days',thHrs:'Hours',thBack:'Returns',
+  dropTitle:'Drop the request form here',dropSub:'Photo or screenshot of the form. You can also paste with Ctrl+V or click.',
+  writeText:'✍️ Type or paste the text',upTitle:'Upcoming leave',totTitle:'Days per employee',
+  stTitle:'Storage',stPersist:'🔒 Turn on permanent storage',stPurgeImg:'Delete the photo after (months)',
+  stPurgeRec:'Delete the record after (months)',cleanNow:'Clean now',never:'Never',
+  hideReason:'Hide the leave reason from employees',
+  stHint:'The photo is the heavy part; the record is tiny. Usually you delete old photos and keep the history.',
+  aiTitle:'⚙️ Automatic AI reading (optional)',aiHint:'The key stays in this browser only.',
+  tabImg:'Image',tabTxt:'Text',noImg:'No image',noImgSub:'Drop the form or click',
+  aiRead:'⚡ Read the form',changeImg:'Change image',parse:'Parse text',
+  parseHint:'Understands 9-24, "Nov 3 to 7", "return 9-27", hours and type. Check before saving.',
+  rawPh:'Example:\nMadeline — 9-24, 9-25, 9-26, return 9-27, family reunion, 24 hours',
+  howDates:'How you enter the dates',modeRange:'Range',modeList:'Separate days',from:'From',to:'To',
+  daysReq:'Days requested',yearHint:'Base year',detected:'Dates detected',backAt:'Returns',
+  specify:'Specify',notes:'Management comments',save:'Save request',cancel:'Cancel',
+  delete:'Delete',close:'Close',dropNow:'Drop the form here',
+  mgrAccess:'Manager access',pinHint:'Enter the Hub PIN to file and approve leave.',enter:'Enter',
+  pinBad:'Wrong PIN.',lockIn:'🔑 Manager',lockOut:'🔓 Log out',
+  newTitle:'New request',editTitle:'Edit request',viewTitle:'Leave detail',
+  overlap:'Overlap days',noOverlap:'No upcoming day has {n} or more people out.',
+  noUpcoming:'No upcoming leave on file.',noTotals:'No approved days in {y}.',
+  noRows:'No requests yet.',nobody:'Nobody out this day.',addHere:'+ File leave for this day',
+  leave:'Leave',days:'days',syncOn:'Live',syncOff:'Offline',syncLocal:'This device only',
+  bannerLocal:'Local mode: the Firebase config is missing, so the team cannot see this data yet.',
+  needPin:'Log in as manager to make changes.'}
+};
+const t=(k,v)=>{let s=(I18N[LANG]||I18N.es)[k]||k; if(v)Object.keys(v).forEach(x=>s=s.replace('{'+x+'}',v[x])); return s;};
+const MESES={es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+             en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const DOW={es:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+
+function setLang(l){
+  LANG=l; localStorage.setItem('usave_lang',l);
+  document.documentElement.lang=l;
+  document.getElementById('langEs').classList.toggle('on',l==='es');
+  document.getElementById('langEn').classList.toggle('on',l==='en');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n, s=t(k);
+    if(el.tagName==='LABEL'){ const first=[...el.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+      if(first) first.textContent=s; else el.prepend(document.createTextNode(s)); }
+    else el.textContent=s;
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>el.placeholder=t(el.dataset.i18nPh));
+  document.getElementById('dow').innerHTML=DOW[l].map(d=>`<div>${d}</div>`).join('');
+  const it=document.getElementById('iType'), ft=document.getElementById('fType');
+  const iv=it.value, fv=ft.value;
+  it.innerHTML=TIPOS.map(x=>`<option value="${x}">${l==='en'?TIPOS_EN[x]:x}</option>`).join('');
+  ft.innerHTML=`<option value="">${t('all')}</option>`+TIPOS.map(x=>`<option value="${x}">${l==='en'?TIPOS_EN[x]:x}</option>`).join('');
+  it.value=iv||'Vacaciones'; ft.value=fv;
+  document.getElementById('lockBtn').textContent=ROLE==='mgr'?t('lockOut'):t('lockIn');
+  render(); storageInfo();
+}
+const tipoTxt=x=>LANG==='en'?(TIPOS_EN[x]||x):x;
+
+/* ---------- fechas ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseISO=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmtShort=s=>{const d=parseISO(s);return pad(d.getMonth()+1)+'/'+pad(d.getDate())};
+const fmtLong=s=>{const d=parseISO(s);return LANG==='en'?MESES.en[d.getMonth()]+' '+d.getDate()+', '+d.getFullYear():d.getDate()+' de '+MESES.es[d.getMonth()]+' '+d.getFullYear()};
+const todayISO=iso(new Date());
+function easter(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,
+  f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,
+  i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+  mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;
+  return new Date(y,mo-1,da);
+}
+function blackout(s){
+  const d=parseISO(s), y=d.getFullYear(), m=d.getMonth()+1, day=d.getDate();
+  if(m===7||(m===8&&day<=10)) return LANG==='en'?'Peak season (Jul 1 – Aug 10)':'Temporada alta (1 jul – 10 ago)';
+  if((m===12&&day>=15)||(m===1&&day<=10)) return LANG==='en'?'Peak season (Dec 15 – Jan 10)':'Temporada alta (15 dic – 10 ene)';
+  const e=easter(y), palm=new Date(y,e.getMonth(),e.getDate()-7);
+  if(d>=palm&&d<=e) return LANG==='en'?'Holy Week':'Semana Santa';
+  return null;
+}
+function colorFor(name){let h=0;const n=(name||'').toLowerCase();for(let i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;return `hsl(${h} 62% 58%)`}
+
+/* ---------- IndexedDB ---------- */
+let idb=null;
+function openIDB(){return new Promise(res=>{
+  try{
+    if(typeof indexedDB==='undefined')return res(null);
+    const r=indexedDB.open('usave_licencias',1);
+    r.onupgradeneeded=e=>{const db=e.target.result;if(!db.objectStoreNames.contains('imgs'))db.createObjectStore('imgs')};
+    r.onsuccess=e=>{idb=e.target.result;res(idb)};
+    r.onerror=()=>res(null); r.onblocked=()=>res(null);
+  }catch(e){res(null)}
+})}
+function putImgLocal(id,data){return new Promise(res=>{try{if(!idb||!data)return res();const t=idb.transaction('imgs','readwrite');t.objectStore('imgs').put(data,id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
+function getImgLocal(id){return new Promise(res=>{try{if(!idb)return res(null);const t=idb.transaction('imgs','readonly');const q=t.objectStore('imgs').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function delImgLocal(id){return new Promise(res=>{try{if(!idb)return res();const t=idb.transaction('imgs','readwrite');t.objectStore('imgs').delete(id);t.oncomplete=()=>res();t.onerror=()=>res()}catch(e){res()}})}
+async function getImg(id){
+  const local=await getImgLocal(id); if(local) return local;
+  if(fbFotos){ try{ const s=await fbFotos.child(id).get(); const v=s.val(); if(v){putImgLocal(id,v);return v} }catch(e){} }
+  return null;
+}
+async function putImg(id,data){ await putImgLocal(id,data); if(fbFotos&&data){ try{ await fbFotos.child(id).set(data) }catch(e){} } }
+async function delImg(id){ await delImgLocal(id); if(fbFotos){ try{ await fbFotos.child(id).remove() }catch(e){} } }
+
+/* ---------- persistencia local ---------- */
+function load(){
+  try{DB=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){DB=[]}
+  try{Object.assign(CFG,JSON.parse(localStorage.getItem(CFGKEY)||'{}'))}catch(e){}
+  document.getElementById('fThreshold').value=CFG.threshold;
+  document.getElementById('apiKey').value=CFG.apiKey||'';
+  document.getElementById('apiModel').value=CFG.apiModel||'claude-sonnet-5';
+  document.getElementById('cfgPurgeImg').value=CFG.purgeImg;
+  document.getElementById('cfgPurgeRec').value=CFG.purgeRec;
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){toast('No se pudo guardar local. Baja un respaldo.')}
+}
+function saveCfg(){
+  CFG.threshold=+document.getElementById('fThreshold').value;
+  CFG.apiKey=document.getElementById('apiKey').value.trim();
+  CFG.apiModel=document.getElementById('apiModel').value.trim()||'claude-sonnet-5';
+  CFG.purgeImg=+document.getElementById('cfgPurgeImg').value;
+  CFG.purgeRec=+document.getElementById('cfgPurgeRec').value;
+  localStorage.setItem(CFGKEY,JSON.stringify(CFG));
+  document.getElementById('btnAI').style.display=CFG.apiKey&&curImg?'':'none';
+}
+
+/* ---------- Firebase ---------- */
+function setSync(s){
+  const p=document.getElementById('syncPill');
+  p.className='sync '+s;
+  document.getElementById('syncTxt').textContent=s==='on'?t('syncOn'):s==='off'?t('syncOff'):t('syncLocal');
+}
+function initFB(){
+  const b=document.getElementById('banner');
+  if(!FB.apiKey||!window.firebase){
+    setSync('local'); b.textContent=t('bannerLocal'); b.classList.add('on'); return;
+  }
+  try{
+    firebase.initializeApp(FB);
+    const db=firebase.database();
+    fbSol=db.ref(FB_ROOT+'/solicitudes'); fbFotos=db.ref(FB_ROOT+'/fotos'); fbCfg=db.ref(FB_ROOT+'/config');
+    db.ref('.info/connected').on('value',s=>setSync(s.val()?'on':'off'));
+    fbSol.on('value',s=>{
+      const v=s.val()||{}; DB=Object.keys(v).map(k=>v[k]).filter(r=>r&&r.fechas&&r.fechas.length);
+      save(); render(); storageInfo();
+    });
+    fbCfg.on('value',s=>{
+      const v=s.val()||{}; SHARED.hideReason=v.hideReason!==false;
+      document.getElementById('cfgHide').checked=SHARED.hideReason; render();
+    });
+  }catch(e){ setSync('local'); b.textContent=t('bannerLocal'); b.classList.add('on'); }
+}
+async function pushRec(rec){ if(fbSol){ try{ await fbSol.child(rec.id).set(rec) }catch(e){ toast('No se pudo sincronizar; quedó guardado local.') } } }
+async function pullRec(id){ if(fbSol){ try{ await fbSol.child(id).remove() }catch(e){} } }
+function setHideReason(v){
+  SHARED.hideReason=v;
+  if(fbCfg) fbCfg.child('hideReason').set(v); 
+  render();
+}
+const canSeeReason=()=>ROLE==='mgr'||!SHARED.hideReason;
+
+/* ---------- PIN ---------- */
+async function sha(s){
+  try{
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+    return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }catch(e){ return '' }
+}
+function toggleLock(){
+  if(ROLE==='mgr'){ ROLE='view'; localStorage.removeItem(PIN_LS); applyRole(); return; }
+  document.getElementById('pinErr').style.display='none';
+  document.getElementById('pinIn').value='';
+  document.getElementById('ovPin').classList.add('on');
+  setTimeout(()=>document.getElementById('pinIn').focus(),60);
+}
+async function checkPin(){
+  const v=document.getElementById('pinIn').value.trim();
+  if(await sha(v)===PIN_HASH){
+    ROLE='mgr'; localStorage.setItem(PIN_LS,'1');
+    document.getElementById('ovPin').classList.remove('on'); applyRole();
+  }else{
+    const e=document.getElementById('pinErr'); e.textContent=t('pinBad'); e.style.display='';
+  }
+}
+function applyRole(){
+  document.body.classList.toggle('mgr',ROLE==='mgr');
+  document.getElementById('lockBtn').textContent=ROLE==='mgr'?t('lockOut'):t('lockIn');
+  render(); storageInfo();
+}
+
+/* ---------- toast ---------- */
+let tT;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>el.classList.remove('on'),3600)}
+
+/* ---------- almacenamiento ---------- */
+function monthsAgo(n){const d=new Date();d.setMonth(d.getMonth()-n);d.setHours(0,0,0,0);return iso(d)}
+async function storageInfo(){
+  const el=document.getElementById('stStatus'), btn=document.getElementById('btnPersist');
+  if(!el)return;
+  let persisted=false,use=0,quota=0;
+  try{ if(navigator.storage){
+    if(navigator.storage.persisted) persisted=await navigator.storage.persisted();
+    if(navigator.storage.estimate){const e=await navigator.storage.estimate();use=e.usage||0;quota=e.quota||0}
+  }}catch(e){}
+  const mb=n=>n>=1073741824?(n/1073741824).toFixed(1)+' GB':(n/1048576).toFixed(1)+' MB';
+  const imgs=DB.filter(r=>r.tieneImg).length;
+  el.innerHTML=`<div style="color:${persisted?'var(--ok)':'var(--warn)'};font-weight:700;font-size:12px">${persisted?'✓ '+(LANG==='en'?'Permanent storage on':'Guardado permanente activo'):'⚠ '+(LANG==='en'?'Normal storage':'Guardado normal')}</div>
+    <div style="margin-top:4px">${DB.length} ${LANG==='en'?'requests':'solicitudes'} · ${imgs} ${LANG==='en'?'with photo':'con foto'}${quota?` · ${mb(use)} / ${mb(quota)}`:''}</div>
+    ${CFG.lastBackup?`<div style="margin-top:3px;color:${(Date.now()-new Date(CFG.lastBackup))/864e5>30?'var(--warn)':'var(--muted)'}">${LANG==='en'?'Last backup':'Último respaldo'}: ${CFG.lastBackup.slice(0,10)}</div>`:`<div style="margin-top:3px;color:var(--warn)">${LANG==='en'?'No backup downloaded yet':'Todavía no has bajado un respaldo'}</div>`}`;
+  btn.style.display=persisted?'none':'';
+}
+async function requestPersist(quiet){
+  if(!navigator.storage||!navigator.storage.persist){ if(!quiet)toast(LANG==='en'?'This browser has no permanent mode.':'Este navegador no ofrece el modo permanente.'); return storageInfo(); }
+  let ok=false; try{ ok=await navigator.storage.persist() }catch(e){}
+  if(!quiet) toast(ok?(LANG==='en'?'Permanent storage on.':'Guardado permanente activado.')
+    :(LANG==='en'?'Denied for now. Bookmark the page and try again.':'Denegado por ahora. Añade la página a favoritos y vuelve a intentarlo.'));
+  storageInfo();
+}
+async function autoClean(silent){
+  if(ROLE!=='mgr'){ if(!silent)toast(t('needPin')); return; }
+  const pi=+CFG.purgeImg||0, pr=+CFG.purgeRec||0;
+  if(!pi&&!pr){ if(!silent)toast(LANG==='en'?'No cleanup configured.':'No hay limpieza configurada.'); return storageInfo(); }
+  const cutI=pi?monthsAgo(pi):null, cutR=pr?monthsAgo(pr):null;
+  let ni=0,nr=0; const keep=[];
+  for(const r of DB){
+    const last=r.fechas[r.fechas.length-1];
+    if(cutR&&last<cutR){ await delImg(r.id); await pullRec(r.id); nr++; continue; }
+    if(cutI&&r.tieneImg&&last<cutI){ await delImg(r.id); r.tieneImg=false; r.imgBorrada=true; await pushRec(r); ni++; }
+    keep.push(r);
+  }
+  if(ni||nr){ DB=keep; save(); render(); toast(`${LANG==='en'?'Cleanup':'Limpieza'}: ${ni} ${LANG==='en'?'photos':'fotos'}, ${nr} ${LANG==='en'?'records':'registros'}.`); }
+  else if(!silent) toast(LANG==='en'?'Nothing to clean yet.':'Nada que limpiar todavía.');
+  storageInfo();
+}
+
+/* ---------- imagen ---------- */
+function compress(file){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{const im=new Image();
+      im.onload=()=>{const max=1500,sc=Math.min(1,max/Math.max(im.width,im.height));
+        const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72))};
+      im.onerror=()=>res(null); im.src=fr.result};
+    fr.onerror=()=>res(null); fr.readAsDataURL(file);
+  });
+}
+async function handleFile(f){
+  if(ROLE!=='mgr'){toast(t('needPin'));return}
+  if(!f||!f.type.startsWith('image/')){toast(LANG==='en'?'That file is not an image.':'Ese archivo no es una imagen.');return}
+  const data=await compress(f);
+  if(!data){toast(LANG==='en'?'Could not read the image.':'No se pudo leer la imagen.');return}
+  if(!document.getElementById('ov').classList.contains('on')) openNew();
+  setImg(data);
+}
+function setImg(data){
+  curImg=data; setSrc('img');
+  const p=document.getElementById('mPreview'); p.src=data; p.style.display='';
+  document.getElementById('mNoImg').style.display='none';
+  document.getElementById('btnAI').style.display=CFG.apiKey?'':'none';
+}
+function lightbox(src){const i=document.getElementById('lbImg');i.src=src;i.style.display='';document.getElementById('lbTxt').style.display='none';document.getElementById('lb').classList.add('on')}
+let dragDepth=0;
+window.addEventListener('dragenter',e=>{if(ROLE!=='mgr')return;e.preventDefault();dragDepth++;document.getElementById('dragover').classList.add('on')});
+window.addEventListener('dragleave',()=>{dragDepth--;if(dragDepth<=0)document.getElementById('dragover').classList.remove('on')});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();dragDepth=0;document.getElementById('dragover').classList.remove('on');
+  const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f)handleFile(f)});
+window.addEventListener('paste',e=>{const items=e.clipboardData&&e.clipboardData.items;if(!items)return;
+  for(const it of items){if(it.type.startsWith('image/')){handleFile(it.getAsFile());break}}});
+document.getElementById('drop').onclick=()=>document.getElementById('file').click();
+document.getElementById('file').onchange=e=>{if(e.target.files[0])handleFile(e.target.files[0]);e.target.value=''};
+document.getElementById('file2').onchange=e=>{if(e.target.files[0])handleFile(e.target.files[0]);e.target.value=''};
+
+/* ---------- parser de texto (probado) ---------- */
+const MES_TXT={enero:1,ene:1,febrero:2,feb:2,marzo:3,mar:3,abril:4,abr:4,mayo:5,may:5,junio:6,jun:6,
+  julio:7,jul:7,agosto:8,ago:8,septiembre:9,setiembre:9,sept:9,sep:9,octubre:10,oct:10,noviembre:11,nov:11,diciembre:12,dic:12,
+  january:1,jan:1,february:2,feb2:2,march:3,april:4,apr:4,june:6,july:7,august:8,aug:8,september:9,october:10,november:11,december:12};
+
+function mkDate(m,d,y,baseYear){
+  if(m<1||m>12||d<1||d>31)return null;
+  let yy=y?(y<100?2000+y:y):baseYear;
+  const dt=new Date(yy,m-1,d);
+  if(dt.getMonth()!==m-1)return null;
+  if(!y){ /* sin año: si quedó muy en el pasado, es del año que viene */
+    const hoy=new Date(); hoy.setHours(0,0,0,0);
+    if((hoy-dt)/86400000>180) dt.setFullYear(yy+1);
+  }
+  return dt;
+}
+/* devuelve [{start,end,dates:[Date]}] ordenado por posición en el texto */
+function findDates(txt,baseYear){
+  const hits=[], taken=[];
+  const free=(a,b)=>!taken.some(t=>a<t[1]&&b>t[0]);
+  const add=(a,b,ds)=>{ds=(ds||[]).filter(Boolean); if(ds.length&&free(a,b)){taken.push([a,b]);hits.push({start:a,end:b,dates:ds})}};
+  const expand=(a,b)=>{const o=[];for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))o.push(new Date(d));return o};
+  const mn='(' + Object.keys(MES_TXT).filter(k=>k!=='feb2').join('|') + ')';
+  let m;
+  /* "del 3 al 7 de noviembre" */
+  const p0=new RegExp('\\b(\\d{1,2})\\s*(?:al|a|hasta|to|through|[-–—])\\s*(\\d{1,2})\\s*(?:de\\s+)?'+mn+'\\.?(?:\\s*(?:de\\s+)?(\\d{4}))?\\b','gi');
+  while((m=p0.exec(txt))){
+    const mes=MES_TXT[m[3].toLowerCase()], y=m[4]?+m[4]:null;
+    const a=mkDate(mes,+m[1],y,baseYear), b=mkDate(mes,+m[2],y,baseYear);
+    if(a&&b&&b>=a) add(m.index,m.index+m[0].length,expand(a,b));
+  }
+  /* "24, 25 y 26 de septiembre" */
+  const p1=new RegExp('\\b(\\d{1,2}(?:\\s*(?:,|y|and|&)\\s*\\d{1,2})+)\\s*(?:de\\s+)?'+mn+'\\b','gi');
+  while((m=p1.exec(txt))){
+    const mes=MES_TXT[m[2].toLowerCase()];
+    add(m.index,m.index+m[0].length,m[1].split(/[,y&]|and/i).map(n=>{const d=parseInt(n,10);return d?mkDate(mes,d,null,baseYear):null}));
+  }
+  /* "24 de septiembre 2026" / "sept 24" */
+  const p2=new RegExp('\\b(\\d{1,2})\\s*(?:de\\s+)?'+mn+'\\.?(?:\\s*(?:de\\s+)?(\\d{4}))?\\b','gi');
+  while((m=p2.exec(txt))) add(m.index,m.index+m[0].length,[mkDate(MES_TXT[m[2].toLowerCase()],+m[1],m[3]?+m[3]:null,baseYear)]);
+  const p3=new RegExp('\\b'+mn+'\\.?\\s+(\\d{1,2})(?:\\s*,?\\s*(\\d{4}))?\\b','gi');
+  while((m=p3.exec(txt))) add(m.index,m.index+m[0].length,[mkDate(MES_TXT[m[1].toLowerCase()],+m[2],m[3]?+m[3]:null,baseYear)]);
+  /* "9-24", "9/24/26" */
+  const p4=/\b(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})(?:\s*[\/\-\.]\s*(\d{2,4}))?\b/g;
+  while((m=p4.exec(txt))) add(m.index,m.index+m[0].length,[mkDate(+m[1],+m[2],m[3]?+m[3]:null,baseYear)]);
+  return hits.sort((a,b)=>a.start-b.start);
+}
+function parseText(txt,baseYear){
+  const out={fechas:[],regreso:null};
+  if(!txt.trim())return out;
+  const low=txt.toLowerCase();
+  const hits=findDates(txt,baseYear);
+  /* fecha de regreso: la que sigue a return / regresa / vuelve / back */
+  const rk=/\b(return|returns|returning|regresa|regreso|vuelve|reingresa|back\s+on|back)\b/gi;
+  let rIdx=-1,mm;
+  while((mm=rk.exec(txt))) rIdx=mm.index+mm[0].length;
+  let retHit=null;
+  if(rIdx>-1) retHit=hits.find(h=>h.dates.length===1&&h.start>=rIdx-2&&h.start-rIdx<26);
+  const req=hits.filter(h=>h!==retHit);
+  if(retHit) out.regreso=iso(retHit.dates[0]);
+  /* rangos: "del 3 al 7", "9-24 hasta 9-27" */
+  const days=new Set();
+  for(let i=0;i<req.length;i++){
+    const a=req[i];
+    if(a.dates.length>1){a.dates.forEach(d=>days.add(iso(d)));continue;}
+    const b=req[i+1];
+    const between=b?txt.slice(a.end,b.start).toLowerCase():'';
+    if(b&&b.dates.length===1&&/^[\s,]*(al|a|hasta|to|through|thru|until|[-–—])[\s,]*$/.test(between)&&b.dates[0]>=a.dates[0]){
+      for(let d=new Date(a.dates[0]);d<=b.dates[0];d.setDate(d.getDate()+1))days.add(iso(d));
+      i++; continue;
+    }
+    days.add(iso(a.dates[0]));
+  }
+  out.fechas=[...days].sort();
+  /* tipo */
+  if(/enferm|sick|m[eé]dic|medical|cita/.test(low))
+    out.tipo=/familiar|hijo|hija|c[oó]nyuge|conyuge|esposa|esposo|madre|padre|mam[aá]|pap[aá]|son|daughter|spouse|mother|father/.test(low)?'Enfermedad Familiar':'Enfermedad';
+  if(/vacacion|vacation|vaca\b|descanso/.test(low)) out.tipo='Vacaciones';
+  if(/maternidad|maternity|parto|licencia de parto/.test(low)) out.tipo='Maternidad';
+  if(/sinot/.test(low)) out.tipo='SINOT';
+  if(/fondo/.test(low)) out.tipo='Fondo';
+  if(/fmla/.test(low)) out.tipo='FMLA';
+  if(/jurado|jury/.test(low)) out.tipo='Jurado';
+  if(/sin paga|unpaid|no pay|sin sueldo/.test(low)) out.tipo='Sin paga';
+  /* horas y días declarados */
+  let h=low.match(/(\d{1,3})\s*(horas|hora|hrs|hr\b|hours|h\b)/); if(h) out.horas=+h[1];
+  let d=low.match(/(\d{1,2})\s*(d[ií]as|d[ií]a|days|day)\b/); if(d) out.dias=+d[1];
+  /* empleado: primero el roster, si no la primera línea corta sin fechas */
+  const hit=ROSTER.find(r=>{
+    const full=r[0].toLowerCase(), first=full.split(' ')[0];
+    return new RegExp('\\b'+full.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(low)
+        || new RegExp('\\b'+first.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','i').test(low);
+  });
+  if(hit) out.empleado=hit[0];
+  else{
+    const l1=txt.split(/[\n·|—–\-,:]/)[0].trim();
+    if(l1&&l1.length<=40&&!/\d/.test(l1)&&l1.split(/\s+/).length<=4) out.empleado=l1;
+  }
+  /* especifique */
+  const sp=txt.match(/(?:especifique|motivo|reason|otra)\s*[:\-]\s*([^\n]{2,60})/i);
+  if(sp) out.especifique=sp[1].trim();
+  else if(/family reunion|reuni[oó]n familiar|boda|wedding|graduaci[oó]n|graduation|viaje|trip|mudanza/i.test(txt)){
+    const w=txt.match(/(family reunion|reuni[oó]n familiar|boda|wedding|graduaci[oó]n|graduation|viaje|trip|mudanza)/i);
+    out.especifique=w[1];
+  }
+  return out;
+}
+
+let claimDays=null;
+function applyParsed(j){
+  if(j.empleado){
+    document.getElementById('iName').value=j.empleado;
+    const m=ROSTER.find(r=>r[0].toLowerCase()===j.empleado.toLowerCase());
+    if(m) document.getElementById('iBranch').value=m[1];
+  }
+  if(Array.isArray(j.fechas)&&j.fechas.length){
+    const ds=j.fechas.slice().sort();
+    const cont=ds.length>1&&ds.every((d,i)=>i===0||(parseISO(d)-parseISO(ds[i-1]))===86400000);
+    if(cont||ds.length===1){setMode('range');document.getElementById('iFrom').value=ds[0];document.getElementById('iTo').value=ds[ds.length-1]}
+    else{setMode('list');document.getElementById('iYear').value=parseISO(ds[0]).getFullYear();
+         document.getElementById('iList').value=ds.map(d=>{const x=parseISO(d);return (x.getMonth()+1)+'-'+x.getDate()}).join(', ')}
+  }
+  if(j.regreso) document.getElementById('iBack').value=j.regreso;
+  if(j.horas){document.getElementById('iHours').value=j.horas;document.getElementById('iHours').dataset.touched='1'}
+  if(j.tipo&&TIPOS.includes(j.tipo)) document.getElementById('iType').value=j.tipo;
+  if(j.especifique) document.getElementById('iSpec').value=j.especifique;
+  claimDays=j.dias||null;
+  recalc();
+}
+function parseAndFill(){
+  const txt=document.getElementById('iRaw').value;
+  if(!txt.trim()){toast(LANG==='en'?'Type or paste the request text.':'Escribe o pega el texto de la solicitud.');return}
+  const j=parseText(txt,+document.getElementById('iYear').value||new Date().getFullYear());
+  if(!j.fechas.length){toast(LANG==='en'?'No dates found. Try 9-24 or "Nov 3 to 7".':'No encontré fechas. Escríbelas tipo 9-24 o "3 al 7 de noviembre".');return}
+  applyParsed(j);
+  toast(`${j.fechas.length} ${LANG==='en'?'day(s) detected. Check before saving.':'día(s) detectado(s). Revisa antes de guardar.'}`);
+}
+function setSrc(m){
+  srcMode=m;
+  document.getElementById('srcImg').classList.toggle('on',m==='img');
+  document.getElementById('srcTxt').classList.toggle('on',m==='txt');
+  document.getElementById('paneImg').style.display=m==='img'?'flex':'none';
+  document.getElementById('paneTxt').style.display=m==='txt'?'flex':'none';
+  if(m==='txt') setTimeout(()=>document.getElementById('iRaw').focus(),40);
+}
+function showText(id){
+  const r=DB.find(x=>x.id===id); if(!r||!r.texto)return;
+  document.getElementById('lbImg').style.display='none';
+  const p=document.getElementById('lbTxt'); p.style.display=''; p.textContent=r.empleado+'\n\n'+r.texto;
+  document.getElementById('lb').classList.add('on');
+}
+
+/* ---------- modal ---------- */
+function openNew(src){
+  if(ROLE!=='mgr'){toast(t('needPin'));return}
+  cur=null; curImg=null; mode='range'; claimDays=null;
+  document.getElementById('mTitle').textContent=t('newTitle');
+  document.getElementById('btnDel').style.display='none';
+  document.getElementById('mPreview').style.display='none';
+  document.getElementById('mNoImg').style.display='';
+  document.getElementById('btnAI').style.display='none';
+  ['iName','iFrom','iTo','iList','iSpec','iNotes','iHours','iBack','iRaw'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('iHours').dataset.touched='';
+  document.getElementById('iBranch').value=document.getElementById('fBranch').value||'IV';
+  document.getElementById('iType').value='Vacaciones';
+  document.getElementById('iStatus').value='pendiente';
+  document.getElementById('iYear').value=new Date().getFullYear();
+  setMode('range'); setSrc(src==='txt'?'txt':'img'); recalc();
+  document.getElementById('ov').classList.add('on');
+  if(src!=='txt') setTimeout(()=>document.getElementById('iName').focus(),60);
+}
+async function openEdit(id){
+  const r=DB.find(x=>x.id===id); if(!r)return;
+  if(ROLE!=='mgr'){ openDay(r.fechas[0],null); return; }
+  cur=r; curImg=null; claimDays=null;
+  document.getElementById('mTitle').textContent=t('editTitle');
+  document.getElementById('btnDel').style.display='';
+  document.getElementById('iName').value=r.empleado;
+  document.getElementById('iBranch').value=r.sucursal;
+  document.getElementById('iType').value=r.tipo;
+  document.getElementById('iStatus').value=r.estatus;
+  document.getElementById('iSpec').value=r.especifique||'';
+  document.getElementById('iNotes').value=r.notas||'';
+  document.getElementById('iHours').value=r.horas||'';
+  document.getElementById('iHours').dataset.touched='1';
+  document.getElementById('iBack').value=r.regreso||'';
+  document.getElementById('iRaw').value=r.texto||'';
+  document.getElementById('mPreview').style.display='none';
+  document.getElementById('mNoImg').style.display='';
+  document.getElementById('btnAI').style.display='none';
+  setSrc(!r.tieneImg&&r.texto?'txt':'img');
+  const ds=[...r.fechas].sort();
+  const cont=ds.length>1&&ds.every((d,i)=>i===0||(parseISO(d)-parseISO(ds[i-1]))===86400000);
+  if(cont||ds.length===1){setMode('range');document.getElementById('iFrom').value=ds[0];document.getElementById('iTo').value=ds[ds.length-1]}
+  else{setMode('list');document.getElementById('iYear').value=parseISO(ds[0]).getFullYear();
+       document.getElementById('iList').value=ds.map(d=>{const x=parseISO(d);return (x.getMonth()+1)+'-'+x.getDate()}).join(', ')}
+  recalc();
+  document.getElementById('ov').classList.add('on');
+  if(r.tieneImg){const data=await getImg(r.id); if(data)setImg(data)}
+}
+function closeModal(){document.getElementById('ov').classList.remove('on')}
+function setMode(m){
+  mode=m;
+  document.getElementById('segRange').classList.toggle('on',m==='range');
+  document.getElementById('segList').classList.toggle('on',m==='list');
+  document.getElementById('modeRange').style.display=m==='range'?'':'none';
+  document.getElementById('modeList').style.display=m==='list'?'':'none';
+  recalc();
+}
+function currentDates(){
+  if(mode==='range'){
+    const a=document.getElementById('iFrom').value,b=document.getElementById('iTo').value;
+    if(!a)return[];
+    const end=b||a,s=parseISO(a),e=parseISO(end);
+    if(e<s)return[a];
+    const out=[];for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1))out.push(iso(d));
+    return out;
+  }
+  const j=parseText(document.getElementById('iList').value,+document.getElementById('iYear').value);
+  return j.fechas;
+}
+function recalc(){
+  const ds=currentDates(), branch=document.getElementById('iBranch').value;
+  const chips=document.getElementById('dChips'); chips.innerHTML='';
+  document.getElementById('dCount').textContent=ds.length?`· ${ds.length} ${LANG==='en'?'day(s)':'día(s)'}`:'';
+  const bo=[],cf=[];
+  ds.forEach(d=>{
+    const b=blackout(d);
+    const who=DB.filter(r=>r.id!==(cur&&cur.id)&&r.estatus!=='denegado'&&r.sucursal===branch&&r.fechas.includes(d)).map(r=>r.empleado);
+    if(b)bo.push(d); if(who.length)cf.push({d,who});
+    const el=document.createElement('span');
+    el.className='dchip'+(b?' bo':'')+(who.length?' cf':'');
+    el.textContent=fmtShort(d);
+    el.title=(b?b+'. ':'')+(who.length?(LANG==='en'?'Also out: ':'También fuera: ')+who.join(', '):'');
+    chips.appendChild(el);
+  });
+  const al=document.getElementById('alerts'); al.innerHTML='';
+  if(cf.length){
+    const names=[...new Set(cf.flatMap(c=>c.who))];
+    al.innerHTML+=`<div class="warnbox amber"><b>${LANG==='en'?'Coverage overlap.':'Solape de cobertura.'}</b> ${names.join(', ')} — ${cf.map(c=>fmtShort(c.d)).join(', ')}</div>`;
+  }
+  if(claimDays&&ds.length&&claimDays!==ds.length){
+    al.innerHTML+=`<div class="warnbox amber"><b>${LANG==='en'?'Check the count.':'Revisa la cuenta.'}</b> ${claimDays} vs ${ds.length}</div>`;
+  }
+  if(bo.length){
+    al.innerHTML+=`<div class="warnbox red"><b>${blackout(bo[0])}.</b> ${bo.map(fmtShort).join(', ')}</div>`;
+  }
+  const h=document.getElementById('iHours');
+  if(!h.dataset.touched) h.value=ds.length*8;
+  if(ds.length&&!document.getElementById('iBack').value){
+    const last=parseISO(ds[ds.length-1]); last.setDate(last.getDate()+1);
+    document.getElementById('iBack').value=iso(last);
+  }
+}
+document.getElementById('iHours').addEventListener('input',e=>e.target.dataset.touched='1');
+document.getElementById('iBranch').addEventListener('change',recalc);
+
+async function saveReq(){
+  if(ROLE!=='mgr'){toast(t('needPin'));return}
+  const name=document.getElementById('iName').value.trim();
+  const ds=currentDates();
+  if(!name){toast(LANG==='en'?'Employee name is missing.':'Falta el nombre del empleado.');return}
+  if(!ds.length){toast(LANG==='en'?'At least one date is missing.':'Falta al menos una fecha.');return}
+  const rec={
+    id:cur?cur.id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    empleado:name, sucursal:document.getElementById('iBranch').value,
+    tipo:document.getElementById('iType').value, fechas:ds,
+    horas:+document.getElementById('iHours').value||ds.length*8,
+    regreso:document.getElementById('iBack').value||null,
+    estatus:document.getElementById('iStatus').value,
+    especifique:document.getElementById('iSpec').value.trim(),
+    notas:document.getElementById('iNotes').value.trim(),
+    texto:document.getElementById('iRaw').value.trim()||null,
+    tieneImg:!!curImg||(cur?!!cur.tieneImg:false),
+    creado:cur?cur.creado:new Date().toISOString()
+  };
+  if(curImg) await putImg(rec.id,curImg);
+  if(cur){DB[DB.findIndex(x=>x.id===cur.id)]=rec} else DB.push(rec);
+  save(); await pushRec(rec); closeModal(); render();
+  toast(cur?(LANG==='en'?'Request updated.':'Solicitud actualizada.'):(LANG==='en'?'Request filed.':'Solicitud registrada.'));
+}
+async function delCurrent(){
+  if(!cur||!confirm((LANG==='en'?'Delete the request for ':'¿Eliminar la solicitud de ')+cur.empleado+'?'))return;
+  await delImg(cur.id); await pullRec(cur.id);
+  DB=DB.filter(x=>x.id!==cur.id); save(); closeModal(); render();
+}
+async function quickStatus(id,st){
+  if(ROLE!=='mgr'){toast(t('needPin'));return}
+  const r=DB.find(x=>x.id===id); if(!r)return;
+  r.estatus=st; save(); await pushRec(r); render();
+}
+
+/* ---------- IA opcional ---------- */
+async function readWithAI(){
+  if(!CFG.apiKey||!curImg){toast('⚙️ API key');return}
+  const btn=document.getElementById('btnAI'); btn.disabled=true; btn.textContent='…';
+  try{
+    const b64=curImg.split(',')[1];
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'content-type':'application/json','x-api-key':CFG.apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:CFG.apiModel,max_tokens:800,messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+        {type:'text',text:`Esta es una "Solicitud de Licencia" de U-Save Puerto Rico escrita a mano. Devuelve SOLO un objeto JSON, sin markdown:
+{"empleado":string,"fechas":[YYYY-MM-DD de cada día solicitado],"regreso":"YYYY-MM-DD o null","dias":number,"horas":number,"tipo":"una de: ${TIPOS.join(', ')}","especifique":string}
+Las fechas cortas tipo 9-24 son mes-día. Si no hay año usa ${new Date().getFullYear()}. "return 9-27" es el regreso, no un día solicitado. Expande rangos a días individuales.`}
+      ]}]})});
+    const data=await r.json();
+    if(data.error) throw new Error(data.error.message||'API');
+    applyParsed(JSON.parse((data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim()));
+    toast(LANG==='en'?'Fields filled. Verify against the photo.':'Campos llenados. Verifícalos contra la foto.');
+  }catch(e){ toast('⚠ '+e.message) }
+  btn.disabled=false; btn.textContent=t('aiRead');
+}
+
+/* ---------- render ---------- */
+function filtered(){
+  const b=document.getElementById('fBranch').value,ty=document.getElementById('fType').value,
+        s=document.getElementById('fStatus').value,q=document.getElementById('q').value.trim().toLowerCase();
+  return DB.filter(r=>(!b||r.sucursal===b)&&(!ty||r.tipo===ty)&&(!s||r.estatus===s)&&(!q||r.empleado.toLowerCase().includes(q)));
+}
+function byDay(list){const m={};list.forEach(r=>r.fechas.forEach(d=>{(m[d]=m[d]||[]).push(r)}));return m}
+function render(){
+  const list=filtered(), map=byDay(list), th=+document.getElementById('fThreshold').value;
+  document.getElementById('mLabel').textContent=MESES[LANG][view.getMonth()]+' '+view.getFullYear();
+  const first=new Date(view.getFullYear(),view.getMonth(),1);
+  const start=new Date(first); start.setDate(1-first.getDay());
+  const g=document.getElementById('grid'); g.innerHTML='';
+  for(let i=0;i<42;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const s=iso(d), inM=d.getMonth()===view.getMonth();
+    const recs=(map[s]||[]).filter(r=>r.estatus!=='denegado');
+    const bo=blackout(s);
+    const cell=document.createElement('div');
+    cell.className='cell'+(inM?'':' off')+(s===todayISO?' today':'')+(bo?' blackout':'')+(recs.length>=th?' conflict':'');
+    cell.onclick=()=>openDay(s,map[s]||[]);
+    let html=`<div class="dnum"><span>${d.getDate()}</span>${recs.length?`<span class="cnt${recs.length>=th?' hot':''}">${recs.length}</span>`:''}</div>`;
+    (map[s]||[]).slice(0,3).forEach(r=>{
+      const c=colorFor(r.empleado);
+      const tip=canSeeReason()?`${r.empleado} · ${tipoTxt(r.tipo)} · ${r.estatus}`:`${r.empleado} · ${t('leave')}`;
+      html+=`<div class="chip ${r.estatus==='pendiente'?'pend':r.estatus==='denegado'?'den':''}" style="border-left-color:${c};background:${c}22;color:${c}" title="${tip}">${r.empleado.split(' ')[0]} <span class="b">${'IV'}</span></div>`;
+    });
+    if((map[s]||[]).length>3) html+=`<div class="more">+${(map[s]||[]).length-3}</div>`;
+    cell.innerHTML=html;
+    if(bo) cell.title=bo;
+    g.appendChild(cell);
+  }
+  const conf=[], today=new Date(); today.setHours(0,0,0,0);
+  Object.keys(map).sort().forEach(d=>{
+    const recs=map[d].filter(r=>r.estatus!=='denegado');
+    if(recs.length>=th&&parseISO(d)>=today) conf.push({d,recs});
+  });
+  document.getElementById('conflictTitle').textContent=t('overlap')+' ('+th+'+)';
+  document.getElementById('conflicts').innerHTML=conf.length?conf.slice(0,25).map(c=>`
+    <div class="row" onclick="openDay('${c.d}',null)" style="cursor:pointer">
+      <div class="dot" style="background:var(--bad)"></div>
+      <div class="info"><div class="nm">${fmtLong(c.d)}</div><div class="sub">${c.recs.map(r=>r.empleado).join(' · ')}</div></div>
+      <div class="pill denegado">${c.recs.length}</div></div>`).join('')
+    :`<div class="empty">${t('noOverlap',{n:th})}</div>`;
+  const up=list.filter(r=>r.estatus!=='denegado'&&r.fechas.some(d=>parseISO(d)>=today)).sort((a,b)=>a.fechas[0]<b.fechas[0]?-1:1).slice(0,12);
+  document.getElementById('upcoming').innerHTML=up.length?up.map(r=>`
+    <div class="row" onclick="openEdit('${r.id}')" style="cursor:pointer">
+      <div class="dot" style="background:${colorFor(r.empleado)}"></div>
+      <div class="info"><div class="nm">${r.empleado} <span class="pill ${r.estatus}">${t(r.estatus==='aprobado'?'approved':r.estatus==='pendiente'?'pending':'denied')}</span></div>
+      <div class="sub">${fmtShort(r.fechas[0])}${r.fechas.length>1?' – '+fmtShort(r.fechas[r.fechas.length-1]):''} · ${r.fechas.length}d${canSeeReason()?' · '+tipoTxt(r.tipo):''}</div></div></div>`).join('')
+    :`<div class="empty">${t('noUpcoming')}</div>`;
+  const yr=+document.getElementById('yearSel').value||new Date().getFullYear();
+  const tot={};
+  list.filter(r=>r.estatus==='aprobado').forEach(r=>r.fechas.forEach(d=>{
+    if(parseISO(d).getFullYear()!==yr)return;
+    tot[r.empleado]=tot[r.empleado]||{vac:0,otros:0};
+    if(r.tipo==='Vacaciones')tot[r.empleado].vac++;else tot[r.empleado].otros++;
+  }));
+  const rows=Object.keys(tot).map(k=>[k,tot[k]]).sort((a,b)=>(b[1].vac+b[1].otros)-(a[1].vac+a[1].otros));
+  document.getElementById('totals').innerHTML=rows.length?rows.map(([n,v])=>`
+    <div class="row"><div class="dot" style="background:${colorFor(n)}"></div>
+    <div class="info"><div class="nm">${n}</div><div class="sub">${canSeeReason()?`${v.vac} ${LANG==='en'?'vacation':'vacaciones'} · ${v.otros} ${LANG==='en'?'other':'otras'}`:`${v.vac+v.otros} ${t('days')}`}</div></div>
+    <div style="font-weight:700">${v.vac+v.otros}d</div></div>`).join('')
+    :`<div class="empty">${t('noTotals',{y:yr})}</div>`;
+  const tb=document.getElementById('tbody');
+  const sorted=[...list].sort((a,b)=>a.fechas[0]<b.fechas[0]?1:-1);
+  const mgr=ROLE==='mgr';
+  tb.innerHTML=sorted.length?sorted.map(r=>`
+    <tr>
+      ${mgr?`<td>${r.tieneImg?`<img class="thumb" data-img="${r.id}">`:r.texto?`<button class="iconbtn" onclick="showText('${r.id}')" style="font-size:16px">📝</button>`:'<span style="color:#444">—</span>'}</td>`:''}
+      <td><b>${r.empleado}</b>${canSeeReason()&&r.especifique?`<div style="font-size:11px;color:var(--muted)">${r.especifique}</div>`:''}</td>
+      <td>${'IV'}</td>
+      <td>${canSeeReason()?tipoTxt(r.tipo):t('leave')}</td>
+      <td>${r.fechas.length>1?fmtShort(r.fechas[0])+' – '+fmtShort(r.fechas[r.fechas.length-1]):fmtShort(r.fechas[0])}</td>
+      <td>${r.fechas.length}</td>
+      ${mgr?`<td>${r.horas||''}</td>`:''}
+      <td>${r.regreso?fmtShort(r.regreso):''}</td>
+      <td>${mgr?`<select class="pill ${r.estatus}" style="border:none;padding:2px 5px" onchange="quickStatus('${r.id}',this.value)">
+        ${['pendiente','aprobado','denegado'].map(s=>`<option value="${s}" ${r.estatus===s?'selected':''}>${t(s==='aprobado'?'approved':s==='pendiente'?'pending':'denied')}</option>`).join('')}
+        </select>`:`<span class="pill ${r.estatus}">${t(r.estatus==='aprobado'?'approved':r.estatus==='pendiente'?'pending':'denied')}</span>`}</td>
+      ${mgr?`<td><button class="iconbtn" onclick="openEdit('${r.id}')">✎</button></td>`:''}
+    </tr>`).join(''):`<tr><td colspan="10" class="empty">${t('noRows')}</td></tr>`;
+  tb.querySelectorAll('.thumb').forEach(async img=>{const d=await getImg(img.dataset.img); if(d){img.src=d;img.onclick=()=>lightbox(d)}});
+}
+function openDay(s,recs){
+  if(!recs) recs=byDay(filtered())[s]||[];
+  document.getElementById('dTitle').textContent=fmtLong(s);
+  const bo=blackout(s);
+  let html=bo?`<div style="padding:11px 12px"><div class="warnbox red" style="margin:0"><b>${bo}</b></div></div>`:'';
+  html+=recs.length?recs.map(r=>`
+    <div class="row" ${ROLE==='mgr'?`onclick="openEdit('${r.id}');document.getElementById('ovDay').classList.remove('on')" style="cursor:pointer"`:''}>
+      <div class="dot" style="background:${colorFor(r.empleado)}"></div>
+      <div class="info"><div class="nm">${r.empleado} <span class="pill ${r.estatus}">${t(r.estatus==='aprobado'?'approved':r.estatus==='pendiente'?'pending':'denied')}</span></div>
+      <div class="sub">${canSeeReason()?tipoTxt(r.tipo)+(r.especifique?' · '+r.especifique:''):t('leave')} · ${'Isla Verde'} · ${r.fechas.length}d${canSeeReason()&&r.notas?'<br>'+r.notas:''}</div></div>
+    </div>`).join(''):`<div class="empty">${t('nobody')}</div>`;
+  if(ROLE==='mgr') html+=`<div style="padding:11px 12px;border-top:1px solid #242424"><button class="btn sm" onclick="prefillDay('${s}')">${t('addHere')}</button></div>`;
+  document.getElementById('dBody').innerHTML=html;
+  document.getElementById('ovDay').classList.add('on');
+}
+function prefillDay(s){
+  document.getElementById('ovDay').classList.remove('on');
+  openNew(); setMode('range');
+  document.getElementById('iFrom').value=s; document.getElementById('iTo').value=s; recalc();
+}
+
+/* ---------- export ---------- */
+function download(name,content,type){
+  const b=new Blob([content],{type});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);
+}
+async function exportJSON(){
+  const out=[]; for(const r of DB){const c=Object.assign({},r); if(r.tieneImg)c._img=await getImg(r.id); out.push(c)}
+  download(`licencias_usave_${todayISO}.json`,JSON.stringify({v:2,exportado:new Date().toISOString(),registros:out},null,1),'application/json');
+  CFG.lastBackup=new Date().toISOString(); localStorage.setItem(CFGKEY,JSON.stringify(CFG)); storageInfo();
+  toast(LANG==='en'?'Backup downloaded.':'Respaldo descargado.');
+}
+function importJSON(inp){
+  const f=inp.files[0]; if(!f)return;
+  const fr=new FileReader();
+  fr.onload=async()=>{
+    try{
+      const j=JSON.parse(fr.result), recs=j.registros||j; let add=0;
+      for(const r of recs){
+        if(DB.some(x=>x.id===r.id))continue;
+        if(r._img){await putImg(r.id,r._img); r.tieneImg=true}
+        delete r._img; DB.push(r); await pushRec(r); add++;
+      }
+      save(); render(); toast(add+(LANG==='en'?' requests restored.':' solicitudes restauradas.'));
+    }catch(e){toast(LANG==='en'?'The file could not be read.':'El archivo no se pudo leer.')}
+    inp.value='';
+  };
+  fr.readAsText(f);
+}
+function exportCSV(){
+  const rows=[['Empleado','Sucursal','Tipo','Especifique','Fechas','Dias','Horas','Regresa','Estatus','Comentarios','Registrado']];
+  filtered().forEach(r=>rows.push([r.empleado,r.sucursal,r.tipo,r.especifique||'',r.fechas.join(' '),r.fechas.length,r.horas||'',r.regreso||'',r.estatus,r.notas||'',(r.creado||'').slice(0,10)]));
+  download(`licencias_usave_${todayISO}.csv`,'\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'),'text/csv');
+}
+
+/* ---------- init ---------- */
+function shiftMonth(n){view.setMonth(view.getMonth()+n);render()}
+function goToday(){view=new Date();view.setDate(1);render()}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModal();document.getElementById('ovDay').classList.remove('on');
+    document.getElementById('ovPin').classList.remove('on');document.getElementById('lb').classList.remove('on')}
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowLeft')shiftMonth(-1);
+  if(e.key==='ArrowRight')shiftMonth(1);
+});
+(async function init(){
+  await openIDB(); load();
+  document.getElementById('roster').innerHTML=ROSTER.map(r=>`<option value="${r[0]}">`).join('');
+  const y=new Date().getFullYear();
+  for(let i=y-1;i<=y+1;i++){
+    document.getElementById('iYear').innerHTML+=`<option${i===y?' selected':''}>${i}</option>`;
+    document.getElementById('yearSel').innerHTML+=`<option${i===y?' selected':''}>${i}</option>`;
+  }
+  document.getElementById('iName').addEventListener('change',e=>{
+    const m=ROSTER.find(r=>r[0].toLowerCase()===e.target.value.trim().toLowerCase());
+    if(m){document.getElementById('iBranch').value=m[1];recalc()}
+  });
+  ROLE=localStorage.getItem(PIN_LS)==='1'?'mgr':'view';
+  setLang(localStorage.getItem('usave_lang')||'es');
+  applyRole();
+  initFB();
+  await requestPersist(true);
+  if(ROLE==='mgr') await autoClean(true);
+})();
+</script>
+</body>
+</html>

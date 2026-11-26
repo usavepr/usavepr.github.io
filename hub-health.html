@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR · Salud del Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#E1C130; --anthracite:#141414; --panel:#1E1E1E; --panel2:#262626;
+    --line:#333; --ok:#2ECC71; --warn:#F1C40F; --err:#E74C3C;
+    --txt:#F5F5F5; --muted:#9A9A9A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--anthracite);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh}
+  header{
+    background:var(--panel);border-bottom:3px solid var(--orange);
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  }
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+  .logo span{color:var(--orange)}
+  .logo small{font-family:'Inter',sans-serif;font-weight:600;font-size:12px;color:var(--muted);letter-spacing:2px;margin-left:10px}
+  .refresh-btn{
+    background:var(--orange);border:none;color:#17181B;border-radius:8px;
+    padding:9px 20px;font-size:13px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  main{max-width:900px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+  .banner{
+    border-radius:14px;padding:18px 22px;
+    display:flex;align-items:center;gap:14px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:.5px;
+  }
+  .banner.ok{background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.4);color:var(--ok)}
+  .banner.warn{background:rgba(241,196,15,.12);border:1px solid rgba(241,196,15,.4);color:var(--warn)}
+  .banner.err{background:rgba(231,76,60,.12);border:1px solid rgba(231,76,60,.4);color:var(--err)}
+  .section-title{
+    font-size:12px;color:var(--muted);font-weight:700;
+    text-transform:uppercase;letter-spacing:1.5px;margin-top:6px;
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .check{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;display:flex;align-items:center;gap:12px;
+  }
+  .check .ic{font-size:20px;flex-shrink:0}
+  .check .info{flex:1;min-width:0}
+  .check .name{font-weight:700;font-size:14px}
+  .check .detail{font-size:12px;color:var(--muted);margin-top:2px}
+  .check.ok{border-left:4px solid var(--ok)}
+  .check.warn{border-left:4px solid var(--warn)}
+  .check.err{border-left:4px solid var(--err)}
+  .check.pending{border-left:4px solid var(--line);opacity:.6}
+  .foot{font-size:11px;color:var(--muted);text-align:center;padding:14px;line-height:1.6}
+  /* PIN */
+  .pin-overlay{position:fixed;inset:0;z-index:5000;background:var(--anthracite);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+  .pin-overlay.hidden{display:none}
+  .pin-logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;letter-spacing:1px}
+  .pin-logo span{color:var(--orange)}
+  .pin-sub{color:var(--muted);font-size:14px}
+  .pin-input{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:28px;letter-spacing:12px;text-align:center;padding:14px 10px;width:230px;outline:none;font-family:'Barlow Condensed',sans-serif;font-weight:800}
+  .pin-input:focus{border-color:var(--orange)}
+  .pin-input.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .pin-btn{background:var(--orange);border:none;color:#17181B;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:1px;padding:13px 46px;cursor:pointer}
+  .pin-err{color:var(--err);font-size:13px;min-height:18px;font-weight:600}
+.brandimg{height:1.6em;width:auto;vertical-align:middle;display:inline-block}
+</style>
+</head>
+<body>
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"></div>
+  <div class="pin-sub">Ingresa el PIN de acceso</div>
+  <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button class="pin-btn" id="pinBtn">ENTRAR</button>
+  <div class="pin-err" id="pinErr"></div>
+</div>
+
+<header>
+  <div class="logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"><small>SALUD DEL HUB</small></div>
+  <button class="refresh-btn" id="refreshBtn">↻ Verificar ahora</button>
+</header>
+
+<main>
+  <div class="banner warn" id="banner">⏳ Verificando sistemas...</div>
+
+  <div class="section-title">Base de datos (Firebase)</div>
+  <div class="grid" id="dbChecks"></div>
+
+  <div class="section-title">Datos operativos</div>
+  <div class="grid" id="opsChecks"></div>
+
+  <div class="section-title">Páginas del Hub</div>
+  <div class="grid" id="pageChecks"></div>
+</main>
+
+<div class="foot">
+  Se re-verifica automáticamente cada 60 segundos · Última verificación: <span id="lastCheck">--</span><br>
+  Nota: la verificación de páginas solo funciona cuando este panel se abre desde usavepr.github.io
+</div>
+
+<script>
+const DB_BASE = window.HUB.firebase.databaseURL;
+const PATHS = [
+  {key:"queue/islaverde", name:"Cola de espera", node:"queue/islaverde"},
+  {key:"shuttle_manifest", name:"Manifest de shuttle", node:"shuttle_manifest"},
+  {key:"salesgrid", name:"Sales grid (Upgrade Race)", node:"salesgrid"},
+  {key:"shuttle-location/" + window.HUB.sucursal.codigo, name:"GPS de shuttles", node:"shuttle-location/" + window.HUB.sucursal.codigo}
+];
+const PAGES = [
+  "index.html","queue-agent.html","queue-display.html","shuttle-gps.html",
+  "shuttle-map.html","shuttle-driver.html","upgrade_race.html","sales-performance.html"
+];
+const STALE_SHUTTLE_MS = 60000;
+
+/* ---------------- PIN ---------------- */
+const PIN_HASH = window.HUB.pinHash;
+async function sha256(str){
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return null;
+}
+(function initPin(){
+  const overlay=document.getElementById("pinOverlay"),input=document.getElementById("pinInput"),
+        btn=document.getElementById("pinBtn"),err=document.getElementById("pinErr");
+  if(sessionStorage.getItem("usave-health-unlocked")==="1"){overlay.classList.add("hidden");setTimeout(boot,0);return;}
+  async function tryPin(){
+    const h=await sha256(input.value.trim());
+    if(h===PIN_HASH){sessionStorage.setItem("usave-health-unlocked","1");overlay.classList.add("hidden");boot();}
+    else{err.textContent=h===null?"Abre esta página desde usavepr.github.io (requiere HTTPS)":"PIN incorrecto";
+      input.value="";input.classList.add("shake");setTimeout(()=>input.classList.remove("shake"),400);input.focus();}
+  }
+  btn.addEventListener("click",tryPin);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")tryPin();});
+  setTimeout(()=>input.focus(),100);
+})();
+
+/* ---------------- Checks ---------------- */
+const results = {};
+
+function checkCard(id, name, state, detail, icon){
+  return `<div class="check ${state}" id="${id}">
+    <div class="ic">${icon}</div>
+    <div class="info"><div class="name">${name}</div><div class="detail">${detail}</div></div>
+  </div>`;
+}
+
+async function checkNode(p){
+  const t0 = performance.now();
+  try{
+    const res = await fetch(`${DB_BASE}/${p.node}.json?shallow=true`, {cache:"no-store"});
+    const ms = Math.round(performance.now() - t0);
+    if(res.ok){
+      results[p.key] = {state:"ok", detail:`Responde en ${ms} ms`, icon:"🟢"};
+    } else if(res.status === 401 || res.status === 403){
+      results[p.key] = {state:"err", detail:"Permiso denegado — revisar reglas de Firebase", icon:"🔒"};
+    } else {
+      results[p.key] = {state:"err", detail:`Error HTTP ${res.status}`, icon:"🔴"};
+    }
+  }catch(e){
+    results[p.key] = {state:"err", detail:"Sin respuesta — Firebase o internet caído", icon:"🔴"};
+  }
+}
+
+async function checkOps(){
+  /* cola actual */
+  try{
+    const res = await fetch(`${DB_BASE}/queue/islaverde.json`, {cache:"no-store"});
+    const d = await res.json() || {};
+    const inQueue = Array.isArray(d.queue) ? d.queue.length : 0;
+    const oldest = inQueue ? Math.round((Date.now() - Math.min(...d.queue.map(c=>c.addedAt||Date.now())))/60000) : 0;
+    results["ops-queue"] = {
+      name:"Clientes en cola ahora",
+      state: inQueue >= 8 ? "warn" : "ok",
+      detail: inQueue ? `${inQueue} en espera · el más antiguo lleva ${oldest} min` : "Cola vacía",
+      icon: inQueue >= 8 ? "🟡" : "🟢"
+    };
+  }catch(e){
+    results["ops-queue"] = {name:"Clientes en cola ahora", state:"err", detail:"No se pudo leer", icon:"🔴"};
+  }
+  /* shuttles activos */
+  try{
+    const res = await fetch(`${DB_BASE}/shuttle-location/${window.HUB.sucursal.codigo}.json`, {cache:"no-store"});
+    const d = await res.json() || {};
+    const now = Date.now();
+    const active = Object.values(d).filter(s => s && typeof s === "object" && s.active && s.updatedAt && (now - s.updatedAt) < STALE_SHUTTLE_MS);
+    const names = active.map(s => s.name).filter(Boolean).join(", ");
+    results["ops-shuttles"] = {
+      name:"Shuttles transmitiendo",
+      state:"ok",
+      detail: active.length ? `${active.length} activo(s): ${names}` : "Ninguno en este momento (normal si no hay ruta en curso)",
+      icon: active.length ? "🚐" : "⚪"
+    };
+  }catch(e){
+    results["ops-shuttles"] = {name:"Shuttles transmitiendo", state:"err", detail:"No se pudo leer", icon:"🔴"};
+  }
+  /* historial staffing */
+  try{
+    const res = await fetch(`${DB_BASE}/queue_history/islaverde.json?shallow=true`, {cache:"no-store"});
+    const d = await res.json();
+    const n = d ? Object.keys(d).length : 0;
+    results["ops-history"] = {
+      name:"Historial de staffing",
+      state: n ? "ok" : "warn",
+      detail: n ? `${n} registros acumulados` : "Vacío — se llena al marcar clientes atendidos",
+      icon: n ? "📊" : "⚪"
+    };
+  }catch(e){
+    results["ops-history"] = {name:"Historial de staffing", state:"warn", detail:"Nodo aún no existe o sin permiso de lectura", icon:"⚪"};
+  }
+}
+
+async function checkPage(page){
+  if(location.protocol === "file:"){
+    results["pg-"+page] = {state:"warn", detail:"No verificable en local", icon:"⚪"};
+    return;
+  }
+  try{
+    const res = await fetch(page, {method:"HEAD", cache:"no-store"});
+    results["pg-"+page] = res.ok
+      ? {state:"ok", detail:"Disponible", icon:"🟢"}
+      : {state:"err", detail:`HTTP ${res.status}`, icon:"🔴"};
+  }catch(e){
+    results["pg-"+page] = {state:"err", detail:"No responde", icon:"🔴"};
+  }
+}
+
+async function runAll(){
+  document.getElementById("banner").className = "banner warn";
+  document.getElementById("banner").textContent = "⏳ Verificando sistemas...";
+
+  await Promise.all([
+    ...PATHS.map(checkNode),
+    checkOps(),
+    ...PAGES.map(checkPage)
+  ]);
+
+  /* render */
+  document.getElementById("dbChecks").innerHTML = PATHS.map(p=>{
+    const r = results[p.key] || {state:"pending",detail:"...",icon:"⏳"};
+    return checkCard("db-"+p.key, p.name, r.state, r.detail, r.icon);
+  }).join("");
+
+  document.getElementById("opsChecks").innerHTML = ["ops-queue","ops-shuttles","ops-history"].map(k=>{
+    const r = results[k] || {state:"pending",name:k,detail:"...",icon:"⏳"};
+    return checkCard(k, r.name, r.state, r.detail, r.icon);
+  }).join("");
+
+  document.getElementById("pageChecks").innerHTML = PAGES.map(p=>{
+    const r = results["pg-"+p] || {state:"pending",detail:"...",icon:"⏳"};
+    return checkCard("pg-"+p, p, r.state, r.detail, r.icon);
+  }).join("");
+
+  /* banner global */
+  const all = Object.values(results);
+  const errs = all.filter(r=>r.state==="err").length;
+  const warns = all.filter(r=>r.state==="warn").length;
+  const banner = document.getElementById("banner");
+  if(errs){ banner.className="banner err"; banner.textContent = `🔴 ${errs} sistema(s) con problema — revisar tarjetas rojas`; }
+  else if(warns){ banner.className="banner warn"; banner.textContent = `🟡 Operativo con ${warns} aviso(s)`; }
+  else { banner.className="banner ok"; banner.textContent = "🟢 Todos los sistemas operativos"; }
+
+  document.getElementById("lastCheck").textContent = new Date().toLocaleTimeString();
+}
+
+let refreshTimer = null;
+function boot(){
+  runAll();
+  refreshTimer = setInterval(runAll, 60000);
+}
+document.getElementById("refreshBtn").onclick = runAll;
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "hidden"){
+    if(refreshTimer){ clearInterval(refreshTimer); refreshTimer = null; }
+  } else if(!refreshTimer && sessionStorage.getItem("usave-health-unlocked") === "1"){
+    boot();
+  }
+});
+</script>
+</body>
+</html>

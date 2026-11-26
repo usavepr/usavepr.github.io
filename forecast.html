@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="config.js"></script><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR · Reservation Forecast</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0A0A; --panel:#141414; --panel-2:#1C1C1C; --line:#2A2A2A;
+    --orange:#E1C130; --orange-dim:#7a2e00;
+    --txt:#F5F5F5; --muted:#8A8A8A; --dim:#5A5A5A;
+    --green:#22C55E; --yellow:#EAB308; --red:#EF4444; --blue:#3B82F6;
+    --mono:'SF Mono',ui-monospace,'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1150px;margin:0 auto;padding:20px 16px 60px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-size:22px;font-weight:800;letter-spacing:-.5px}
+  .brand .accent{color:var(--orange)}
+  .brand .sub{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .lang{display:flex;gap:2px;background:var(--panel-2);border-radius:8px;padding:3px}
+  .lang button{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer}
+  .lang button.on{background:var(--orange);color:#000}
+
+  .grid{display:grid;grid-template-columns:360px 1fr;gap:20px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;font-weight:700}
+
+  .dropzone{border:1.5px dashed var(--line);border-radius:12px;padding:24px 16px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px}
+  .dropzone:hover{border-color:var(--orange);color:var(--txt)}
+  .dropzone.over{border-color:var(--orange);background:rgba(225,193,48,.08);color:var(--txt)}
+  .dropzone svg{width:30px;height:30px;opacity:.7}
+  .dropzone.busy{border-color:var(--orange);color:var(--orange)}
+  .or{text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:12px 0}
+  textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--txt);font-family:var(--mono);font-size:11px;padding:12px;resize:vertical;line-height:1.6}
+  textarea:focus{outline:none;border-color:var(--orange)}
+  .livecount{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+  .livecount b{color:var(--orange)}
+  .btnrow{display:flex;gap:8px;margin-top:10px}
+  .btn{flex:1;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--orange);color:#000}
+  .btn-primary:hover{background:#ff7a2b}
+  .btn-ghost{background:var(--panel-2);color:var(--muted)}
+  .btn-ghost:hover{color:var(--txt)}
+  .savedcount{font-family:var(--mono);font-size:11px;color:var(--green);margin-top:10px;min-height:14px;text-align:center}
+  .hint{font-size:11px;color:var(--dim);margin-top:10px;line-height:1.5}
+
+  .filters{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+  .fbtn{background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;font-family:var(--mono)}
+  .fbtn.on{background:var(--orange);color:#000;border-color:var(--orange)}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+  @media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .kpi .n{font-size:28px;font-weight:800;font-family:var(--mono);line-height:1}
+  .kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:8px}
+  .kpi .n.orange{color:var(--orange)}
+
+  .insights{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px}
+  @media(max-width:820px){.insights{grid-template-columns:1fr}}
+  .insight{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .insight:empty{display:none}
+  .insight .ih{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:12px;font-weight:700}
+  .insight .big{font-family:var(--mono);font-size:26px;font-weight:800;color:var(--orange);line-height:1}
+  .insight .big small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+  .hourbars{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:12px}
+  .hourbars .hb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:flex-end}
+  .hourbars .hbf{width:100%;background:var(--orange-dim);border-radius:2px 2px 0 0;min-height:2px}
+  .hourbars .hbf.top{background:var(--orange)}
+  .hourbars .hbl{font-family:var(--mono);font-size:7px;color:var(--dim)}
+  .rank{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+  .rank .row{display:flex;align-items:center;gap:10px}
+  .rank .medal{font-family:var(--mono);font-size:12px;font-weight:800;color:var(--orange);min-width:18px}
+  .rank .cls{font-family:var(--mono);font-size:13px;font-weight:700;min-width:52px}
+  .rank .rbar-wrap{flex:1;height:14px;background:var(--bg);border-radius:4px;overflow:hidden}
+  .rank .rbar{height:100%;background:var(--orange);border-radius:4px}
+  .rank .rcount{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:26px;text-align:right}
+  .rank .rcount.money{color:var(--green);min-width:64px}
+  .rev-pill{font-family:var(--mono);font-size:12px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap;background:rgba(34,197,94,.13);color:var(--green)}
+
+  .setting{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .setting label{font-size:12px;color:var(--muted)}
+  .setting input{width:70px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--mono);font-size:14px;padding:8px;text-align:center}
+  .setting input:focus{outline:none;border-color:var(--orange)}
+
+  .day{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .day-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--panel-2);cursor:pointer}
+  .day-date{font-family:var(--mono);font-size:13px;font-weight:700;min-width:120px}
+  .day-date .dow{color:var(--muted);font-size:11px;display:block;font-weight:400}
+  .bar-wrap{flex:1;height:22px;background:var(--bg);border-radius:6px;overflow:hidden;position:relative}
+  .bar{height:100%;background:var(--orange);border-radius:6px;min-width:2px;transition:width .5s}
+  .day-count{font-family:var(--mono);font-size:18px;font-weight:800;min-width:30px;text-align:right}
+  .staff-pill{font-family:var(--mono);font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;white-space:nowrap}
+  .staff-ok{background:rgba(34,197,94,.15);color:var(--green)}
+  .staff-warn{background:rgba(234,179,8,.15);color:var(--yellow)}
+  .staff-hi{background:rgba(239,68,68,.15);color:var(--red)}
+  .chev{color:var(--dim);font-size:12px;transition:.2s}
+  .day.open .chev{transform:rotate(90deg)}
+
+  .day-body{display:none;padding:0 16px 16px}
+  .day.open .day-body{display:block}
+  .hours{display:flex;gap:2px;align-items:flex-end;height:74px;margin:14px 0 6px;padding-top:6px}
+  .hr{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end}
+  .hr .hbar{width:100%;background:var(--orange-dim);border-radius:3px 3px 0 0;min-height:2px}
+  .hr .hbar.peak{background:var(--orange)}
+  .hr .hbar.clickable{cursor:pointer}
+  .hr .hbar.clickable:hover{background:var(--orange);opacity:.85}
+  .hr .hn{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .hr .ht{font-family:var(--mono);font-size:8px;color:var(--dim)}
+  .tap-hint{font-size:10px;color:var(--dim);margin:2px 0 4px;font-style:italic}
+  .hour-detail{margin:6px 0}
+  .hour-detail:empty{margin:0}
+  .hd-head{font-family:var(--mono);font-size:12px;color:var(--txt);margin-bottom:8px;padding:8px 10px;background:var(--bg);border-radius:8px;border-left:3px solid var(--orange)}
+  .hd-head b{color:var(--orange)}
+  .groups{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .gp{font-family:var(--mono);font-size:11px;padding:5px 10px;background:var(--bg);border:1px solid var(--line);border-radius:6px}
+  .gp b{color:var(--orange)}
+  .sublabel{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:12px;margin-bottom:2px}
+
+  .empty{text-align:center;padding:60px 20px;color:var(--dim)}
+  .empty svg{width:44px;height:44px;margin-bottom:14px;opacity:.4}
+  .peak-label{font-size:11px;color:var(--muted);margin-top:6px}
+  .peak-label b{color:var(--orange);font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1><img src="logo-usave.png" alt="U-Save" style="height:40px;width:auto;vertical-align:middle"></h1>
+      <span class="sub" data-t="tag">Reservation Forecast</span>
+    </div>
+    <div class="lang">
+      <button id="en" class="on" onclick="setLang(&#39;en&#39;)">EN</button>
+      <button id="es" onclick="setLang(&#39;es&#39;)">ES</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2 data-t="load">Load reservations</h2>
+        <div id="drop" class="dropzone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)" onclick="document.getElementById(&#39;pdffile&#39;).click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path><path d="M9 15l3-3 3 3"></path><path d="M12 12v6"></path></svg>
+          <span data-t="drop">Drop your Reservation Manifest PDF here, or click to choose</span>
+          <input type="file" id="pdffile" accept="application/pdf,.msg" multiple="" style="display:none" onchange="pickFile(event)">
+        </div>
+        <div class="or" data-t="or">or paste the text</div>
+        <textarea id="input" placeholder="" oninput="live()"></textarea>
+        <div class="livecount" id="live"></div>
+        <div class="btnrow">
+          <button class="btn btn-primary" onclick="run()" data-t="build">Add to forecast</button>
+          <button class="btn btn-ghost" onclick="loadSample()" data-t="sample">Sample</button>
+        </div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:8px" onclick="clearAll()" data-t="clear">Clear all</button>
+        <div class="savedcount" id="saved"></div>
+        <p class="hint" data-t="hint">Drop your daily manifest PDF (or paste its text) and press Add to forecast. It reads every reservation — number, branch, car class, pickup date, time and daily rate. Re-dropping the same file is safe; duplicates won't stack.</p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 id="availTitle">Disponibilidad de flota</h2>
+        <div id="availDrop" class="dropzone" style="padding:18px 10px" ondragover="dragOver2(event)" ondragleave="dragLeave2(event)" ondrop="dropAvail(event)" onclick="document.getElementById(&#39;availfile&#39;).click()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width:26px;height:26px"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 4v16"></path></svg>
+          <span id="availDropLabel">Suelta el Excel de disponibilidad por categoría (.xlsx / .csv)</span>
+          <input type="file" id="availfile" accept=".xlsx,.xls,.csv,.html,.htm" style="display:none" onchange="pickAvail(event)">
+        </div>
+        <div id="availList" style="margin-top:10px"></div>
+        <div id="availStamp" class="savedcount"></div>
+        <p class="hint" id="availHint">Sube este Excel junto con el manifest cada vez que quieras el análisis actualizado. Las cifras quedan guardadas en este dispositivo y son editables — toca un número para ajustarlo.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="filters" id="filters"></div>
+      <div class="kpis">
+        <div class="kpi"><div class="n orange" id="kTotal">0</div><div class="l" data-t="kTotal">Reservations</div></div>
+        <div class="kpi"><div class="n" id="kDays">0</div><div class="l" data-t="kDays">Days spanned</div></div>
+        <div class="kpi"><div class="n" id="kPeak">–</div><div class="l" data-t="kPeak">Busiest day</div></div>
+        <div class="kpi"><div class="n orange" id="kRev">–</div><div class="l" data-t="kRev">Daily rate total</div></div>
+      </div>
+      <div id="closing"></div>
+      <div class="insights" id="insights"></div>
+      <div id="out"><div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"></path><path d="M7 14l4-4 3 3 5-6"></path></svg><p>Drop your manifest PDF and press Add to forecast.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var T={
+  en:{tag:"Reservation Forecast",load:"Load reservations",build:"Add to forecast",sample:"Sample",clear:"Clear all",
+    drop:"Drop your Reservation Manifest PDF here, or click to choose",or:"or paste the text",
+    hint:"Drop your daily manifest PDF (or paste its text) and press Add to forecast. It reads every reservation — number, branch, car class, pickup date and time. Re-dropping the same file is safe; duplicates won't stack.",
+    assump:"Staffing model",per:"Pickups an agent handles / hour",base:"Baseline agents on shift",
+    assumpHint:"Used to flag days that need extra coverage. Tune these to your branch reality.",
+    kTotal:"Reservations",kDays:"Days spanned",kPeak:"Busiest day",kRev:"Est. total revenue",
+    emptyMsg:"Drop your manifest PDF and press Add to forecast.",
+    agents:"agents",need:"need",peakAt:"Peak window",groupsL:"Car classes",
+    nothing:"No reservations detected. Make sure it's a TSD manifest or reservation email text.",
+    found:"detected",willAdd:"will be added",saved:"saved in forecast",
+    reading:"Reading PDF...",fromPdf:"added from PDF",noneInPdf:"No reservations found in that PDF. Try pasting the text instead.",
+    notPdf:"That's not a PDF file.",noLib:"PDF reader still loading, try again in a second.",pdfErr:"Couldn't read that PDF. Try pasting the text instead.",
+    all:"All branches",pickup:"pickup",pickups:"pickups",
+    tapHint:"Tap any hour bar to see which car classes are booked in that hour.",allDay:"whole day",
+    mostHour:"Most frequent booking hour",top3:"Top 3 car classes booked",
+    topRev:"Top 3 classes by revenue",dayRate:"daily rate",estRev:"est. revenue",revenue:"Revenue"},
+  es:{tag:"Pronostico de Reservas",load:"Cargar reservas",build:"Agregar al pronostico",sample:"Ejemplo",clear:"Borrar todo",
+    drop:"Suelta tu Manifiesto de Reservas PDF aqui, o haz clic para elegir",or:"o pega el texto",
+    hint:"Suelta el manifiesto PDF del dia (o pega su texto) y presiona Agregar. Lee cada reserva — numero, sucursal, clase de auto, fecha y hora de recogida. Re-soltar el mismo archivo es seguro; los duplicados no se acumulan.",
+    assump:"Modelo de personal",per:"Recogidas por agente / hora",base:"Agentes base en turno",
+    assumpHint:"Se usa para marcar dias que necesitan cobertura extra. Ajusta segun tu sucursal.",
+    kTotal:"Reservas",kDays:"Dias abarcados",kPeak:"Dia mas ocupado",kRev:"Ingreso total est.",
+    emptyMsg:"Suelta tu manifiesto PDF y presiona Agregar al pronostico.",
+    agents:"agentes",need:"faltan",peakAt:"Hora pico",groupsL:"Clases de auto",
+    nothing:"No se detectan reservas. Verifica que sea un manifiesto TSD o texto de correo de reserva.",
+    found:"detectadas",willAdd:"se agregaran",saved:"guardadas en el pronostico",
+    reading:"Leyendo PDF...",fromPdf:"agregadas del PDF",noneInPdf:"No se encontraron reservas en ese PDF. Intenta pegar el texto.",
+    notPdf:"Ese no es un archivo PDF.",noLib:"El lector de PDF aun carga, intenta en un segundo.",pdfErr:"No se pudo leer el PDF. Intenta pegar el texto.",
+    all:"Todas",pickup:"recogida",pickups:"recogidas",
+    tapHint:"Toca cualquier barra de hora para ver que clases de auto estan reservadas en esa hora.",allDay:"todo el dia",
+    mostHour:"Hora de reserva mas frecuente",top3:"Top 3 clases mas reservadas",
+    topRev:"Top 3 clases por ingresos",dayRate:"tarifa diaria",estRev:"ingreso est.",revenue:"Ingresos"}
+};
+
+// Friendly branch names
+var BRANCH_NAMES={'USV01':'Isla Verde Mall'}; /* PENDIENTE: códigos de localidad del sistema de U-Save */
+function branchLabel(code){return BRANCH_NAMES[code]||code;}
+
+var LANG='en', RES=[], FILTER='ALL';
+
+function setLang(l){
+  LANG=l;
+  document.getElementById('en').classList.toggle('on',l==='en');
+  document.getElementById('es').classList.toggle('on',l==='es');
+  var els=document.querySelectorAll('[data-t]');
+  for(var i=0;i<els.length;i++){var k=els[i].getAttribute('data-t');if(T[l][k])els[i].textContent=T[l][k];}
+  render();
+}
+
+// ===== PARSER: handles both TSD manifest rows AND email-format blocks =====
+function parse(text){
+  if(!text)return [];
+  var manifest=parseManifest(text);
+  if(manifest.length)return manifest;
+  return parseEmails(text);
+}
+
+// TSD Reservation Manifest: rows like
+// 1000000001 DOE, JANE ECAR 07/05/2026 02:00 AM07/10/2026 ... USV01 USV01 ...
+function parseManifest(text){
+  var lines=text.split(/\r?\n/);
+  var out=[], curLoc='';
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i].trim();
+    var locm=line.match(/^Location\s*:\s*(\S+)/i);
+    if(locm){curLoc=locm[1];continue;}
+    // reservation row starts with a res# — all-digits (U-Save) OR alphanumeric
+    // (Royal/Amadeus/Weblink like WSV00511E7, AEXP13DF97, or 056396C).
+    // Require 6+ chars of A-Z0-9, and the row must contain a date (guard below).
+    var m=line.match(/^([A-Z0-9]{6,})\s+(.*)$/i);
+    if(!m)continue;
+    var res=m[1], rest=m[2];
+    // find the FIRST date+time (the pickup) — time may run straight into next date
+    var dm=rest.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2})\s*([AP]M)/i);
+    if(!dm)continue;
+    var before=rest.slice(0,dm.index).trim();
+    var toks=before.split(/\s+/);
+    var cls='';
+    for(var t=toks.length-1;t>=0;t--){
+      if(/^[A-Z]{3,5}$/.test(toks[t])){cls=toks[t];break;}
+    }
+    var parts=dm[1].split('/');
+    var iso=parts[2]+'-'+parts[0]+'-'+parts[1];
+    var t24=to24(dm[2],dm[3]);
+    // daily rate: first standalone decimal (NN.NN) not glued to more digits or a slash
+    var afterPickup=rest.slice(dm.index);
+    var rm=afterPickup.match(/(?:^|[^\d\/])(\d{1,3}\.\d{2})(?!\d)/);
+    var rate=rm?parseFloat(rm[1]):0;
+    // drop-off date = the 2nd MM/DD/YYYY in the row (may be glued to pickup time)
+    var allDates=rest.match(/\d{2}\/\d{2}\/\d{4}/g)||[];
+    var days=1, dropIso='';
+    if(allDates.length>=2){
+      var dp=allDates[1].split('/');
+      dropIso=dp[2]+'-'+dp[0]+'-'+dp[1];
+      days=daysBetween(iso,dropIso);
+      if(days<1)days=1; // same-day rental counts as 1
+    }
+    var est=rate*days;
+    out.push({num:res,branch:curLoc,group:cls||'??',date:iso,time:t24,rate:rate,dropoff:dropIso,days:days,est:est});
+  }
+  // dedupe by res#
+  var seen={},res2=[];
+  for(var j=0;j<out.length;j++){var r=out[j];if(!seen[r.num]){seen[r.num]=1;res2.push(r);}}
+  return res2;
+}
+
+// Email format (single or many "The reservation number is ..." blocks)
+function parseEmails(text){
+  var out=[];
+  var numRe=/reservation number[^\d]{0,15}(\d{6,})/ig;
+  var m, marks=[];
+  while((m=numRe.exec(text))!==null){marks.push({idx:m.index,num:m[1]});}
+  for(var i=0;i<marks.length;i++){
+    var s=marks[i].idx, e=i<marks.length-1?marks[i+1].idx:text.length;
+    var c=text.slice(s,e);
+    var date=(c.match(/pick-?up date[^\d]{0,15}(\d{4}-\d{2}-\d{2})/i)||[])[1]||'';
+    var branch=(c.match(/pick-?up branch[:\s]*(\d{3,5})/i)||[])[1]||'';
+    var time=(c.match(/pick-?up time[^\d]{0,15}(\d{1,2}:\d{2})/i)||[])[1]||'--:--';
+    var group=(c.match(/car group[:\s]*([A-Za-z]{2,5})/i)||[])[1]||'??';
+    if(date)out.push({num:marks[i].num,branch:branch,group:group.toUpperCase(),date:date,time:time,rate:0,dropoff:'',days:1,est:0});
+  }
+  var seen={},res=[];
+  for(var j=0;j<out.length;j++){var r=out[j];if(!seen[r.num]){seen[r.num]=1;res.push(r);}}
+  return res;
+}
+
+function to24(hm,ap){
+  var p=hm.split(':'),h=parseInt(p[0],10),min=p[1];
+  ap=ap.toUpperCase();
+  if(ap==='PM'&&h!==12)h+=12;
+  if(ap==='AM'&&h===12)h=0;
+  return (h<10?'0':'')+h+':'+min;
+}
+function daysBetween(isoA,isoB){
+  var a=new Date(isoA+'T00:00'), b=new Date(isoB+'T00:00');
+  return Math.round((b-a)/86400000);
+}
+
+// ===== INPUT HANDLING =====
+function live(){
+  var t=document.getElementById('input').value;
+  var el=document.getElementById('live');
+  if(!t.trim()){el.innerHTML='';return;}
+  var found=parse(t);
+  el.innerHTML='<b>'+found.length+'</b> '+T[LANG].found+' \u00B7 '+T[LANG].willAdd;
+}
+
+function run(){
+  var found=parse(document.getElementById('input').value);
+  mergeIn(found);
+  document.getElementById('input').value='';
+  document.getElementById('live').innerHTML='';
+  render();
+}
+
+function mergeIn(found){
+  if(!found||!found.length)return;
+  var byKey={};
+  for(var i=0;i<RES.length;i++){var r=RES[i];byKey[r.num]=r;}
+  for(var j=0;j<found.length;j++){var f=found[j];byKey[f.num]=f;}
+  RES=Object.keys(byKey).map(function(k){return byKey[k];});
+  saveReservations();
+}
+
+// ===== PDF =====
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+// SheetJS para el Excel de disponibilidad (cargado bajo demanda)
+var XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function ensureXLSX(cb){
+  if(window.XLSX)return cb();
+  var s=document.createElement('script');s.src=XLSX_URL;s.onload=cb;
+  s.onerror=function(){alert(LANG==='es'?'No cargó la librería de Excel — revisa la conexión':'Excel library failed to load — check the connection');};
+  document.head.appendChild(s);
+}
+function dragOver(e){e.preventDefault();document.getElementById('drop').classList.add('over');}
+function dragLeave(e){e.preventDefault();document.getElementById('drop').classList.remove('over');}
+function dropFile(e){e.preventDefault();document.getElementById('drop').classList.remove('over');routeFiles(e.dataTransfer.files);}
+function pickFile(e){routeFiles(e.target.files);e.target.value='';}
+
+/* Enruta lo que caiga en la zona: PDFs al lector de manifest,
+   .msg (correos de Outlook, pueden ser 20 a la vez) al lector de correos */
+function routeFiles(fileList){
+  var files=Array.prototype.slice.call(fileList||[]);
+  if(!files.length)return;
+  var pdfs=files.filter(function(f){return f.type==='application/pdf'||/\.pdf$/i.test(f.name);});
+  var msgs=files.filter(function(f){return /\.msg$/i.test(f.name);});
+  var label=document.getElementById('drop').querySelector('span');
+  if(!pdfs.length&&!msgs.length){label.textContent=T[LANG].notPdf+' (.pdf / .msg)';return;}
+  if(pdfs.length)handlePdf(pdfs[0]);
+  if(msgs.length)handleMsgBatch(msgs);
+}
+
+/* Extrae el texto de un .msg de Outlook (OLE2): el cuerpo vive como
+   runs de UTF-16LE; algunos vienen en ANSI. Sin librerías. */
+function msgToText(buf){
+  var u=new Uint8Array(buf), out=[], run=[];
+  function printable(b){return b===9||b===10||b===13||(b>=32&&b<=126)||(b>=160);}
+  // UTF-16LE runs
+  for(var i=0;i+1<u.length;i+=2){
+    if(printable(u[i])&&u[i+1]===0){run.push(u[i]);}
+    else{if(run.length>=20)out.push(run);run=[];}
+  }
+  if(run.length>=20)out.push(run);
+  var t16=out.map(function(r){return String.fromCharCode.apply(null,r);}).join('\n');
+  // fallback ANSI runs (por si el cuerpo viene en 8-bit)
+  var out8=[],r8=[];
+  for(var j=0;j<u.length;j++){
+    if(printable(u[j])){r8.push(u[j]);}
+    else if(u[j]!==0){if(r8.length>=40)out8.push(r8);r8=[];}
+    else{if(r8.length>=40)out8.push(r8);r8=[];}
+  }
+  if(r8.length>=40)out8.push(r8);
+  var t8=out8.map(function(r){return String.fromCharCode.apply(null,r);}).join('\n');
+  return t16+'\n'+t8;
+}
+
+function handleMsgBatch(files){
+  var drop=document.getElementById('drop'), label=drop.querySelector('span');
+  var es=LANG==='es';
+  drop.classList.add('busy');
+  label.textContent=(es?'Leyendo ':'Reading ')+files.length+(es?' correo(s)…':' email(s)…');
+  var allFound=[], done=0, failed=0;
+  files.forEach(function(f){
+    var r=new FileReader();
+    r.onload=function(ev){
+      try{
+        var found=parseEmails(msgToText(ev.target.result));
+        allFound=allFound.concat(found);
+      }catch(err){failed++;}
+      if(++done===files.length)finish();
+    };
+    r.onerror=function(){failed++;if(++done===files.length)finish();};
+    r.readAsArrayBuffer(f);
+  });
+  function finish(){
+    drop.classList.remove('busy');
+    // dedupe por número dentro del lote
+    var seen={},uniq=[];
+    allFound.forEach(function(x){if(!seen[x.num]){seen[x.num]=1;uniq.push(x);}});
+    if(!uniq.length){
+      label.textContent=es?'No encontré reservas en esos correos':'No reservations found in those emails';
+    }else{
+      var before=RES.length;
+      mergeIn(uniq);
+      var added=RES.length-before;
+      label.textContent='✓ '+added+(es?' reserva(s) nueva(s) de ':' new reservation(s) from ')+files.length
+        +(es?' correo(s)':' email(s)')
+        +(uniq.length-added>0?(es?' · '+(uniq.length-added)+' ya estaban':' · '+(uniq.length-added)+' already saved'):'')
+        +(failed?(es?' · '+failed+' no se pudieron leer':' · '+failed+' unreadable'):'');
+      render();
+    }
+    setTimeout(function(){label.textContent=T[LANG].drop;},7000);
+  }
+}
+
+function handlePdf(file){
+  var drop=document.getElementById('drop'), label=drop.querySelector('span');
+  if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name)){label.textContent=T[LANG].notPdf;return;}
+  if(!window.pdfjsLib){label.textContent=T[LANG].noLib;return;}
+  drop.classList.add('busy');label.textContent=T[LANG].reading;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var data=new Uint8Array(reader.result);
+    pdfjsLib.getDocument({data:data}).promise.then(function(pdf){
+      var pages=[];for(var p=1;p<=pdf.numPages;p++)pages.push(p);
+      return Promise.all(pages.map(function(p){
+        return pdf.getPage(p).then(function(page){
+          return page.getTextContent().then(function(tc){
+            var lines={},order=[];
+            tc.items.forEach(function(it){
+              var y=Math.round(it.transform[5]);
+              if(!lines[y]){lines[y]=[];order.push(y);}
+              lines[y].push(it.str);
+            });
+            order.sort(function(a,b){return b-a;});
+            return order.map(function(y){return lines[y].join(' ');}).join('\n');
+          });
+        });
+      }));
+    }).then(function(pageTexts){
+      var text=pageTexts.join('\n');
+      var found=parse(text);
+      drop.classList.remove('busy');
+      if(!found.length){label.textContent=T[LANG].noneInPdf;return;}
+      mergeIn(found);render();
+      label.textContent=found.length+' '+T[LANG].fromPdf;
+      setTimeout(function(){label.textContent=T[LANG].drop;},4000);
+    }).catch(function(err){
+      drop.classList.remove('busy');label.textContent=T[LANG].pdfErr;
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ===== RENDER =====
+function currentSet(){
+  if(FILTER==='ALL')return RES;
+  return RES.filter(function(r){return r.branch===FILTER;});
+}
+
+function renderFilters(){
+  var box=document.getElementById('filters');
+  var branches={};
+  RES.forEach(function(r){if(r.branch)branches[r.branch]=(branches[r.branch]||0)+1;});
+  var keys=Object.keys(branches);
+  if(keys.length<2){box.innerHTML='';return;} // no filter needed for single branch
+  var html='<button class="fbtn '+(FILTER==='ALL'?'on':'')+'" onclick="setFilter(\'ALL\')">'+T[LANG].all+' ('+RES.length+')</button>';
+  keys.sort().forEach(function(b){
+    html+='<button class="fbtn '+(FILTER===b?'on':'')+'" onclick="setFilter(\''+b+'\')">'+branchLabel(b)+' ('+branches[b]+')</button>';
+  });
+  box.innerHTML=html;
+}
+function setFilter(f){FILTER=f;render();}
+
+function render(){
+  renderFilters();
+  renderClosing();
+  var set=currentSet();
+  var out=document.getElementById('out');
+  if(!RES.length){
+    out.innerHTML='<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><p>'+T[LANG].emptyMsg+'</p></div>';
+    setKPI('0','0','\u2013','\u2013');document.getElementById('saved').textContent='';
+    document.getElementById('insights').innerHTML='';return;
+  }
+  document.getElementById('saved').textContent=RES.length+' '+T[LANG].saved;
+
+  var days={};
+  for(var i=0;i<set.length;i++){var r=set[i];(days[r.date]=days[r.date]||[]).push(r);}
+  var dates=Object.keys(days).sort();
+  if(!dates.length){out.innerHTML='<div class="empty"><p>'+T[LANG].emptyMsg+'</p></div>';setKPI('0','0','\u2013','\u2013');return;}
+  var maxCount=1;for(var a=0;a<dates.length;a++){if(days[dates[a]].length>maxCount)maxCount=days[dates[a]].length;}
+
+  var peakDay=dates[0];for(var p=0;p<dates.length;p++){if(days[dates[p]].length>days[peakDay].length)peakDay=dates[p];}
+  var totalRev=0;for(var rr=0;rr<set.length;rr++){totalRev+=(set[rr].est||0);}
+  setKPI(set.length,dates.length,fmtShort(peakDay),money(totalRev));
+  renderInsights(set);
+
+  var html='';
+  for(var i2=0;i2<dates.length;i2++){
+    var d=dates[i2], list=days[d], n=list.length;
+    var dayRev=0;for(var dr=0;dr<list.length;dr++){dayRev+=(list[dr].est||0);}
+    var hours={}, hoursByClass={};
+    for(var l=0;l<list.length;l++){
+      var h=parseInt(list[l].time,10);if(isNaN(h))h=0;
+      hours[h]=(hours[h]||0)+1;
+      if(!hoursByClass[h])hoursByClass[h]={};
+      var gc=list[l].group;
+      hoursByClass[h][gc]=(hoursByClass[h][gc]||0)+1;
+    }
+    var peakHr=0,peakVal=0;for(var hk in hours){if(hours[hk]>peakVal){peakVal=hours[hk];peakHr=+hk;}}
+
+    var gp={};for(var gl=0;gl<list.length;gl++){var gv=list[gl].group;gp[gv]=(gp[gv]||0)+1;}
+    var gpHtml=Object.keys(gp).sort(function(a,b){return gp[b]-gp[a];}).map(function(gx){return '<span class="gp"><b>'+gx+'</b> '+gp[gx]+'</span>';}).join('');
+
+    var hrKeys=Object.keys(hours).map(Number).sort(function(a,b){return a-b;});
+    var minH=hrKeys[0],maxH=hrKeys[hrKeys.length-1];
+    var hrsHtml='';
+    for(var hh=minH;hh<=maxH;hh++){
+      var v=hours[hh]||0, pk=(v===peakVal&&v>0);
+      // encode each hour's class breakdown so the click handler can show it
+      var brk=hoursByClass[hh]||{};
+      var brkStr=Object.keys(brk).sort(function(a,b){return brk[b]-brk[a];}).map(function(k){return k+':'+brk[k];}).join(',');
+      var clickable=v>0?' clickable" onclick="showHour(event,\''+d+'\','+hh+',\''+brkStr+'\')':'"';
+      hrsHtml+='<div class="hr'+(v>0?' has':'')+'"><div class="hn">'+(v||'')+'</div><div class="hbar '+(pk?'peak':'')+(v>0?' clickable':'')+'"'+(v>0?' onclick="showHour(event,\''+d+'\','+hh+',\''+brkStr+'\')"':'')+' style="height:'+(v?(v/peakVal*48+4):0)+'px"></div><div class="ht">'+pad(hh)+'</div></div>';
+    }
+
+    html+='<div class="day '+(i2===0?'open':'')+'" onclick="this.classList.toggle(\'open\')">'
+      +'<div class="day-head">'
+      +'<div class="day-date">'+fmtShort(d)+'<span class="dow">'+dow(d)+'</span></div>'
+      +'<div class="bar-wrap"><div class="bar" style="width:'+(n/maxCount*100)+'%"></div></div>'
+      +'<div class="day-count">'+n+'</div>'
+      +'<div class="rev-pill">'+money(dayRev)+'</div>'
+      +'<div class="chev">\u25B6</div>'
+      +'</div>'
+      +'<div class="day-body">'
+      +'<div class="peak-label">'+T[LANG].peakAt+': <b>'+pad(peakHr)+':00\u2013'+pad(peakHr+1)+':00</b> \u00B7 '+peakVal+' '+(peakVal>1?T[LANG].pickups:T[LANG].pickup)+' \u00B7 '+T[LANG].estRev+' <b>'+money(dayRev)+'</b></div>'
+      +'<div class="hours">'+hrsHtml+'</div>'
+      +'<div class="tap-hint" data-t="tapHint">'+T[LANG].tapHint+'</div>'
+      +'<div class="hour-detail" id="hd-'+d+'"></div>'
+      +'<div class="sublabel">'+T[LANG].groupsL+' \u00B7 '+T[LANG].allDay+'</div>'
+      +'<div class="groups">'+gpHtml+'</div>'
+      +(function(){
+        // Detalle de reservas del día: número · clase · hora (· sucursal)
+        var sorted=list.slice().sort(function(a,b){return String(a.time).localeCompare(String(b.time));});
+        var rowsH=sorted.map(function(r){
+          return '<div style="display:flex;gap:10px;align-items:center;padding:5px 2px;border-top:1px solid #1a1a1a;font-size:12.5px">'
+            +'<span style="font-family:ui-monospace,monospace;color:#E1C130;font-weight:700;min-width:96px">'+(r.num||'\u2014')+'</span>'
+            +'<span style="min-width:46px"><b>'+r.group+'</b></span>'
+            +'<span style="color:#c9c9c9;min-width:52px">'+r.time+'</span>'
+            +(r.branch?'<span style="color:#8a8a8a">'+r.branch+'</span>':'')
+            +'</div>';
+        }).join('');
+        return '<div class="sublabel" style="margin-top:10px">'
+          +(LANG==='es'?'Reservas del d\u00EDa (n\u00FAmero \u00B7 clase \u00B7 hora)':'Day\u2019s reservations (number \u00B7 class \u00B7 time)')
+          +'</div><div onclick="event.stopPropagation()" style="max-height:220px;overflow-y:auto">'+rowsH+'</div>';
+      })()
+      +'</div>'
+      +'</div>';
+  }
+  out.innerHTML=html;
+}
+
+// Show the car-class breakdown for a single clicked hour
+function showHour(ev, date, hour, brkStr){
+  ev.stopPropagation(); // don't collapse the day
+  var panel=document.getElementById('hd-'+date);
+  if(!panel)return;
+  var h2=(hour<10?'0':'')+hour;
+  var hEnd=((hour+1)<10?'0':'')+(hour+1);
+  // if the same hour is already open, toggle it closed
+  if(panel.getAttribute('data-hour')===String(hour)){
+    panel.innerHTML='';panel.removeAttribute('data-hour');return;
+  }
+  panel.setAttribute('data-hour',hour);
+  var pairs=brkStr?brkStr.split(','):[];
+  var total=0, chips='';
+  for(var i=0;i<pairs.length;i++){
+    var kv=pairs[i].split(':'); if(kv.length<2)continue;
+    total+=parseInt(kv[1],10);
+    chips+='<span class="gp"><b>'+kv[0]+'</b> '+kv[1]+'</span>';
+  }
+  panel.innerHTML='<div class="hd-head">'+h2+':00\u2013'+hEnd+':00 \u00B7 <b>'+total+'</b> '+(total>1?T[LANG].pickups:T[LANG].pickup)+'</div><div class="groups">'+chips+'</div>';
+}
+
+// Aggregate insights: most frequent booking hour + top 3 car classes
+function renderInsights(set){
+  var box=document.getElementById('insights');
+  if(!set.length){box.innerHTML='';return;}
+
+  // --- most frequent hour ---
+  var hourCount={};
+  for(var i=0;i<set.length;i++){
+    var h=parseInt(set[i].time,10);if(isNaN(h))h=0;
+    hourCount[h]=(hourCount[h]||0)+1;
+  }
+  var topHour=0,topHourN=0;
+  for(var hk in hourCount){if(hourCount[hk]>topHourN){topHourN=hourCount[hk];topHour=+hk;}}
+  // mini 24h histogram
+  var maxH=0;for(var hk2 in hourCount){if(hourCount[hk2]>maxH)maxH=hourCount[hk2];}
+  var bars='';
+  for(var hh=0;hh<24;hh++){
+    var v=hourCount[hh]||0, isTop=(v===topHourN&&v>0);
+    var ht=v?Math.round(v/maxH*46+4):0;
+    var lbl=(hh%3===0)?pad(hh):'';
+    bars+='<div class="hb"><div class="hbf'+(isTop?' top':'')+'" style="height:'+ht+'px" title="'+pad(hh)+':00 · '+v+'"></div><div class="hbl">'+lbl+'</div></div>';
+  }
+  var hourCard='<div class="insight">'
+    +'<div class="ih">'+T[LANG].mostHour+'</div>'
+    +'<div class="big">'+pad(topHour)+':00<small>'+topHourN+' '+(topHourN>1?T[LANG].pickups:T[LANG].pickup)+'</small></div>'
+    +'<div class="hourbars">'+bars+'</div>'
+    +'</div>';
+
+  // --- top 3 classes ---
+  var clsCount={};
+  for(var c=0;c<set.length;c++){var g=set[c].group;clsCount[g]=(clsCount[g]||0)+1;}
+  var ranked=Object.keys(clsCount).sort(function(a,b){return clsCount[b]-clsCount[a];});
+  var top3=ranked.slice(0,3);
+  var maxC=top3.length?clsCount[top3[0]]:1;
+  var rows='';
+  for(var r=0;r<top3.length;r++){
+    var cl=top3[r], cn=clsCount[cl];
+    rows+='<div class="row"><span class="medal">'+(r+1)+'</span><span class="cls">'+cl+'</span>'
+      +'<div class="rbar-wrap"><div class="rbar" style="width:'+(cn/maxC*100)+'%"></div></div>'
+      +'<span class="rcount">'+cn+'</span></div>';
+  }
+  var clsCard='<div class="insight"><div class="ih">'+T[LANG].top3+'</div><div class="rank">'+rows+'</div></div>';
+
+  // --- revenue by class (daily rate sum) ---
+  var revByClass={};
+  for(var rc=0;rc<set.length;rc++){var g2=set[rc].group;revByClass[g2]=(revByClass[g2]||0)+(set[rc].est||0);}
+  var revRanked=Object.keys(revByClass).sort(function(a,b){return revByClass[b]-revByClass[a];});
+  var hasRev=revRanked.length&&revByClass[revRanked[0]]>0;
+  var revCard='';
+  if(hasRev){
+    var revTop=revRanked.slice(0,3);
+    var maxR=revByClass[revTop[0]]||1;
+    var rrows='';
+    for(var rk=0;rk<revTop.length;rk++){
+      var rcl=revTop[rk], rval=revByClass[rcl];
+      rrows+='<div class="row"><span class="medal">'+(rk+1)+'</span><span class="cls">'+rcl+'</span>'
+        +'<div class="rbar-wrap"><div class="rbar" style="width:'+(rval/maxR*100)+'%"></div></div>'
+        +'<span class="rcount money">'+money(rval)+'</span></div>';
+    }
+    revCard='<div class="insight"><div class="ih">'+T[LANG].topRev+'</div><div class="rank">'+rrows+'</div></div>';
+  }
+
+  box.innerHTML=hourCard+clsCard+revCard;
+}
+
+function setKPI(a,b,c,d){
+  document.getElementById('kTotal').textContent=a;
+  document.getElementById('kDays').textContent=b;
+  document.getElementById('kPeak').textContent=c;
+  document.getElementById('kRev').textContent=d;
+}
+function pad(n){return (n<10?'0':'')+n;}
+function money(v){return '$'+(v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtShort(d){var dt=new Date(d+'T00:00');return dt.toLocaleDateString(LANG==='es'?'es-PR':'en-US',{month:'short',day:'numeric'});}
+function dow(d){var dt=new Date(d+'T00:00');return dt.toLocaleDateString(LANG==='es'?'es-PR':'en-US',{weekday:'long'});}
+
+function loadSample(){
+  document.getElementById('input').value=
+"Location : USV01\n"+
+"1000000001 DOE, JANE ECAR 07/05/2026 02:00 AM07/10/2026 02:00 AM USV01 USV01 PR221000 14.49 07/02/2026 08:33 AM U-Save\n"+
+"1000000002 SMITH, JOHN SCAR 07/07/2026 11:30 PM 07/09/2026 12:00 PM USV01 USV01 PR225000 18.16 07/02/2026 09:14 AM U-Save\n"+
+"1000000003 RIVERA, ANA CFAR 07/29/2026 12:01 AM08/04/2026 12:00 PM USV01 USV01 PR82K00 24.76 07/02/2026 11:54 AM U-Save\n"+
+"1000000004 LOPEZ, CARLOS ECAR 07/04/2026 07:00 AM07/05/2026 11:00 PM USV01 USV01 PRF3E00 37.70 07/02/2026 11:01 PM U-Save\n"+
+"1000000005 GARCIA, MARIA ECAR 07/04/2026 07:30 AM07/07/2026 03:00 PM USV01 USV01 CUST 36.71 07/02/2026 09:18 AM U-Save\n"+
+"1000000006 MILLER, KATE ICAR 07/04/2026 07:30 AM07/12/2026 05:00 PM USV01 USV01 PRF8E00 35.56 07/02/2026 10:45 PM U-Save\n"+
+"1000000007 SANTOS, LUIS CFAR 07/04/2026 10:30 AM07/05/2026 10:30 AM USV01 USV01 CUST 58.76 07/02/2026 07:13 AM U-Save\n"+
+"1000000008 BROWN, ALEX LFAN 07/04/2026 12:00 PM 07/06/2026 12:00 PM USV01 USV01 PRRD700 158.31 07/02/2026 06:22 AM U-Save\n"+
+"1000000009 CRUZ, ELENA ICAR 07/04/2026 12:00 PM 07/05/2026 12:00 PM USV01 USV01 PRUD600 43.65 07/02/2026 11:33 AM U-Save\n"+
+"1000000010 JONES, MARK CCAR 07/04/2026 03:30 PM 07/06/2026 03:30 PM USV01 USV01 PRF5E00 37.44 07/02/2026 09:35 AM U-Save\n"+
+"1000000011 DIAZ, ROSA CCAR 07/04/2026 04:00 PM 07/09/2026 02:00 PM USV01 USV01 PRF7E00 33.96 07/02/2026 05:48 PM U-Save\n"+
+"1000000012 WILSON, TOM CCAR 07/04/2026 04:00 PM 07/10/2026 10:00 PM USV01 USV01 PRFU700 31.73 07/02/2026 05:50 PM U-Save\n"+
+"1000000013 ORTIZ, LINA CCAR 07/04/2026 04:00 PM 07/09/2026 02:00 PM USV01 USV01 PRF7E00 33.96 07/02/2026 06:13 PM U-Save\n"+
+"1000000014 TAYLOR, SAM SCAR 07/04/2026 07:30 PM 07/09/2026 11:00 AM USV01 USV01 PRUD900 41.74 07/02/2026 03:44 PM U-Save\n"+
+"1000000015 REYES, IVAN CFAR 07/05/2026 11:00 AM07/12/2026 06:30 AM USV01 USV01 PR135000 29.68 07/02/2026 12:36 PM U-Save\n"+
+"1000000016 MOORE, LISA CFAR 07/05/2026 03:00 PM 07/19/2026 12:00 PM USV01 USV01 PR79K00 25.80 07/02/2026 05:11 PM U-Save";
+  run();
+}
+function clearAll(){document.getElementById('input').value='';RES=[];FILTER='ALL';document.getElementById('live').innerHTML='';document.getElementById('saved').textContent='';_resReady=true;saveReservations();render();}
+
+/* =====================================================================
+   DISPONIBILIDAD DE FLOTA (TSD Forecast Availability by Class)
+   Lee el Excel real de TSD: bloques por clase con fechas en columnas y
+   la fila "Ending Available" — unidades que quedan al final de cada día,
+   con las reservas ya descontadas. Negativo o 0 = clase sobrevendida.
+   ===================================================================== */
+var AVAILD=null; // {classes:{CLS:{iso:n}}, dates:[iso...], ts}
+try{var _a=JSON.parse(localStorage.getItem('usave_availd_v2'));
+    if(_a&&_a.classes)AVAILD=_a;}catch(e){}
+
+
+/* ===== NEXO BRIDGE: publica el resumen de disponibilidad a Firebase =====
+   Cada vez que subes/editas el Excel de disponibilidad, el resumen del día
+   se publica a "forecast_summary" para que NEXO lo muestre en vivo. */
+var FIREBASE_CONFIG=window.HUB.firebase;
+var SUMMARY_PATH="forecast_summary";
+var RES_PATH="forecast/"+window.HUB.sucursal.codigo+"/reservations";
+
+/* ===== PERSISTENCIA DE RESERVAS EN FIREBASE =====
+   Las reservas del manifest se guardan en Firebase y se recargan solas
+   al abrir la página en cualquier equipo. Solo se borran con "Clear all".
+   _resReady evita escribir un vacío antes de haber leído lo guardado. */
+var _resDb=null, _resSuppress=false, _resReady=false;
+async function _getResDb(){
+  if(_resDb) return _resDb;
+  const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const { getDatabase } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+  _resDb = getDatabase(app);
+  return _resDb;
+}
+async function saveReservations(){
+  if(!_resReady) return;                    // no escribir hasta haber leído lo guardado
+  try{
+    const db = await _getResDb();
+    const { ref, set } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    _resSuppress = true;
+    await set(ref(db, RES_PATH), RES && RES.length ? RES : null);
+    setTimeout(function(){ _resSuppress=false; }, 600);
+  }catch(e){ _resSuppress=false; console.warn("No se pudieron guardar las reservas", e); }
+}
+async function subscribeReservations(){
+  try{
+    const db = await _getResDb();
+    const { ref, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    onValue(ref(db, RES_PATH), function(snap){
+      _resReady = true;                     // ya leímos al menos una vez: seguro escribir
+      if(_resSuppress) return;              // ignora el eco de nuestra propia escritura
+      var val = snap.val();
+      RES = Array.isArray(val) ? val : (val ? Object.keys(val).map(function(k){return val[k];}) : []);
+      render();
+    });
+  }catch(e){ _resReady=true; console.warn("No se pudo cargar las reservas guardadas", e); }
+}
+
+async function publishForecastSummary(val){
+  try{
+    const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getDatabase, ref, set } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+    if(val === null){ await set(ref(db,SUMMARY_PATH), null); return; }
+    if(!AVAILD || !AVAILD.classes) return;
+    // fecha elegida: hoy si existe, si no la primera fecha futura, si no la última
+    var todayIso = new Date().toISOString().slice(0,10);
+    var dates = (AVAILD.dates||[]).slice().sort();
+    var pick = dates.indexOf(todayIso) > -1 ? todayIso
+             : (dates.filter(function(d){return d >= todayIso;})[0] || dates[dates.length-1]);
+    if(!pick) return;
+    var classes = {};
+    Object.keys(AVAILD.classes).forEach(function(cls){
+      var v = AVAILD.classes[cls].ea ? AVAILD.classes[cls].ea[pick] : undefined;
+      if(typeof v === "number" && !isNaN(v)) classes[cls] = v;
+    });
+    if(!Object.keys(classes).length) return;
+    await set(ref(db,SUMMARY_PATH), { ts: AVAILD.ts||Date.now(), date: pick, classes: classes });
+  }catch(e){ console.warn("NEXO bridge: no se pudo publicar", e); }
+}
+
+function saveAvail(){
+  try{localStorage.setItem('usave_availd_v2',JSON.stringify(AVAILD));}catch(e){}
+  publishForecastSummary();
+  renderAvail();render();
+}
+
+function dragOver2(e){e.preventDefault();document.getElementById('availDrop').classList.add('over');}
+function dragLeave2(e){e.preventDefault();document.getElementById('availDrop').classList.remove('over');}
+function dropAvail(e){e.preventDefault();document.getElementById('availDrop').classList.remove('over');
+  var f=e.dataTransfer.files[0];if(f)handleAvail(f);}
+function pickAvail(e){var f=e.target.files[0];if(f)handleAvail(f);e.target.value='';}
+
+function handleAvail(file){
+  var label=document.getElementById('availDropLabel');
+  label.textContent=(LANG==='es'?'Leyendo ':'Reading ')+file.name+'…';
+  ensureXLSX(function(){
+    var r=new FileReader();
+    r.onload=function(ev){
+      try{
+        var wb=XLSX.read(ev.target.result,{type:'array'});
+        var aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+        var n=parseAvail(aoa);
+        label.textContent=n>0
+          ?'✓ '+n+(LANG==='es'?' clases con disponibilidad cargadas':' classes loaded')
+          :(LANG==='es'?'No reconocí el formato — ¿es el Forecast Availability by Class de TSD?':'Format not recognized — is this the TSD Forecast Availability by Class?');
+        setTimeout(function(){label.textContent=LANG==='es'
+          ?'Suelta el Excel de Forecast Availability by Class (.xlsx)'
+          :'Drop the Forecast Availability by Class Excel (.xlsx)';},6000);
+      }catch(err){label.textContent=(LANG==='es'?'Error leyendo el archivo: ':'Error reading file: ')+err.message;}
+    };
+    r.readAsArrayBuffer(file);
+  });
+}
+
+function headerDateToIso(s){
+  // "Wed 07/08" → ISO con el año inferido (maneja el cruce de año)
+  var m=String(s).match(/(\d{2})\/(\d{2})/);
+  if(!m)return null;
+  var now=new Date(), y=now.getFullYear();
+  var d=new Date(y,parseInt(m[1],10)-1,parseInt(m[2],10));
+  var diff=(d-now)/86400000;
+  if(diff>200)y--; else if(diff<-200)y++;
+  return y+'-'+m[1]+'-'+m[2];
+}
+
+function parseAvail(aoa){
+  if(!aoa||aoa.length<3)return 0;
+  var classes={},dates=null,n=0;
+  var i=0;
+  while(i<aoa.length){
+    var row=aoa[i]||[];
+    var a=String(row[0]||'').trim();
+    // encabezado de bloque: código de clase + columnas de fecha "Wed 07/08"
+    var dateCells=row.slice(1).map(function(c){return headerDateToIso(c);});
+    var dateCount=dateCells.filter(Boolean).length;
+    if(a&&a.length<=6&&/^[A-Z0-9]+$/.test(a)&&dateCount>=3){
+      var blockDates=dateCells;
+      if(!dates)dates=blockDates.filter(Boolean);
+      // buscar "Ending Available" dentro del bloque
+      var j=i+1;
+      while(j<aoa.length){
+        var r2=aoa[j]||[];
+        var lbl=String(r2[0]||'').trim();
+        var isNextHeader=lbl&&lbl.length<=6&&/^[A-Z0-9]+$/.test(lbl)&&
+          r2.slice(1).filter(function(c){return headerDateToIso(c);}).length>=3;
+        if(isNextHeader)break;
+        if(/^Ending Avail/i.test(lbl)){
+          var map={},any=false;
+          blockDates.forEach(function(iso,k){
+            if(!iso)return;
+            var v=parseFloat(r2[k+1]);
+            if(isNaN(v))return;
+            map[iso]=v;
+            if(v!==0)any=true;
+          });
+          if(Object.keys(map).length){classes[a]={ea:map,any:any};n++;}
+        }
+        j++;
+      }
+      i=j;
+    }else i++;
+  }
+  if(!n)return 0;
+  AVAILD={classes:classes,dates:dates||[],ts:Date.now()};
+  saveAvail();
+  return n;
+}
+
+function renderAvail(){
+  var el=document.getElementById('availList');if(!el)return;
+  var st=document.getElementById('availStamp');
+  if(!AVAILD){el.innerHTML='';if(st)st.textContent='';return;}
+  var es=LANG==='es';
+  var nCls=Object.keys(AVAILD.classes).length;
+  el.innerHTML='<div style="font-size:13px;color:#c9c9c9">✓ <b style="color:#E1C130">'+nCls+'</b> '
+    +(es?'clases · ':'classes · ')+'<b>'+AVAILD.dates.length+'</b> '+(es?'fechas cargadas':'dates loaded')
+    +' <span style="cursor:pointer;color:#EF4444;text-decoration:underline;margin-left:8px" onclick="clearAvailD()">'+(es?'borrar':'clear')+'</span></div>';
+  if(st)st.textContent=(es?'Actualizado ':'Updated ')
+    +new Date(AVAILD.ts).toLocaleString(es?'es-PR':'en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function clearAvailD(){AVAILD=null;try{localStorage.removeItem('usave_availd_v2')}catch(e){}publishForecastSummary(null);renderAvail();render();}
+
+function renderClosing(){
+  var el=document.getElementById('closing');if(!el)return;
+  var es=LANG==='es';
+  if(!AVAILD||!AVAILD.dates.length){el.innerHTML='';return;}
+  var set=currentSet();
+  var now=new Date();
+  var todayIso=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  // horizonte: hoy y los próximos días presentes en el reporte (máx 14 columnas = 2 semanas)
+  var horizon=AVAILD.dates.filter(function(d){return d>=todayIso;}).slice(0,14);
+  if(!horizon.length)horizon=AVAILD.dates.slice(0,14);
+  // demanda del manifest por clase+día (contexto)
+  var demand={};
+  set.forEach(function(r){
+    if(horizon.indexOf(r.date)===-1)return;
+    demand[r.group]=demand[r.group]||{};
+    demand[r.group][r.date]=(demand[r.group][r.date]||0)+1;
+  });
+  // filas: clases con actividad (EA no todo-cero o demanda en horizonte)
+  var rows=Object.keys(AVAILD.classes).filter(function(cls){
+    var c=AVAILD.classes[cls];
+    return c.any||demand[cls];
+  }).map(function(cls){
+    var ea=AVAILD.classes[cls].ea;
+    var worst=Infinity, worstIdx=99;
+    horizon.forEach(function(d,idx){
+      if(ea[d]===undefined)return;
+      if(ea[d]<worst||(ea[d]===worst&&idx<worstIdx)){worst=ea[d];worstIdx=idx;}
+    });
+    return {cls:cls,ea:ea,worst:worst,worstIdx:worstIdx};
+  }).sort(function(a,b){return a.worst-b.worst||a.worstIdx-b.worstIdx;});
+  if(!rows.length){el.innerHTML='';return;}
+
+  var closeToday=rows.filter(function(r){return r.ea[horizon[0]]!==undefined&&r.ea[horizon[0]]<=0;}).map(function(r){return r.cls;});
+  var closeTmrw=horizon[1]?rows.filter(function(r){return r.ea[horizon[1]]!==undefined&&r.ea[horizon[1]]<=0;}).map(function(r){return r.cls;}):[];
+
+  function cellColor(v){return v<=0?'#EF4444':v<=2?'#FACC15':'#22C55E';}
+  function cellBg(v){return v<=0?'rgba(239,68,68,.14)':v<=2?'rgba(250,204,21,.10)':'transparent';}
+
+  var html='<div class="card" style="margin-bottom:14px;border:1px solid rgba(225,193,48,.35);overflow-x:auto">'
+    +'<h2>'+(es?'Cierres recomendados':'Recommended closures')
+    +' <span style="font-size:11px;color:#8a8a8a;font-weight:400">· '
+    +(es?'unidades al final de cada día (Ending Available, TSD) — las reservas ya están descontadas':'units left at end of each day (TSD Ending Available) — reservations already deducted')
+    +'</span></h2>';
+  if(closeToday.length)html+='<div style="margin:6px 0;font-size:14px">🔴 <b style="color:#EF4444">'+(es?'CERRAR HOY:':'CLOSE TODAY:')+'</b> '+closeToday.join(', ')+'</div>';
+  if(closeTmrw.length)html+='<div style="margin:6px 0;font-size:14px">🟠 <b style="color:#FF9F45">'+(es?'CERRAR MAÑANA:':'CLOSE TOMORROW:')+'</b> '+closeTmrw.join(', ')+'</div>';
+  if(!closeToday.length&&!closeTmrw.length)html+='<div style="margin:6px 0;font-size:14px;color:#22C55E">🟢 '+(es?'Ninguna clase requiere cierre inmediato':'No class needs immediate closing')+'</div>';
+
+  html+='<table style="border-collapse:collapse;margin-top:10px;min-width:860px;width:100%"><tr>'
+    +'<th style="text-align:left;font-size:11px;color:#8a8a8a;padding:6px 8px 6px 2px">'+(es?'Clase':'Class')+'</th>'
+    +horizon.map(function(d,idx){
+      var dt=new Date(d+'T00:00');
+      return '<th style="font-size:10px;color:'+(idx===0?'#E1C130':'#8a8a8a')+';padding:6px 5px;text-align:center;white-space:nowrap">'
+        +(idx===0?(es?'HOY':'TODAY'):dt.toLocaleDateString(es?'es-PR':'en-US',{day:'numeric',weekday:'short'}))+'</th>';
+    }).join('')
+    +'<th style="font-size:10px;color:#8a8a8a;padding:6px 5px;text-align:center" title="'+(es?'pickups del manifest en estos días':'manifest pickups in these days')+'">'+(es?'Entran':'Pickups')+'</th></tr>';
+  rows.forEach(function(r){
+    var dsum=0;horizon.forEach(function(d){dsum+=(demand[r.cls]&&demand[r.cls][d])||0;});
+    html+='<tr style="border-top:1px solid #1e1e1e">'
+      +'<td style="padding:6px 8px 6px 2px"><b style="color:#E1C130">'+r.cls+'</b></td>'
+      +horizon.map(function(d){
+        var v=r.ea[d];
+        if(v===undefined)return '<td style="text-align:center;color:#444;padding:6px 5px">·</td>';
+        return '<td style="text-align:center;padding:6px 5px;font-weight:800;font-size:13px;color:'+cellColor(v)+';background:'+cellBg(v)+'">'+v+'</td>';
+      }).join('')
+      +'<td style="text-align:center;color:#8a8a8a;padding:6px 5px">'+(dsum||'·')+'</td></tr>';
+  });
+  html+='</table>'
+    +'<div style="font-size:11px;color:#8a8a8a;margin-top:8px">'
+    +(es?'🔴 ≤ 0 = sobrevendida, cerrar · 🟡 1–2 = últimas unidades, vigilar · 🟢 3+ = abierta. "Entran" = pickups del manifest en el horizonte, como contexto.'
+        :'🔴 ≤ 0 = oversold, close · 🟡 1–2 = last units, watch · 🟢 3+ = open. "Pickups" = manifest pickups in the horizon, for context.')
+    +'</div></div>';
+  el.innerHTML=html;
+}
+
+renderAvail();
+render();
+subscribeReservations();
+</script>
+
+
+</body></html>

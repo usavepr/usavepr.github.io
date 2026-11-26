@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>U-Save 5-Star Rescue</title>
+<style>
+  :root{
+    --orange:#E1C130;
+    --orange-glow:rgba(225,193,48,.45);
+    --anthracite:#1A1A1A;
+    --bg:#101010;
+    --card:#1E1E1E;
+    --card-2:#262626;
+    --ink:#F5F2EE;
+    --muted:#9A948C;
+    --gold:#FFC53D;
+    --good:#3ED07A;
+    --bad:#FF4D42;
+    --mid:#FFB020;
+    --line:#333;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex;justify-content:center;
+    min-height:100dvh;
+  }
+  .app{width:100%;max-width:480px;padding:16px 16px 32px;display:flex;flex-direction:column;gap:14px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;justify-content:space-between;padding-top:4px}
+  .logo{display:flex;align-items:baseline;gap:8px}
+  .logo .sixt{
+    font-weight:900;font-size:26px;letter-spacing:.5px;
+    color:var(--orange);text-shadow:0 0 18px var(--orange-glow);
+    font-stretch:condensed;
+  }
+  .logo .title{font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--ink)}
+  .lang-btn{
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    font-weight:700;font-size:12px;letter-spacing:1px;
+    padding:8px 12px;border-radius:8px;cursor:pointer;
+  }
+  .lang-btn:active{transform:scale(.96)}
+
+  /* ---------- branch rating bar ---------- */
+  .rating-panel{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:none;flex-direction:column;gap:8px;
+  }
+  .rating-top{display:flex;justify-content:space-between;align-items:baseline}
+  .rating-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700}
+  .rating-val{font-size:20px;font-weight:900}
+  .bar{position:relative;height:12px;background:#0B0B0B;border-radius:6px;overflow:visible}
+  .bar-fill{height:100%;border-radius:6px;background:var(--good);width:0%;transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
+  .goal-mark{
+    position:absolute;top:-4px;bottom:-4px;left:80%;width:2px;background:var(--gold);
+  }
+  .goal-tag{position:absolute;left:80%;top:-18px;transform:translateX(-50%);font-size:9px;color:var(--gold);font-weight:800;letter-spacing:1px;white-space:nowrap}
+  .rating-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;flex-direction:column;gap:14px;animation:fadeUp .35s ease}
+  .screen.active{display:flex}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- intro ---------- */
+  .hero{
+    background:linear-gradient(160deg,#1E1E1E 0%,#141414 100%);
+    border:1px solid var(--line);border-radius:18px;padding:26px 20px;text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:-40%;
+    background:radial-gradient(circle at 50% 0%,var(--orange-glow),transparent 55%);
+    pointer-events:none;opacity:.5;
+  }
+  .hero h1{
+    font-size:34px;font-weight:900;text-transform:uppercase;letter-spacing:1px;line-height:1.05;
+    position:relative;
+  }
+  .hero h1 .accent{color:var(--orange);text-shadow:0 0 20px var(--orange-glow)}
+  .hero .stars-row{font-size:22px;letter-spacing:6px;margin:12px 0 6px;position:relative}
+  .hero p{color:var(--muted);font-size:14px;line-height:1.5;position:relative;margin-top:6px}
+  .hero .best{margin-top:14px;font-size:12px;color:var(--gold);font-weight:700;letter-spacing:1px;position:relative}
+
+  .btn{
+    border:none;border-radius:12px;padding:16px;font-size:15px;font-weight:800;
+    text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;width:100%;
+    transition:transform .1s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--orange);color:#17181B;box-shadow:0 4px 24px var(--orange-glow)}
+  .btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+
+  /* ---------- scenario ---------- */
+  .progress-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .cat-chip{
+    background:var(--card-2);border:1px solid var(--orange);color:var(--orange);
+    padding:4px 10px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+  }
+  .customer-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .customer-head{display:flex;align-items:center;gap:12px}
+  .avatar{
+    width:46px;height:46px;border-radius:50%;background:var(--card-2);
+    display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;
+    border:2px solid var(--bad);transition:border-color .4s;
+  }
+  .customer-name{font-weight:800;font-size:14px}
+  .mood{font-size:11px;color:var(--bad);font-weight:700;letter-spacing:.5px;transition:color .4s}
+  .speech{
+    background:var(--card-2);border-radius:12px;padding:14px;font-size:15px;line-height:1.55;
+    position:relative;
+  }
+  .speech::before{
+    content:"";position:absolute;top:-7px;left:22px;
+    border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid var(--card-2);
+  }
+  .prompt-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:800;margin-top:2px}
+  .options{display:flex;flex-direction:column;gap:10px}
+  .opt{
+    background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px;font-size:14px;line-height:1.5;color:var(--ink);text-align:left;
+    cursor:pointer;transition:border-color .15s,background .15s;width:100%;
+  }
+  .opt:active{background:var(--card-2)}
+  .opt.locked{pointer-events:none;opacity:.45}
+  .opt.picked-best{border-color:var(--good);opacity:1;background:rgba(62,208,122,.08)}
+  .opt.picked-mid{border-color:var(--mid);opacity:1;background:rgba(255,176,32,.08)}
+  .opt.picked-bad{border-color:var(--bad);opacity:1;background:rgba(255,77,66,.08)}
+
+  /* ---------- review card (signature) ---------- */
+  .review-card{
+    display:none;background:#F5F2EE;color:#1A1A1A;border-radius:14px;padding:16px;
+    animation:reviewIn .5s cubic-bezier(.2,.9,.3,1.2);
+    box-shadow:0 10px 30px rgba(0,0,0,.5);
+  }
+  @keyframes reviewIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+  .review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .review-tag{font-size:10px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;color:#8A8378}
+  .review-stars{font-size:18px;letter-spacing:2px}
+  .review-stars .on{color:var(--orange)}
+  .review-stars .off{color:#D8D2C8}
+  .review-text{font-size:14px;line-height:1.5;font-style:italic}
+  .coach{
+    display:none;background:var(--card);border-left:3px solid var(--orange);border-radius:0 12px 12px 0;
+    padding:12px 14px;font-size:13px;line-height:1.55;color:var(--ink);
+    animation:fadeUp .4s ease;
+  }
+  .coach b{color:var(--orange)}
+  .next-wrap{display:none}
+
+  /* ---------- results ---------- */
+  .result-hero{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:center;
+  }
+  .result-hero .big{font-size:52px;font-weight:900;line-height:1}
+  .result-hero .verdict{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:2px;margin-top:8px}
+  .result-hero .verdict.pass{color:var(--good)}
+  .result-hero .verdict.fail{color:var(--bad)}
+  .result-hero .sub{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.5}
+  .breakdown{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .breakdown h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+  .cat-row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .cat-row .dots{letter-spacing:3px;font-size:14px}
+  .dot-good{color:var(--good)} .dot-mid{color:var(--mid)} .dot-bad{color:var(--bad)}
+
+  /* ---------- feedback analyzer ---------- */
+  .up-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .up-card h2{font-size:16px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px}
+  .up-card p{font-size:13px;color:var(--muted);line-height:1.5}
+  .file-drop{border:2px dashed var(--orange);border-radius:12px;padding:22px;text-align:center;cursor:pointer;color:var(--orange);font-weight:800;font-size:13px;letter-spacing:.5px;display:block}
+  .file-drop input{display:none}
+  .up-err{color:var(--bad);font-size:12px;font-weight:700;line-height:1.4}
+  #analysis{display:none;flex-direction:column;gap:12px}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .stat-box .v{font-size:22px;font-weight:900}
+  .stat-box .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .panel h3{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+  .dist-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .dist-row .lbl{width:26px;font-weight:800}
+  .dist-row .track{flex:1;height:10px;background:#0B0B0B;border-radius:5px;overflow:hidden}
+  .dist-row .fillb{height:100%;border-radius:5px;transition:width .5s ease}
+  .dist-row .cnt{width:34px;text-align:right;color:var(--muted);font-weight:700}
+  .cat-count{display:flex;justify-content:space-between;font-size:13px;align-items:center}
+  .cat-count b{color:var(--orange)}
+  .neg-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}
+  .neg-item{background:var(--card-2);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+  .neg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .neg-stars{color:var(--orange);font-size:12px;letter-spacing:1px;white-space:nowrap}
+  .neg-item .txt{color:var(--ink);font-style:italic}
+  footer{text-align:center;font-size:10px;color:#555;letter-spacing:1px;margin-top:auto;padding-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="logo">
+      <img src="logo-usave.png" alt="U-Save" style="height:42px;width:auto;vertical-align:middle">
+      <span class="title" id="appTitle">5-Star Rescue</span>
+    </div>
+    <button class="lang-btn" id="langBtn" onclick="toggleLang()">ES</button>
+  </header>
+
+  <div class="rating-panel" id="ratingPanel">
+    <div class="rating-top">
+      <span class="rating-label" id="ratingLabel">Branch Rating</span>
+      <span class="rating-val" id="ratingVal">—</span>
+    </div>
+    <div class="bar">
+      <div class="goal-tag" id="goalTag">GOAL 80%</div>
+      <div class="goal-mark"></div>
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+    <div class="rating-sub">
+      <span id="handledTxt"></span>
+      <span id="savedTxt"></span>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="scrIntro">
+    <div class="hero">
+      <div class="stars-row">⭐⭐⭐⭐⭐</div>
+      <h1><span class="accent" id="h1a">Rescue</span> <span id="h1b">the Review</span></h1>
+      <p id="introTxt">Every customer walks up already frustrated — a real 1–3 star situation from our survey feedback. Your response decides the review they leave. Keep the branch above the 80% positive goal.</p>
+      <div class="best" id="bestTxt"></div>
+      <div class="best" id="sesNote" style="display:none;color:var(--good);margin-top:8px"></div>
+    </div>
+    <button class="btn btn-primary" id="startBtn" onclick="startStandardShift()">Start Shift</button>
+    <button class="btn btn-ghost" id="uploadMenuBtn" onclick="goUpload()">Upload Survey Feedback</button>
+  </div>
+
+  <!-- FEEDBACK ANALYZER -->
+  <div class="screen" id="scrUpload">
+    <div class="up-card">
+      <h2 id="upTitle">Feedback Analyzer</h2>
+      <p id="upHint"></p>
+      <label class="file-drop">
+        <input type="file" id="fileInput" accept=".csv,.xls,.xlsx" onchange="handleFile(this.files[0])">
+        <span id="fileDropTxt"></span>
+      </label>
+      <div class="up-err" id="upErr"></div>
+    </div>
+    <div id="analysis">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="v" id="stTotal">—</div><div class="l" id="stTotalL"></div></div>
+        <div class="stat-box"><div class="v" id="stPosRate">—</div><div class="l" id="stPosRateL"></div></div>
+        <div class="stat-box"><div class="v" id="stPos" style="color:var(--good)">—</div><div class="l" id="stPosL"></div></div>
+        <div class="stat-box"><div class="v" id="stNeg" style="color:var(--bad)">—</div><div class="l" id="stNegL"></div></div>
+      </div>
+      <div class="panel">
+        <h3 id="distTitle"></h3>
+        <div id="distRows"></div>
+      </div>
+      <div class="panel">
+        <h3 id="catTitle"></h3>
+        <div id="catRows"></div>
+      </div>
+      <div class="panel">
+        <h3 id="negTitle"></h3>
+        <div class="neg-list" id="negList"></div>
+      </div>
+      <button class="btn btn-primary" id="genBtn" onclick="startCustomShift()"></button>
+    </div>
+    <button class="btn btn-ghost" id="upBackBtn" onclick="goHome()">Menu</button>
+  </div>
+
+  <!-- SCENARIO -->
+  <div class="screen" id="scrGame">
+    <div class="progress-row">
+      <span id="progressTxt">Customer 1 / 12</span>
+      <span class="cat-chip" id="catChip"></span>
+    </div>
+    <div class="customer-card">
+      <div class="customer-head">
+        <div class="avatar" id="avatar">😠</div>
+        <div>
+          <div class="customer-name" id="custName"></div>
+          <div class="mood" id="custMood"></div>
+        </div>
+      </div>
+      <div class="speech" id="speech"></div>
+    </div>
+    <div class="prompt-label" id="promptLabel">How do you respond?</div>
+    <div class="options" id="options"></div>
+    <div class="review-card" id="reviewCard">
+      <div class="review-head">
+        <span class="review-tag" id="reviewTag">Survey Feedback</span>
+        <span class="review-stars" id="reviewStars"></span>
+      </div>
+      <div class="review-text" id="reviewText"></div>
+    </div>
+    <div class="coach" id="coach"></div>
+    <div class="next-wrap" id="nextWrap">
+      <button class="btn btn-primary" id="nextBtn" onclick="nextScenario()">Next Customer</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="screen" id="scrEnd">
+    <div class="result-hero">
+      <div class="big" id="finalPct">—</div>
+      <div class="verdict" id="verdict"></div>
+      <div class="sub" id="endSub"></div>
+    </div>
+    <div class="breakdown">
+      <h3 id="bdTitle">By Category</h3>
+      <div id="bdRows"></div>
+    </div>
+    <button class="btn btn-primary" id="againBtn" onclick="startGame()">Play Again</button>
+    <button class="btn btn-ghost" id="homeBtn" onclick="goHome()">Menu</button>
+  </div>
+
+  <footer>U-SAVE · GREEN MOTION · ISLA VERDE MALL</footer>
+</div>
+
+<script>
+/* ================= i18n ================= */
+let lang = localStorage.getItem('fsr_lang') || 'en';
+
+const UI = {
+  en:{
+    title:'5-Star Rescue', h1a:'Rescue', h1b:'the Review',
+    intro:'Every customer walks up already frustrated — a real 1–3 star situation from our survey feedback. Your response decides the review they leave. Keep the branch above the 80% positive goal.',
+    start:'Start Shift', ratingLabel:'Branch Rating', goal:'GOAL 80%',
+    customer:'Customer', of:'/', prompt:'How do you respond?',
+    next:'Next Customer', finish:'See Shift Results',
+    handled:'handled', saved:'4–5★ reviews',
+    surveyTag:'Survey Feedback', best:'Best shift: ',
+    noBest:'First shift — set the standard.',
+    pass:'GOAL REACHED', fail:'BELOW GOAL',
+    endPassSub:'Positive reviews at or above the 80% target. This is what service recovery looks like.',
+    endFailSub:'Below the 80% positive goal. Review the coaching notes and run it back.',
+    bdTitle:'By Category', again:'Play Again', menu:'Menu',
+    moodAngry:'Frustrated · would leave 1–2★', moodOk:'Cooling off', moodHappy:'Won back',
+    newBest:'New best shift!',
+    upload:'Upload Survey Feedback', upTitle:'Feedback Analyzer',
+    upHint:'Upload your survey export (.csv, .xls, .xlsx). Ratings and comments are detected automatically — everything stays on this device, nothing is uploaded anywhere.',
+    chooseFile:'Tap to choose a file', fileLoaded:'Loaded: ',
+    total:'Responses', posRateL:'Positive Rate', pos45:'4–5★ Reviews', neg13:'1–3★ Reviews',
+    distTitle:'Star Distribution', catTitle:'1–3★ by Category', negTitle:'Most Recent 1–3★ Feedback',
+    genBtn:'Build Shift from This Feedback',
+    noNeg:'No 1–3★ comments with text found — nothing to rescue here. 🎉',
+    parseErr:'Couldn\'t read that file. Try exporting it as CSV.',
+    needCols:'Couldn\'t detect the rating and comment columns. Make sure the export includes a 1–5 rating column and a comment column.',
+    needXlsx:'Reading Excel files needs internet the first time. Export as CSV for fully offline use.',
+    customName:'Survey Guest',
+    sesNote1:'✓ ', sesNote2:' recent survey comments loaded — Start Shift now mixes them in. ',
+    sesClear:'Clear'
+  },
+  es:{
+    title:'Rescate 5 Estrellas', h1a:'Rescata', h1b:'la Reseña',
+    intro:'Cada cliente llega ya frustrado — una situación real de 1–3 estrellas sacada de nuestras encuestas. Tu respuesta decide la reseña que deja. Mantén la sucursal sobre la meta de 80% positivo.',
+    start:'Comenzar Turno', ratingLabel:'Rating de Sucursal', goal:'META 80%',
+    customer:'Cliente', of:'/', prompt:'¿Cómo respondes?',
+    next:'Próximo Cliente', finish:'Ver Resultados del Turno',
+    handled:'atendidos', saved:'reseñas 4–5★',
+    surveyTag:'Encuesta de Servicio', best:'Mejor turno: ',
+    noBest:'Primer turno — pon el estándar.',
+    pass:'META ALCANZADA', fail:'BAJO LA META',
+    endPassSub:'Reseñas positivas en o sobre la meta de 80%. Así se ve la recuperación de servicio.',
+    endFailSub:'Bajo la meta de 80% positivo. Repasa las notas del coach y vuelve a intentarlo.',
+    bdTitle:'Por Categoría', again:'Jugar de Nuevo', menu:'Menú',
+    moodAngry:'Frustrado · dejaría 1–2★', moodOk:'Calmándose', moodHappy:'Recuperado',
+    newBest:'¡Nuevo mejor turno!',
+    upload:'Cargar Encuestas', upTitle:'Analizador de Encuestas',
+    upHint:'Sube tu export de encuestas (.csv, .xls, .xlsx). Las puntuaciones y comentarios se detectan automáticamente — todo se queda en este dispositivo, nada se sube a ningún lado.',
+    chooseFile:'Toca para escoger un archivo', fileLoaded:'Cargado: ',
+    total:'Respuestas', posRateL:'Tasa Positiva', pos45:'Reseñas 4–5★', neg13:'Reseñas 1–3★',
+    distTitle:'Distribución de Estrellas', catTitle:'1–3★ por Categoría', negTitle:'Comentarios 1–3★ Más Recientes',
+    genBtn:'Crear Turno con Estas Encuestas',
+    noNeg:'No se encontraron comentarios 1–3★ con texto — nada que rescatar. 🎉',
+    parseErr:'No se pudo leer el archivo. Intenta exportarlo como CSV.',
+    needCols:'No se detectaron las columnas de puntuación y comentario. Verifica que el export tenga una puntuación 1–5 y una columna de comentarios.',
+    needXlsx:'Leer archivos de Excel requiere internet la primera vez. Exporta como CSV para uso 100% offline.',
+    customName:'Cliente de encuesta',
+    sesNote1:'✓ ', sesNote2:' comentarios recientes de la encuesta cargados — el turno ahora los incluye. ',
+    sesClear:'Borrar'
+  }
+};
+
+const CATS = {
+  ins:{en:'Insurance Pressure', es:'Presión de Seguros'},
+  wait:{en:'Wait Times', es:'Tiempos de Espera'},
+  charge:{en:'Surprise Charges', es:'Cargos Sorpresa'},
+  cond:{en:'Vehicle Condition', es:'Condición del Vehículo'},
+  wrong:{en:'Incorrect Vehicle', es:'Vehículo Incorrecto'},
+  comm:{en:'Communication / Hours', es:'Comunicación / Horarios'},
+  gen:{en:'Service Recovery', es:'Recuperación de Servicio'}
+};
+
+/* ================= scenarios =================
+   grade: 5 = best (5★ review), 3 = acceptable (3★), 1 = poor (1★) */
+const SCENARIOS = [
+{
+ cat:'ins', name:{en:'Mark · Chicago', es:'Mark · Chicago'}, emoji:'😤',
+ say:{en:'“The agent told me my Visa coverage wouldn\'t work in Puerto Rico. I felt pressured into buying insurance I didn\'t need. I want it removed.”',
+      es:'“El agente me dijo que la cobertura de mi Visa no funcionaba en Puerto Rico. Me sentí presionado a comprar un seguro que no necesitaba. Quiero que lo quiten.”'},
+ opts:[
+  {g:5, t:{en:'“I hear you, and I\'m sorry it felt that way. Let\'s look at exactly what your Visa covers — collision is separate from liability here. If the optional coverage isn\'t right for you, I\'ll adjust it before you leave.”',
+           es:'“Le entiendo, y lamento que se sintiera así. Veamos exactamente qué cubre su Visa — la colisión es aparte de la responsabilidad pública aquí. Si la cobertura opcional no le conviene, la ajusto antes de que salga.”'},
+   review:{en:'They actually explained the coverage split and fixed it on the spot. Honest people.', es:'Me explicaron la división de coberturas y lo resolvieron al momento. Gente honesta.'},
+   coach:{en:'<b>Acknowledge, then educate.</b> The two-part split (collision vs. liability) is our strongest honest talking point — it replaces pressure with clarity, and clarity sells itself.',
+          es:'<b>Reconoce, luego educa.</b> La división en dos partes (colisión vs. responsabilidad) es nuestro argumento honesto más fuerte — sustituye la presión con claridad, y la claridad se vende sola.'}},
+  {g:3, t:{en:'“Agents recommend coverage for your protection, but yes, optional items can be removed. Let me take that off.”',
+           es:'“Los agentes recomiendan cobertura para su protección, pero sí, lo opcional se puede quitar. Se lo remuevo.”'},
+   review:{en:'They removed it, but nobody explained why it was added in the first place.', es:'Lo quitaron, pero nadie me explicó por qué lo añadieron.'},
+   coach:{en:'Fixing the charge without addressing the <b>feeling of being pressured</b> leaves a 3★. The complaint was about trust, not just money.',
+          es:'Resolver el cargo sin atender el <b>sentirse presionado</b> deja 3★. La queja era de confianza, no solo de dinero.'}},
+  {g:1, t:{en:'“You signed the rental agreement, so the charges are valid. There\'s nothing pressured about a signature.”',
+           es:'“Usted firmó el contrato, así que los cargos son válidos. Una firma no es presión.”'},
+   review:{en:'Blamed ME for their sales tactics. Never renting here again.', es:'Me culparon a MÍ por sus tácticas de venta. Nunca más alquilo aquí.'},
+   coach:{en:'“You signed it” is the fastest route to a 1★ and a chargeback dispute. <b>Never argue the signature — resolve the perception.</b>',
+          es:'“Usted firmó” es la ruta más rápida a 1★ y a una disputa de cargo. <b>Nunca defiendas la firma — resuelve la percepción.</b>'}}
+ ]
+},
+{
+ cat:'ins', name:{en:'Denise · Orlando', es:'Denise · Orlando'}, emoji:'🙄',
+ say:{en:'“I already told you twice: my credit card covers the rental. Why do you keep pushing more insurance on me?”',
+      es:'“Ya le dije dos veces: mi tarjeta de crédito cubre el alquiler. ¿Por qué me siguen empujando más seguros?”'},
+ opts:[
+  {g:5, t:{en:'“Understood — no more offers, I promise. One quick fact so you leave fully informed: your card typically covers collision, not liability to third parties. If you\'re comfortable with that, we\'re done and you\'re on your way.”',
+           es:'“Entendido — no más ofertas, se lo prometo. Un dato rápido para que salga bien informada: su tarjeta normalmente cubre colisión, no responsabilidad a terceros. Si está cómoda con eso, terminamos y sigue su camino.”'},
+   review:{en:'Respected my \'no\' and still gave me one useful fact. That\'s how you do it.', es:'Respetaron mi \'no\' y aun así me dieron un dato útil. Así se hace.'},
+   coach:{en:'<b>One clean disclosure, then respect the no.</b> Informing once protects the customer and us; repeating the pitch converts a sale attempt into a complaint.',
+          es:'<b>Una divulgación clara, y respeta el no.</b> Informar una vez protege al cliente y a nosotros; repetir la oferta convierte un intento de venta en una queja.'}},
+  {g:3, t:{en:'“Okay — last thing, we do have a bundle discount today if you change your mind.”',
+           es:'“Está bien — última cosa, hoy tenemos un descuento en paquete por si cambia de opinión.”'},
+   review:{en:'Even after I said no twice, there was \'one last offer.\' Exhausting.', es:'Aun después de decir que no dos veces, hubo \'una última oferta.\' Agotador.'},
+   coach:{en:'The third pitch after two no\'s is what shows up in surveys as <b>“pressure.”</b> The discount didn\'t land — the repetition did.',
+          es:'La tercera oferta después de dos no\'s es lo que aparece en encuestas como <b>“presión.”</b> El descuento no quedó — la repetición sí.'}},
+  {g:1, t:{en:'“Fine, but if anything happens you\'ll be fully responsible for everything — the car, the other car, medical bills, all of it.”',
+           es:'“Está bien, pero si algo pasa usted será totalmente responsable de todo — el carro, el otro carro, gastos médicos, todo.”'},
+   review:{en:'The agent tried to scare me into buying insurance. Gross tactic.', es:'El agente intentó asustarme para que comprara seguro. Táctica de mal gusto.'},
+   coach:{en:'Fear framing reads as a <b>scare tactic</b> and it\'s our #1 driver of insurance-pressure complaints. Facts calm; threats escalate.',
+          es:'El miedo se percibe como <b>táctica de susto</b> y es nuestro principal motor de quejas de presión de seguros. Los datos calman; las amenazas escalan.'}}
+ ]
+},
+{
+ cat:'wait', name:{en:'The Rivera Family', es:'Familia Rivera'}, emoji:'😫',
+ say:{en:'“We landed at 11 PM, the kids are exhausted, and we\'ve been in this line for 45 minutes. This is ridiculous.”',
+      es:'“Aterrizamos a las 11 PM, los nenes están agotados, y llevamos 45 minutos en esta fila. Esto es un abuso.”'},
+ opts:[
+  {g:5, t:{en:'“You\'re right, 45 minutes at this hour with kids is too long — I\'m sorry. Give me your reservation number now and I\'ll pre-load everything so when you reach the counter it\'s under 3 minutes. You\'re about 10 minutes out.”',
+           es:'“Tiene razón, 45 minutos a esta hora con nenes es demasiado — lo siento. Deme su número de reservación ahora y dejo todo montado para que en el counter sean menos de 3 minutos. Le faltan como 10 minutos.”'},
+   review:{en:'Long line, but the agent owned it, gave a real time estimate, and sped us through. Respect.', es:'Fila larga, pero el agente lo asumió, dio un estimado real y nos agilizó. Respeto.'},
+   coach:{en:'<b>Apologize specifically + realistic ETA + shave real minutes.</b> Customers forgive waits they can see the end of; they never forgive feeling invisible.',
+          es:'<b>Disculpa específica + ETA realista + minutos reales ahorrados.</b> Los clientes perdonan la espera con final visible; nunca perdonan sentirse invisibles.'}},
+  {g:3, t:{en:'“I know, it\'s a busy night — we\'re moving as fast as we can. Thanks for your patience.”',
+           es:'“Lo sé, es una noche ocupada — estamos trabajando lo más rápido posible. Gracias por su paciencia.”'},
+   review:{en:'Standard \'we\'re busy\' answer. Nobody actually did anything.', es:'La típica respuesta de \'estamos ocupados.\' Nadie hizo nada en realidad.'},
+   coach:{en:'A generic apology with no action is <b>polite but empty</b> — surveys score it exactly that way: 3★.',
+          es:'Una disculpa genérica sin acción es <b>cortés pero vacía</b> — las encuestas la puntúan exactamente así: 3★.'}},
+  {g:1, t:{en:'“The line is the line — there\'s nothing I can do about how many flights landed tonight.”',
+           es:'“La fila es la fila — no puedo hacer nada con cuántos vuelos llegaron esta noche.”'},
+   review:{en:'\'Nothing I can do.\' With two crying kids at midnight. Unbelievable.', es:'\'No puedo hacer nada.\' Con dos nenes llorando a medianoche. Increíble.'},
+   coach:{en:'<b>“Nothing I can do” is a banned phrase.</b> Even when the line is real, ownership of the experience is always in our control.',
+          es:'<b>“No puedo hacer nada” es frase prohibida.</b> Aunque la fila sea real, la experiencia siempre está bajo nuestro control.'}}
+ ]
+},
+{
+ cat:'wait', name:{en:'Robert · Boston', es:'Robert · Boston'}, emoji:'🥵',
+ say:{en:'“Your shuttle took 30 minutes to show up. I was standing in the sun with two suitcases. Is that normal here?”',
+      es:'“Su shuttle tardó 30 minutos en llegar. Estuve parado bajo el sol con dos maletas. ¿Eso es normal aquí?”'},
+ opts:[
+  {g:5, t:{en:'“No, it\'s not — that\'s a gap and I\'m logging it right now with the time so we fix the loop. Here, take a cold water. Your car is ready; let\'s make the rest of this fast.”',
+           es:'“No, no lo es — es una falla y la estoy reportando ahora mismo con la hora para corregir la ruta. Tome, un agua fría. Su carro está listo; hagamos el resto rápido.”'},
+   review:{en:'Shuttle was slow, but the agent logged it, handed me water, and moved fast. Recovered well.', es:'El shuttle tardó, pero el agente lo reportó, me dio agua y aceleró todo. Buena recuperación.'},
+   coach:{en:'<b>Validate + document + small physical gesture.</b> Logging the report in front of the customer proves it wasn\'t just talk.',
+          es:'<b>Valida + documenta + gesto físico pequeño.</b> Reportarlo frente al cliente demuestra que no fue solo palabras.'}},
+  {g:3, t:{en:'“The shuttles run on a loop schedule, so sometimes the timing lines up badly. Sorry about that.”',
+           es:'“Los shuttles corren en una ruta programada, así que a veces el tiempo cuadra mal. Disculpe.”'},
+   review:{en:'Got a schedule explanation instead of a solution.', es:'Recibí una explicación de itinerario en vez de una solución.'},
+   coach:{en:'Explaining the system tells the customer <b>why they suffered</b>, not what we\'ll do about it. Explanation ≠ recovery.',
+          es:'Explicar el sistema le dice al cliente <b>por qué sufrió</b>, no qué haremos al respecto. Explicación ≠ recuperación.'}},
+  {g:1, t:{en:'“That\'s airport traffic — the shuttle can\'t control it and neither can we.”',
+           es:'“Eso es el tráfico del aeropuerto — el shuttle no lo controla y nosotros tampoco.”'},
+   review:{en:'Blamed traffic. Didn\'t even offer a chair or water. One star.', es:'Culparon al tráfico. Ni una silla ni un agua ofrecieron. Una estrella.'},
+   coach:{en:'Deflecting to traffic is <b>blame-shifting</b> — the customer doesn\'t care whose fault it is, only who takes care of them.',
+          es:'Desviar hacia el tráfico es <b>pasar la culpa</b> — al cliente no le importa de quién es la falla, sino quién lo atiende.'}}
+ ]
+},
+{
+ cat:'charge', name:{en:'Alicia · NYC', es:'Alicia · NYC'}, emoji:'😡',
+ say:{en:'“My card was charged $150 more than my reservation total. Nobody mentioned any of this at pickup. Explain it. Now.”',
+      es:'“A mi tarjeta le cobraron $150 más que el total de mi reservación. Nadie me mencionó nada de esto al recoger. Explíquemelo. Ahora.”'},
+ opts:[
+  {g:5, t:{en:'“Absolutely — let\'s pull your folio together, line by line, right now. Anything that wasn\'t disclosed or doesn\'t belong, I\'ll correct on the spot before you leave this counter.”',
+           es:'“Por supuesto — saquemos su folio juntos, línea por línea, ahora mismo. Cualquier cosa que no se divulgó o no corresponde, la corrijo al momento antes de que salga de este counter.”'},
+   review:{en:'They walked me through every charge and removed the wrong one immediately. Transparent.', es:'Me explicaron cada cargo y quitaron el incorrecto de inmediato. Transparentes.'},
+   coach:{en:'<b>Line-by-line, together, right now.</b> Surprise-charge anger is really transparency anger — the folio review is the cure, and same-day correction closes it.',
+          es:'<b>Línea por línea, juntos, ahora.</b> El coraje por cargos sorpresa es realmente coraje por falta de transparencia — la revisión del folio es la cura, y corregir el mismo día lo cierra.'}},
+  {g:3, t:{en:'“I\'ll email the billing department with your case number so they can review it. They usually respond in 3–5 business days.”',
+           es:'“Le envío el caso al departamento de facturación para que lo revisen. Normalmente responden en 3–5 días laborables.”'},
+   review:{en:'Got a case number and a wait. Still don\'t know what I paid for.', es:'Me dieron un número de caso y una espera. Todavía no sé qué pagué.'},
+   coach:{en:'Escalating without <b>explaining first</b> feels like a brush-off. Always attempt the folio review at the counter before opening a ticket.',
+          es:'Escalar sin <b>explicar primero</b> se siente como quitarse el problema. Siempre intenta la revisión del folio en el counter antes de abrir un caso.'}},
+  {g:1, t:{en:'“All of the charges were listed in the contract you signed at pickup. It\'s all there.”',
+           es:'“Todos los cargos estaban en el contrato que usted firmó al recoger. Ahí está todo.”'},
+   review:{en:'Hid behind the fine print. Filing a dispute with my bank.', es:'Se escondieron detrás de la letra pequeña. Voy a disputar con mi banco.'},
+   coach:{en:'Pointing at the contract triggers <b>disputes and chargebacks</b>. The signature protects the transaction — it never protects the review.',
+          es:'Señalar el contrato provoca <b>disputas y chargebacks</b>. La firma protege la transacción — nunca protege la reseña.'}}
+ ]
+},
+{
+ cat:'charge', name:{en:'Kevin · Houston', es:'Kevin · Houston'}, emoji:'🤨',
+ say:{en:'“I got billed for tolls three weeks after my trip — plus an \'admin fee\' on top. What is this AutoExpreso thing?”',
+      es:'“Me facturaron peajes tres semanas después del viaje — más un \'cargo administrativo\' encima. ¿Qué es esto de AutoExpreso?”'},
+ opts:[
+  {g:5, t:{en:'“Great question — PR highways are cashless, so the car\'s transponder pays tolls and we bill them after. I\'ll walk you through each toll on your statement, and if the program wasn\'t explained at pickup, I\'ll request the admin fee adjusted as a courtesy.”',
+           es:'“Buena pregunta — las autopistas de PR son sin efectivo, así que el sello del carro paga los peajes y los facturamos después. Le explico cada peaje en su estado, y si no le explicaron el programa al recoger, solicito el ajuste del cargo administrativo como cortesía.”'},
+   review:{en:'Finally someone explained how the tolls work AND adjusted the fee. Fair.', es:'Por fin alguien me explicó cómo funcionan los peajes Y ajustaron el cargo. Justo.'},
+   coach:{en:'<b>Educate + verify disclosure + goodwill adjustment.</b> Toll confusion is a mainland-visitor blind spot — assume zero prior knowledge and teach it in 30 seconds.',
+          es:'<b>Educa + verifica la divulgación + ajuste de buena fe.</b> Los peajes confunden al visitante del continente — asume cero conocimiento previo y enséñalo en 30 segundos.'}},
+  {g:3, t:{en:'“Per the rental terms, toll charges plus the administrative fee are billed after the rental closes. It\'s section 12 of the agreement.”',
+           es:'“Según los términos del alquiler, los peajes más el cargo administrativo se facturan al cerrar el alquiler. Es la sección 12 del contrato.”'},
+   review:{en:'Correct answer, robot delivery. Still feels like a hidden fee.', es:'Respuesta correcta, entrega de robot. Todavía se siente como un cargo escondido.'},
+   coach:{en:'Reading policy verbatim is <b>accurate but cold</b> — the customer learns the rule and keeps the resentment.',
+          es:'Leer la política textualmente es <b>correcto pero frío</b> — el cliente aprende la regla y se queda con el resentimiento.'}},
+  {g:1, t:{en:'“That\'s standard — every rental company in Puerto Rico does the same thing.”',
+           es:'“Eso es estándar — todas las compañías de alquiler en Puerto Rico hacen lo mismo.”'},
+   review:{en:'\'Everyone does it\' is not an explanation. Felt scammed.', es:'\'Todos lo hacen\' no es una explicación. Me sentí estafado.'},
+   coach:{en:'“Everyone does it” <b>validates the scam feeling</b> instead of dissolving it. Industry norms are never a customer answer.',
+          es:'“Todos lo hacen” <b>valida la sensación de estafa</b> en vez de disolverla. Las normas de la industria nunca son una respuesta al cliente.'}}
+ ]
+},
+{
+ cat:'cond', name:{en:'Priya · San Francisco', es:'Priya · San Francisco'}, emoji:'😒',
+ say:{en:'“The car smells like cigarettes and the windshield is filthy on the inside. For what I\'m paying, this is unacceptable.”',
+      es:'“El carro huele a cigarrillo y el cristal está sucio por dentro. Por lo que estoy pagando, esto es inaceptable.”'},
+ opts:[
+  {g:5, t:{en:'“That\'s not the standard we hand cars over at — I\'m sorry. Two options right now: I swap you into a different unit in the next few minutes, or we detail this one while you wait. Either way, I\'m flagging it to the wash team so it doesn\'t repeat.”',
+           es:'“Ese no es el estándar con el que entregamos carros — lo siento. Dos opciones ahora mismo: le cambio a otra unidad en los próximos minutos, o le detallamos este mientras espera. De cualquier forma, lo reporto al equipo de lavado para que no se repita.”'},
+   review:{en:'Car had an issue but they swapped it in 10 minutes, no argument. That\'s service.', es:'El carro tenía un problema pero lo cambiaron en 10 minutos, sin discutir. Eso es servicio.'},
+   coach:{en:'<b>Immediate swap-or-fix choice + QC report.</b> Condition complaints die fast when the customer picks the remedy — and the wash team report is how we stop repeats.',
+          es:'<b>Opción inmediata de cambio o arreglo + reporte de QC.</b> Las quejas de condición mueren rápido cuando el cliente escoge el remedio — y el reporte al equipo de lavado es cómo evitamos repeticiones.'}},
+  {g:3, t:{en:'“I apologize — let me grab an air freshener and some wipes for the windshield, that should help.”',
+           es:'“Disculpe — déjeme buscarle un ambientador y unas toallitas para el cristal, eso debe ayudar.”'},
+   review:{en:'They gave me an air freshener for a smoke-smell car. A band-aid.', es:'Me dieron un ambientador para un carro que olía a humo. Un curita.'},
+   coach:{en:'A band-aid on a quality miss says <b>“good enough for you.”</b> Offer the real fix first; the small gesture is a supplement, not the solution.',
+          es:'Un curita sobre una falla de calidad dice <b>“suficiente para usted.”</b> Ofrece el arreglo real primero; el gesto pequeño es un complemento, no la solución.'}},
+  {g:1, t:{en:'“All vehicles are inspected before pickup. That car passed inspection this morning.”',
+           es:'“Todos los vehículos se inspeccionan antes de la entrega. Ese carro pasó inspección esta mañana.”'},
+   review:{en:'They told me the smoke-smelling car \'passed inspection.\' So the inspection is the problem.', es:'Me dijeron que el carro con olor a humo \'pasó inspección.\' Entonces el problema es la inspección.'},
+   coach:{en:'Citing the inspection <b>argues with the customer\'s nose</b>. Their experience is the data point that matters — never litigate it.',
+          es:'Citar la inspección <b>discute con la nariz del cliente</b>. Su experiencia es el dato que importa — nunca la litigues.'}}
+ ]
+},
+{
+ cat:'cond', name:{en:'Tom · Denver', es:'Tom · Denver'}, emoji:'😰',
+ say:{en:'“The tire pressure light came on while I was doing 65 on the highway with my wife in the car. I turned around. I don\'t feel safe in that vehicle.”',
+      es:'“La luz de presión de las gomas se prendió mientras iba a 65 en la autopista con mi esposa. Me devolví. No me siento seguro en ese vehículo.”'},
+ opts:[
+  {g:5, t:{en:'“You did exactly the right thing coming back — safety first, always. I\'m putting you in a different vehicle right now, and this one goes straight to service before it moves again. Thank you for reporting it.”',
+           es:'“Hizo exactamente lo correcto al regresar — la seguridad primero, siempre. Le asigno otro vehículo ahora mismo, y este va directo a servicio antes de moverse otra vez. Gracias por reportarlo.”'},
+   review:{en:'Had a scare with the car, but they took it seriously and swapped it instantly. Trust earned.', es:'Tuvimos un susto con el carro, pero lo tomaron en serio y lo cambiaron al instante. Se ganaron mi confianza.'},
+   coach:{en:'<b>Safety concerns get zero pushback, ever.</b> Instant swap + vehicle grounded + thank them for reporting. This is also a liability shield for the branch.',
+          es:'<b>Las preocupaciones de seguridad no se debaten, nunca.</b> Cambio instantáneo + vehículo fuera de servicio + agradecer el reporte. Esto también protege a la sucursal legalmente.'}},
+  {g:3, t:{en:'“That light is usually just temperature changes — the pressure drops a little in the morning. It\'s most likely fine, but I can check it.”',
+           es:'“Esa luz normalmente es por cambios de temperatura — la presión baja un poco en la mañana. Probablemente está bien, pero puedo revisarla.”'},
+   review:{en:'They minimized a safety light. \'Probably fine\' isn\'t good enough at highway speed.', es:'Minimizaron una luz de seguridad. \'Probablemente está bien\' no basta a velocidad de autopista.'},
+   coach:{en:'“Probably fine” <b>minimizes fear</b> — even when technically true. Lead with the check, never with the reassurance.',
+          es:'“Probablemente está bien” <b>minimiza el miedo</b> — aunque sea técnicamente cierto. Empieza con la revisión, nunca con el consuelo.'}},
+  {g:1, t:{en:'“There\'s a gas station a mile away — they have free air, you can top it off there in two minutes.”',
+           es:'“Hay una gasolinera a una milla — tienen aire gratis, lo puede llenar allí en dos minutos.”'},
+   review:{en:'They sent ME to fix THEIR car. After I said I didn\'t feel safe. Done with this place.', es:'Me mandaron a MÍ a arreglar SU carro. Después de decir que no me sentía seguro. Terminé con este lugar.'},
+   coach:{en:'Sending the customer to fix our equipment after a safety complaint is a <b>1★ guarantee and a real liability risk</b>. The problem never leaves with the customer.',
+          es:'Enviar al cliente a arreglar nuestro equipo después de una queja de seguridad es <b>garantía de 1★ y un riesgo legal real</b>. El problema nunca se va con el cliente.'}}
+ ]
+},
+{
+ cat:'wrong', name:{en:'The Morales Family', es:'Familia Morales'}, emoji:'😤',
+ say:{en:'“I reserved a minivan for 7 people two months ago. You\'re offering me an SUV that seats 5. Where do the other two go — the roof?”',
+      es:'“Reservé una minivan para 7 personas hace dos meses. Me están ofreciendo una SUV de 5. ¿Y los otros dos dónde van — en el techo?”'},
+ opts:[
+  {g:5, t:{en:'“You\'re right, that doesn\'t work for 7 and this is on us. Give me five minutes: I\'m checking incoming returns, our other locations, and partner inventory. If a 7-seater exists on this island tonight, you\'re getting it — at your original rate.”',
+           es:'“Tiene razón, eso no sirve para 7 y esto es culpa nuestra. Deme cinco minutos: estoy verificando devoluciones entrantes, nuestras otras localidades, e inventario de aliados. Si existe un 7 plazas en esta isla esta noche, es suyo — a su tarifa original.”'},
+   review:{en:'They had an inventory problem but hunted down a van from another location. Went to bat for us.', es:'Tuvieron un problema de inventario pero consiguieron una van de otra localidad. Se fajaron por nosotros.'},
+   coach:{en:'<b>Own it + exhaust every source + protect the rate.</b> The customer\'s problem never becomes the customer\'s job. IV ↔ AGU inventory is a real lever — use it.',
+          es:'<b>Asúmelo + agota todas las fuentes + protege la tarifa.</b> El problema del cliente nunca se convierte en tarea del cliente. El inventario IV ↔ AGU es una palanca real — úsala.'}},
+  {g:3, t:{en:'“I don\'t have a minivan right now, but I could do two midsize cars. There would be a rate difference for the second vehicle, though.”',
+           es:'“No tengo minivan ahora mismo, pero puedo darle dos carros midsize. Habría una diferencia de tarifa por el segundo vehículo, eso sí.”'},
+   review:{en:'Their mistake, and the fix costs ME more? Took it because we had no choice.', es:'El error fue de ellos, ¿y la solución me cuesta MÁS a mí? Lo tomé porque no había opción.'},
+   coach:{en:'A workaround that <b>charges the customer for our shortage</b> converts a logistics miss into a fairness complaint — the worst kind.',
+          es:'Una alternativa que <b>le cobra al cliente por nuestra escasez</b> convierte una falla logística en una queja de justicia — la peor clase.'}},
+  {g:1, t:{en:'“The reservation guarantees the car class, not a specific model. The SUV is what\'s available in that class today.”',
+           es:'“La reservación garantiza la clase de vehículo, no un modelo específico. La SUV es lo disponible en esa clase hoy.”'},
+   review:{en:'Quoted policy at a family of 7 standing there with luggage. Zero effort to solve anything.', es:'Le citaron política a una familia de 7 parada ahí con maletas. Cero esfuerzo por resolver.'},
+   coach:{en:'Class-vs-model policy may be technically true, but <b>7 people don\'t fit in policy</b>. Solve the humans first, cite terms never.',
+          es:'La política de clase vs. modelo será técnicamente cierta, pero <b>7 personas no caben en una política</b>. Resuelve a los humanos primero, cita términos nunca.'}}
+ ]
+},
+{
+ cat:'wrong', name:{en:'James · Miami', es:'James · Miami'}, emoji:'😑',
+ say:{en:'“I prepaid for a premium sedan for my anniversary trip. This base model you\'re handing me is not what I paid for.”',
+      es:'“Prepagué un sedán premium para mi viaje de aniversario. Este modelo básico que me están dando no es lo que pagué.”'},
+ opts:[
+  {g:5, t:{en:'“You\'re right, and congratulations on the anniversary — let\'s make this right. I have a true premium alternative I can offer you now, or I refund the category difference immediately plus add a courtesy upgrade credit for your next rental. Your call.”',
+           es:'“Tiene razón, y felicidades por el aniversario — vamos a resolverlo. Tengo una alternativa premium real que puedo ofrecerle ahora, o le reembolso la diferencia de categoría de inmediato más un crédito de upgrade de cortesía para su próximo alquiler. Usted decide.”'},
+   review:{en:'Car mixup on our anniversary, but they gave us real options and a refund on the spot. Class act.', es:'Confusión con el carro en nuestro aniversario, pero nos dieron opciones reales y reembolso al momento. Con clase.'},
+   coach:{en:'<b>Honest options + proactive refund + gesture.</b> On prepaid rentals the trust bar is higher — they paid in full on faith. Refund the gap before they ask.',
+          es:'<b>Opciones honestas + reembolso proactivo + gesto.</b> En alquileres prepagados la barra de confianza es más alta — pagaron completo por fe. Reembolsa la diferencia antes de que la pidan.'}},
+  {g:3, t:{en:'“This model is actually in the same rate class as the premium — it\'s considered an equivalent vehicle in our system.”',
+           es:'“Este modelo en realidad está en la misma clase de tarifa que el premium — se considera un vehículo equivalente en nuestro sistema.”'},
+   review:{en:'\'The system says it\'s equivalent.\' My eyes say it isn\'t.', es:'\'El sistema dice que es equivalente.\' Mis ojos dicen que no.'},
+   coach:{en:'Hoping the system\'s definition of “equivalent” satisfies the customer\'s eyes is a <b>gamble that loses in surveys</b>. Acknowledge the visible gap.',
+          es:'Esperar que la definición de “equivalente” del sistema convenza los ojos del cliente es una <b>apuesta que pierde en encuestas</b>. Reconoce la diferencia visible.'}},
+  {g:1, t:{en:'“It\'s an equivalent vehicle per the category. Next in line, please.”',
+           es:'“Es un vehículo equivalente según la categoría. Próximo en la fila, por favor.”'},
+   review:{en:'Dismissed and rushed on a prepaid premium booking. Insulting.', es:'Despachado y apurado en una reserva premium prepagada. Insultante.'},
+   coach:{en:'Rushing to the next customer while this one feels shortchanged is <b>visible dismissal</b> — the surest way to turn money already collected into a public 1★.',
+          es:'Apurar al próximo cliente mientras este se siente estafado es <b>desprecio visible</b> — la forma más segura de convertir dinero ya cobrado en un 1★ público.'}}
+ ]
+},
+{
+ cat:'comm', name:{en:'Sandra · Philadelphia', es:'Sandra · Philadelphia'}, emoji:'😩',
+ say:{en:'“I came at 10:30 last night to return the car. No signs, no instructions, nobody answered the phone. I had to keep it overnight — am I being charged for that?”',
+      es:'“Vine anoche a las 10:30 a devolver el carro. Sin letreros, sin instrucciones, nadie contestó el teléfono. Tuve que quedarme con él — ¿me van a cobrar por eso?”'},
+ opts:[
+  {g:5, t:{en:'“No — I\'m removing any extra-day charge right now, that\'s on us. Let me show you exactly how the after-hours return works for next time, and I\'m flagging the signage and phone line today so this doesn\'t happen to anyone else.”',
+           es:'“No — le estoy quitando cualquier cargo de día extra ahora mismo, eso es culpa nuestra. Déjeme mostrarle exactamente cómo funciona la devolución fuera de horario para la próxima, y hoy mismo reporto los letreros y la línea telefónica para que no le pase a nadie más.”'},
+   review:{en:'They waived the charge without a fight and actually fixed the confusing return process. Rare.', es:'Quitaron el cargo sin pelear y de verdad arreglaron el proceso confuso de devolución. Raro de ver.'},
+   coach:{en:'<b>Waive first, educate second, fix the root third.</b> When our communication fails, the charge conversation is already lost — concede it fast and win the review.',
+          es:'<b>Elimina el cargo primero, educa segundo, corrige la raíz tercero.</b> Cuando nuestra comunicación falla, la discusión del cargo ya está perdida — concédela rápido y gana la reseña.'}},
+  {g:3, t:{en:'“The after-hours return instructions are on our website under the FAQ section. I can review the extra day with my manager.”',
+           es:'“Las instrucciones de devolución fuera de horario están en nuestra página web en la sección de FAQ. Puedo revisar el día extra con mi gerente.”'},
+   review:{en:'Pointed me to a website FAQ after the fact. Charge still \'under review.\'', es:'Me mandaron a un FAQ en la página después del hecho. El cargo sigue \'bajo revisión.\''},
+   coach:{en:'A FAQ pointer after the failure is <b>homework, not help</b> — and “I\'ll check with my manager” leaves the anxiety open overnight.',
+          es:'Referir al FAQ después de la falla es <b>tarea, no ayuda</b> — y “lo verifico con mi gerente” deja la ansiedad abierta toda la noche.'}},
+  {g:1, t:{en:'“We close at 10 PM — that\'s posted on the door and the website. The extra day applies since the car came back today.”',
+           es:'“Cerramos a las 10 PM — está publicado en la puerta y en la página. El día extra aplica porque el carro regresó hoy.”'},
+   review:{en:'Charged me an extra day for THEIR missing instructions. Disputing it.', es:'Me cobraron un día extra por SUS instrucciones inexistentes. Lo voy a disputar.'},
+   coach:{en:'Enforcing a charge born from <b>our own communication gap</b> is how a $40 extra day becomes a lost customer and a public review.',
+          es:'Cobrar un cargo nacido de <b>nuestra propia falla de comunicación</b> es cómo un día extra de $40 se convierte en un cliente perdido y una reseña pública.'}}
+ ]
+},
+{
+ cat:'comm', name:{en:'Daniel · Atlanta', es:'Daniel · Atlanta'}, emoji:'😕',
+ say:{en:'“I messaged you people twice before my trip asking about insurance. Nobody answered, so I bought a third-party policy — and now you\'re telling me I didn\'t need it?”',
+      es:'“Les escribí dos veces antes del viaje preguntando sobre el seguro. Nadie contestó, así que compré una póliza de un tercero — ¿y ahora me dicen que no la necesitaba?”'},
+ opts:[
+  {g:5, t:{en:'“You reached out and we didn\'t answer — that\'s a miss on our side and I apologize. Let\'s fix the overlap: I\'ll print what your rental already includes so you can request a refund from the third party, and I\'m sending you our pre-arrival coverage guide so next trip you have answers in writing before you buy anything.”',
+           es:'“Usted nos escribió y no le contestamos — esa falla es nuestra y le pido disculpas. Arreglemos la duplicación: le imprimo lo que su alquiler ya incluye para que pida reembolso al tercero, y le envío nuestra guía de cobertura pre-llegada para que en el próximo viaje tenga respuestas por escrito antes de comprar nada.”'},
+   review:{en:'They owned the missed messages and helped me get MY money back from another company. Above and beyond.', es:'Asumieron los mensajes ignorados y me ayudaron a recuperar MI dinero de otra compañía. Más allá del deber.'},
+   coach:{en:'<b>Own the silence + arm them for the refund + close the loop with the guide.</b> Helping recover money we don\'t even hold is the strongest trust move there is.',
+          es:'<b>Asume el silencio + dale herramientas para el reembolso + cierra el ciclo con la guía.</b> Ayudar a recuperar dinero que ni siquiera tenemos es la jugada de confianza más fuerte que existe.'}},
+  {g:3, t:{en:'“We get a very high volume of messages during peak season — sorry yours slipped through. The good news is your rental has you covered.”',
+           es:'“Recibimos un volumen muy alto de mensajes en temporada alta — disculpe que el suyo se perdiera. La buena noticia es que su alquiler lo tiene cubierto.”'},
+   review:{en:'\'High volume\' excuse, and I\'m still out $90 on a policy I didn\'t need.', es:'Excusa de \'alto volumen,\' y sigo perdiendo $90 en una póliza que no necesitaba.'},
+   coach:{en:'The volume excuse explains us and <b>abandons them</b> — the $90 is still gone and nobody helped chase it.',
+          es:'La excusa del volumen nos explica a nosotros y <b>los abandona a ellos</b> — los $90 siguen perdidos y nadie ayudó a recuperarlos.'}},
+  {g:1, t:{en:'“The third-party policy is between you and that company — we can\'t get involved in outside purchases.”',
+           es:'“La póliza del tercero es entre usted y esa compañía — no podemos involucrarnos en compras externas.”'},
+   review:{en:'Their silence cost me $90 and their answer was \'not our problem.\' Noted.', es:'Su silencio me costó $90 y su respuesta fue \'no es nuestro problema.\' Anotado.'},
+   coach:{en:'Technically true, totally tone-deaf. When <b>our silence caused their loss</b>, “not our problem” is the review headline you\'ll read next week.',
+          es:'Técnicamente cierto, totalmente sordo. Cuando <b>nuestro silencio causó su pérdida</b>, “no es nuestro problema” es el titular de la reseña que leerás la próxima semana.'}}
+ ]
+}
+];
+
+/* ================= state ================= */
+let order = [], idx = 0, results = [], answered = false;
+let lastSet = null;
+
+function t(key){ return UI[lang][key]; }
+
+function applyLang(){
+  document.getElementById('langBtn').textContent = lang === 'en' ? 'ES' : 'EN';
+  document.getElementById('appTitle').textContent = t('title');
+  document.getElementById('h1a').textContent = t('h1a');
+  document.getElementById('h1b').textContent = ' ' + t('h1b');
+  document.getElementById('introTxt').textContent = t('intro');
+  document.getElementById('startBtn').textContent = t('start');
+  document.getElementById('ratingLabel').textContent = t('ratingLabel');
+  document.getElementById('goalTag').textContent = t('goal');
+  document.getElementById('promptLabel').textContent = t('prompt');
+  document.getElementById('reviewTag').textContent = t('surveyTag');
+  document.getElementById('againBtn').textContent = t('again');
+  document.getElementById('homeBtn').textContent = t('menu');
+  document.getElementById('bdTitle').textContent = t('bdTitle');
+  const best = localStorage.getItem('fsr_best');
+  document.getElementById('bestTxt').textContent = best !== null ? (t('best') + best + '%') : t('noBest');
+  /* analyzer labels */
+  document.getElementById('uploadMenuBtn').textContent = t('upload');
+  document.getElementById('upTitle').textContent = t('upTitle');
+  document.getElementById('upHint').textContent = t('upHint');
+  if(!document.getElementById('fileDropTxt').textContent || document.getElementById('fileDropTxt').textContent === UI.en.chooseFile || document.getElementById('fileDropTxt').textContent === UI.es.chooseFile){
+    document.getElementById('fileDropTxt').textContent = t('chooseFile');
+  }
+  document.getElementById('upBackBtn').textContent = t('back') || t('menu');
+  document.getElementById('stTotalL').textContent = t('total');
+  document.getElementById('stPosRateL').textContent = t('posRateL');
+  document.getElementById('stPosL').textContent = t('pos45');
+  document.getElementById('stNegL').textContent = t('neg13');
+  document.getElementById('distTitle').textContent = t('distTitle');
+  document.getElementById('catTitle').textContent = t('catTitle');
+  document.getElementById('negTitle').textContent = t('negTitle');
+  document.getElementById('genBtn').textContent = t('genBtn');
+  if(typeof renderSesNote === 'function'){ renderSesNote(); }
+  if(typeof analysisData !== 'undefined' && analysisData){ renderAnalysis(); }
+  if(document.getElementById('scrGame').classList.contains('active') && order.length){ renderScenario(true); }
+}
+
+function toggleLang(){
+  lang = lang === 'en' ? 'es' : 'en';
+  localStorage.setItem('fsr_lang', lang);
+  applyLang();
+}
+
+/* ================= helpers ================= */
+function shuffle(a){
+  const arr = a.slice();
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function starsHtml(n){
+  let h = '';
+  for(let i = 1; i <= 5; i++){ h += '<span class="' + (i <= n ? 'on' : 'off') + '">★</span>'; }
+  return h;
+}
+
+/* ================= rating bar ================= */
+function updateRating(){
+  const handled = results.length;
+  const panel = document.getElementById('ratingPanel');
+  panel.style.display = 'flex';
+  const positive = results.filter(r => r.g === 5).length;
+  const pct = handled ? Math.round(positive / handled * 100) : 0;
+  document.getElementById('ratingVal').textContent = handled ? pct + '%' : '—';
+  const fill = document.getElementById('barFill');
+  fill.style.width = (handled ? pct : 0) + '%';
+  fill.style.background = pct >= 80 ? 'var(--good)' : (pct >= 50 ? 'var(--mid)' : 'var(--bad)');
+  document.getElementById('handledTxt').textContent = handled + ' ' + t('handled');
+  document.getElementById('savedTxt').textContent = positive + ' ' + t('saved');
+}
+
+/* ================= flow ================= */
+function startGame(set){
+  if(set) lastSet = set;
+  if(!lastSet) lastSet = SCENARIOS;
+  order = shuffle(lastSet);
+  idx = 0; results = [];
+  updateRating();
+  show('scrGame');
+  renderScenario();
+}
+
+function goHome(){
+  document.getElementById('ratingPanel').style.display = 'none';
+  applyLang();
+  show('scrIntro');
+}
+
+let currentOpts = [];
+
+function renderScenario(keepState){
+  const sc = order[idx];
+  if(!keepState){ answered = false; currentOpts = shuffle(sc.opts); }
+  document.getElementById('progressTxt').textContent = t('customer') + ' ' + (idx + 1) + ' ' + t('of') + ' ' + order.length;
+  document.getElementById('catChip').textContent = CATS[sc.cat][lang];
+  document.getElementById('custName').textContent = sc.name[lang];
+  document.getElementById('avatar').textContent = sc.emoji;
+  document.getElementById('avatar').style.borderColor = 'var(--bad)';
+  document.getElementById('custMood').textContent = t('moodAngry');
+  document.getElementById('custMood').style.color = 'var(--bad)';
+  document.getElementById('speech').textContent = sc.say[lang];
+  document.getElementById('reviewCard').style.display = 'none';
+  document.getElementById('coach').style.display = 'none';
+  document.getElementById('nextWrap').style.display = 'none';
+  document.getElementById('promptLabel').style.display = 'block';
+
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+  currentOpts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o.t[lang];
+    b.onclick = () => pick(i);
+    box.appendChild(b);
+  });
+}
+
+function pick(i){
+  if(answered) return;
+  answered = true;
+  const sc = order[idx];
+  const o = currentOpts[i];
+  results.push({cat: sc.cat, g: o.g});
+
+  const buttons = document.querySelectorAll('#options .opt');
+  buttons.forEach((b, bi) => {
+    b.classList.add('locked');
+    if(bi === i){
+      b.classList.remove('locked');
+      b.classList.add(o.g === 5 ? 'picked-best' : o.g === 3 ? 'picked-mid' : 'picked-bad');
+    }
+  });
+  document.getElementById('promptLabel').style.display = 'none';
+
+  /* customer mood shift */
+  const av = document.getElementById('avatar');
+  const mood = document.getElementById('custMood');
+  if(o.g === 5){
+    av.textContent = '😊'; av.style.borderColor = 'var(--good)';
+    mood.textContent = t('moodHappy'); mood.style.color = 'var(--good)';
+  } else if(o.g === 3){
+    av.textContent = '😐'; av.style.borderColor = 'var(--mid)';
+    mood.textContent = t('moodOk'); mood.style.color = 'var(--mid)';
+  }
+
+  /* the review writes itself */
+  const rc = document.getElementById('reviewCard');
+  document.getElementById('reviewStars').innerHTML = starsHtml(o.g);
+  document.getElementById('reviewText').textContent = '“' + o.review[lang] + '”';
+  rc.style.display = 'block';
+
+  const coach = document.getElementById('coach');
+  coach.innerHTML = o.coach[lang];
+  coach.style.display = 'block';
+
+  updateRating();
+
+  const nb = document.getElementById('nextBtn');
+  nb.textContent = (idx + 1 < order.length) ? t('next') : t('finish');
+  document.getElementById('nextWrap').style.display = 'block';
+  setTimeout(() => rc.scrollIntoView({behavior:'smooth', block:'nearest'}), 150);
+}
+
+function nextScenario(){
+  idx++;
+  if(idx < order.length){ renderScenario(); window.scrollTo({top:0, behavior:'smooth'}); }
+  else{ endGame(); }
+}
+
+function endGame(){
+  const positive = results.filter(r => r.g === 5).length;
+  const pct = Math.round(positive / results.length * 100);
+  document.getElementById('finalPct').textContent = pct + '%';
+  const v = document.getElementById('verdict');
+  const pass = pct >= 80;
+  v.textContent = pass ? t('pass') : t('fail');
+  v.className = 'verdict ' + (pass ? 'pass' : 'fail');
+
+  let sub = pass ? t('endPassSub') : t('endFailSub');
+  const prevBest = parseInt(localStorage.getItem('fsr_best') || '-1', 10);
+  if(pct > prevBest){
+    localStorage.setItem('fsr_best', String(pct));
+    sub = t('newBest') + ' ' + sub;
+  }
+  document.getElementById('endSub').textContent = sub;
+
+  /* per-category dots */
+  const rows = document.getElementById('bdRows');
+  rows.innerHTML = '';
+  Object.keys(CATS).forEach(c => {
+    const rs = results.filter(r => r.cat === c);
+    if(!rs.length) return;
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    const dots = rs.map(r => '<span class="' + (r.g === 5 ? 'dot-good' : r.g === 3 ? 'dot-mid' : 'dot-bad') + '">●</span>').join('');
+    row.innerHTML = '<span>' + CATS[c][lang] + '</span><span class="dots">' + dots + '</span>';
+    rows.appendChild(row);
+  });
+
+  show('scrEnd');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ================= feedback analyzer ================= */
+let analysisData = null; /* {records, negs} */
+
+function goUpload(){
+  document.getElementById('ratingPanel').style.display = 'none';
+  show('scrUpload');
+}
+
+/* --- generic reviews per grade for custom scenarios --- */
+const REV_GENERIC = {
+  5:{en:'They listened, owned it, and fixed it on the spot. Completely turned my experience around.', es:'Escucharon, lo asumieron y lo resolvieron al momento. Cambiaron mi experiencia por completo.'},
+  3:{en:'Polite enough, but nothing was really solved.', es:'Amables, pero en realidad no resolvieron nada.'},
+  1:{en:'Dismissed my complaint entirely. Never again.', es:'Ignoraron mi queja por completo. Nunca más.'}
+};
+
+/* --- response banks per category (grade 5 / 3 / 1) --- */
+const BANK = {
+ins:{
+ good:{t:{en:'“I hear you, and I\'m sorry it felt like pressure. Let\'s review together exactly what you\'re covered for — collision and liability are separate here — and I\'ll adjust anything that isn\'t right for you before you leave.”',es:'“Le escucho, y lamento que se sintiera como presión. Revisemos juntos exactamente qué le cubre — aquí la colisión y la responsabilidad pública son aparte — y ajusto lo que no le convenga antes de que salga.”'},
+  coach:{en:'<b>Acknowledge, then educate.</b> Insurance complaints are trust complaints — one clear explanation of the collision/liability split beats any sales script.',es:'<b>Reconoce, luego educa.</b> Las quejas de seguros son quejas de confianza — una explicación clara de colisión vs. responsabilidad vale más que cualquier guion de venta.'}},
+ mid:{t:{en:'“Coverage is recommended for your protection, but the optional items can be removed. Let me take those off for you.”',es:'“La cobertura se recomienda para su protección, pero lo opcional se puede quitar. Se lo remuevo.”'},
+  coach:{en:'Fixing the charge without addressing the <b>feeling of being pressured</b> settles at 3★. The complaint is about trust, not just the money.',es:'Resolver el cargo sin atender el <b>sentirse presionado</b> se queda en 3★. La queja es de confianza, no solo de dinero.'}},
+ bad:{t:{en:'“You signed the rental agreement — every coverage on there was authorized by you.”',es:'“Usted firmó el contrato — cada cobertura ahí fue autorizada por usted.”'},
+  coach:{en:'<b>Never argue the signature.</b> “You signed it” is the fastest route to a 1★ and a chargeback dispute.',es:'<b>Nunca defiendas la firma.</b> “Usted firmó” es la ruta más rápida a un 1★ y a una disputa de cargo.'}}
+},
+wait:{
+ good:{t:{en:'“You\'re right, that wait was too long — I\'m sorry. Here\'s what I\'m doing right now to speed things up, and here\'s a realistic time so you\'re not guessing. I\'m also logging this so we fix the bottleneck.”',es:'“Tiene razón, esa espera fue demasiado — lo siento. Esto es lo que hago ahora mismo para agilizar, y este es un tiempo realista para que no adivine. También lo reporto para corregir el cuello de botella.”'},
+  coach:{en:'<b>Specific apology + realistic ETA + real minutes saved.</b> Customers forgive waits they can see the end of; they never forgive feeling invisible.',es:'<b>Disculpa específica + ETA realista + minutos reales ahorrados.</b> Los clientes perdonan la espera con final visible; nunca perdonan sentirse invisibles.'}},
+ mid:{t:{en:'“I know, we\'ve been really busy — we\'re moving as fast as we can. Thanks for your patience.”',es:'“Lo sé, hemos estado bien ocupados — vamos lo más rápido posible. Gracias por su paciencia.”'},
+  coach:{en:'A generic apology with no action is <b>polite but empty</b> — surveys score it exactly that way: 3★.',es:'Una disculpa genérica sin acción es <b>cortés pero vacía</b> — las encuestas la puntúan exactamente así: 3★.'}},
+ bad:{t:{en:'“There\'s nothing I can do about the volume — the line is the line.”',es:'“No puedo hacer nada con el volumen — la fila es la fila.”'},
+  coach:{en:'<b>“Nothing I can do” is a banned phrase.</b> Even when the line is real, the experience is always in our control.',es:'<b>“No puedo hacer nada” es frase prohibida.</b> Aunque la fila sea real, la experiencia siempre está bajo nuestro control.'}}
+},
+charge:{
+ good:{t:{en:'“Let\'s pull up your folio together, line by line, right now. Anything that wasn\'t disclosed or doesn\'t belong, I\'ll correct on the spot before you leave.”',es:'“Saquemos su folio juntos, línea por línea, ahora mismo. Cualquier cosa que no se divulgó o no corresponde, la corrijo al momento antes de que salga.”'},
+  coach:{en:'<b>Line-by-line, together, right now.</b> Surprise-charge anger is transparency anger — the folio review is the cure, and same-day correction closes it.',es:'<b>Línea por línea, juntos, ahora.</b> El coraje por cargos sorpresa es coraje por falta de transparencia — la revisión del folio es la cura, y corregir el mismo día lo cierra.'}},
+ mid:{t:{en:'“I\'ll open a case with the billing department so they can review it. They usually respond in 3–5 business days.”',es:'“Le abro un caso con facturación para que lo revisen. Normalmente responden en 3–5 días laborables.”'},
+  coach:{en:'Escalating without <b>explaining first</b> feels like a brush-off. Always attempt the folio review at the counter before opening a ticket.',es:'Escalar sin <b>explicar primero</b> se siente como quitarse el problema. Siempre intenta la revisión del folio antes de abrir un caso.'}},
+ bad:{t:{en:'“All of the charges were listed in the contract you signed. It\'s all there.”',es:'“Todos los cargos estaban en el contrato que usted firmó. Ahí está todo.”'},
+  coach:{en:'Pointing at the contract triggers <b>disputes and chargebacks</b>. The signature protects the transaction — never the review.',es:'Señalar el contrato provoca <b>disputas y chargebacks</b>. La firma protege la transacción — nunca la reseña.'}}
+},
+cond:{
+ good:{t:{en:'“That\'s not the standard we hand vehicles over at — I\'m sorry. I can swap you into a different unit right now, or we fix this one while you wait. Either way I\'m flagging it to the wash team so it doesn\'t repeat.”',es:'“Ese no es el estándar con el que entregamos vehículos — lo siento. Le cambio a otra unidad ahora mismo, o arreglamos este mientras espera. De cualquier forma, lo reporto al equipo de lavado para que no se repita.”'},
+  coach:{en:'<b>Immediate swap-or-fix choice + QC report.</b> Condition complaints die fast when the customer picks the remedy — and the report is how we stop repeats.',es:'<b>Opción inmediata de cambio o arreglo + reporte de QC.</b> Las quejas de condición mueren rápido cuando el cliente escoge el remedio — y el reporte es cómo evitamos repeticiones.'}},
+ mid:{t:{en:'“I apologize — let me get you something quick to help with that for now.”',es:'“Disculpe — déjeme buscarle algo rápido para ayudar con eso por ahora.”'},
+  coach:{en:'A band-aid on a quality miss says <b>“good enough for you.”</b> Offer the real fix first; the small gesture is a supplement, not the solution.',es:'Un curita sobre una falla de calidad dice <b>“suficiente para usted.”</b> Ofrece el arreglo real primero; el gesto pequeño es un complemento, no la solución.'}},
+ bad:{t:{en:'“All vehicles are inspected before pickup — that one passed inspection.”',es:'“Todos los vehículos se inspeccionan antes de la entrega — ese pasó inspección.”'},
+  coach:{en:'Citing the inspection <b>argues with the customer\'s experience</b>. Their experience is the data point that matters — never litigate it.',es:'Citar la inspección <b>discute con la experiencia del cliente</b>. Su experiencia es el dato que importa — nunca la litigues.'}}
+},
+wrong:{
+ good:{t:{en:'“You\'re right, and this is on us. Give me five minutes: I\'m checking incoming returns, our other branch, and partner inventory. If the right vehicle exists on this island, you\'re getting it — at your original rate.”',es:'“Tiene razón, y esto es culpa nuestra. Deme cinco minutos: verifico devoluciones entrantes, nuestra otra sucursal e inventario de aliados. Si el vehículo correcto existe en esta isla, es suyo — a su tarifa original.”'},
+  coach:{en:'<b>Own it + exhaust every source + protect the rate.</b> The customer\'s problem never becomes the customer\'s job. IV ↔ AGU inventory is a real lever — use it.',es:'<b>Asúmelo + agota todas las fuentes + protege la tarifa.</b> El problema del cliente nunca se convierte en tarea del cliente. El inventario IV ↔ AGU es una palanca real — úsala.'}},
+ mid:{t:{en:'“I don\'t have that exact vehicle right now, but I have an alternative — there would be a rate difference, though.”',es:'“No tengo ese vehículo exacto ahora mismo, pero tengo una alternativa — habría una diferencia de tarifa, eso sí.”'},
+  coach:{en:'A workaround that <b>charges the customer for our shortage</b> converts a logistics miss into a fairness complaint — the worst kind.',es:'Una alternativa que <b>le cobra al cliente por nuestra escasez</b> convierte una falla logística en una queja de justicia — la peor clase.'}},
+ bad:{t:{en:'“The reservation guarantees the vehicle class, not a specific model. This is what\'s available in that class today.”',es:'“La reservación garantiza la clase de vehículo, no un modelo específico. Esto es lo disponible en esa clase hoy.”'},
+  coach:{en:'Class-vs-model policy may be technically true, but <b>people don\'t fit in policy</b>. Solve the humans first, cite terms never.',es:'La política de clase vs. modelo será técnicamente cierta, pero <b>las personas no caben en una política</b>. Resuelve a los humanos primero, cita términos nunca.'}}
+},
+comm:{
+ good:{t:{en:'“You reached out and we dropped it — that\'s a miss on our side and I apologize. Here\'s the fix right now, and I\'m flagging the root cause today so this doesn\'t happen to anyone else.”',es:'“Usted nos contactó y le fallamos — esa falla es nuestra y le pido disculpas. Aquí está la solución ahora mismo, y hoy reporto la causa raíz para que no le pase a nadie más.”'},
+  coach:{en:'<b>Own the gap, fix now, repair the root.</b> When our communication fails, the argument is already lost — concede it fast and win the review.',es:'<b>Asume la falla, resuelve ahora, corrige la raíz.</b> Cuando nuestra comunicación falla, la discusión ya está perdida — concédela rápido y gana la reseña.'}},
+ mid:{t:{en:'“That information is on our website — let me show you where to find it for next time.”',es:'“Esa información está en nuestra página — le muestro dónde encontrarla para la próxima.”'},
+  coach:{en:'A pointer after the failure is <b>homework, not help</b>. Resolve the impact first, educate second.',es:'Referir después de la falla es <b>tarea, no ayuda</b>. Resuelve el impacto primero, educa segundo.'}},
+ bad:{t:{en:'“Our hours and policies are posted — the charge applies as stated.”',es:'“Nuestros horarios y políticas están publicados — el cargo aplica según lo establecido.”'},
+  coach:{en:'Enforcing a charge born from <b>our own communication gap</b> is how a small fee becomes a lost customer and a public 1★.',es:'Cobrar un cargo nacido de <b>nuestra propia falla de comunicación</b> es cómo un cargo pequeño se convierte en un cliente perdido y un 1★ público.'}}
+},
+gen:{
+ good:{t:{en:'“Thank you for telling me — that\'s not the experience we want you to have. Here\'s what I can do about it right now, and here\'s how I\'ll make sure it gets followed up.”',es:'“Gracias por decírmelo — esa no es la experiencia que queremos darle. Esto es lo que puedo hacer ahora mismo, y así me aseguro de darle seguimiento.”'},
+  coach:{en:'<b>Acknowledge + concrete action now + visible follow-up.</b> The universal recovery formula when the complaint doesn\'t fit a script.',es:'<b>Reconoce + acción concreta ahora + seguimiento visible.</b> La fórmula universal de recuperación cuando la queja no cae en un guion.'}},
+ mid:{t:{en:'“I\'m sorry to hear that. I\'ll pass your feedback along to the team.”',es:'“Lamento escuchar eso. Le paso su comentario al equipo.”'},
+  coach:{en:'“I\'ll pass it along” without a fix is <b>a receipt, not a resolution</b> — it lands at 3★.',es:'“Lo paso al equipo” sin una solución es <b>un acuse de recibo, no una resolución</b> — se queda en 3★.'}},
+ bad:{t:{en:'“I wasn\'t here for that, so there isn\'t much I can tell you.”',es:'“Yo no estaba aquí para eso, así que no hay mucho que pueda decirle.”'},
+  coach:{en:'Distancing yourself from the problem tells the customer <b>nobody owns it</b>. Whoever hears the complaint owns the recovery.',es:'Distanciarte del problema le dice al cliente que <b>nadie lo asume</b>. Quien escucha la queja es dueño de la recuperación.'}}
+}
+};
+
+/* --- keyword classification (accent-insensitive, EN+ES) --- */
+const CAT_KEYS = {
+ ins:['insurance','coverage','seguro','cobertura','presion','pressur','upsell','forced','forzad','obligad','pushy','pitch','waiver','ldw','cdw','protection plan'],
+ wait:['wait','waited','line','queue','fila','shuttle','slow','lento','minute','minuto','tardo','tarda','demora','delay','crowded','espera','esperando'],
+ charge:['charge','charged','fee','bill','cobro','cobrar','cargo','factura','toll','peaje','deposit','deposito','refund','reembolso','price','precio','hidden','escondido','overcharg','expensive','caro'],
+ cond:['dirty','sucio','sucia','smell','olor','olia','limpio','limpiez','damage','dano','tire','goma','llanta','scratch','rayon','condition','condicion','maintenance','mantenimiento','broken','roto','smoke','humo','stain','mancha'],
+ wrong:['reserv','minivan','downgrade','different car','otro carro','modelo','model','category','categoria','clase','smaller','pequeno','not the car','no era','wrong car'],
+ comm:['phone','call','llamada','llame','email','correo','message','mensaje','respond','answer','contest','respuest','hours','horario','communication','comunicacion','letrero','instruction','instruccion','whatsapp','closed','cerrado','nobody','nadie']
+};
+
+function normTxt(s){
+  return (s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+}
+function classify(comment){
+  const c = normTxt(comment);
+  let best = 'gen', bestScore = 0;
+  Object.keys(CAT_KEYS).forEach(cat => {
+    let sc = 0;
+    CAT_KEYS[cat].forEach(k => { if(c.indexOf(k) !== -1) sc++; });
+    if(sc > bestScore){ bestScore = sc; best = cat; }
+  });
+  return best;
+}
+
+/* --- file parsing --- */
+function parseCSV(text, delim){
+  const rows = []; let row = [], cur = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){
+      if(ch === '"'){ if(text[i+1] === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else {
+      if(ch === '"') q = true;
+      else if(ch === delim){ row.push(cur); cur = ''; }
+      else if(ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if(ch !== '\r') cur += ch;
+    }
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => c && c.trim() !== ''));
+}
+
+function loadSheetJS(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = res;
+    s.onerror = () => rej(new Error('xlsxload'));
+    document.head.appendChild(s);
+  });
+}
+
+async function handleFile(file){
+  if(!file) return;
+  const err = document.getElementById('upErr');
+  err.textContent = '';
+  document.getElementById('fileDropTxt').textContent = t('fileLoaded') + file.name;
+  try{
+    let rows;
+    if(/\.(csv|txt)$/i.test(file.name)){
+      const text = await file.text();
+      const head = text.split('\n')[0] || '';
+      const delim = (head.match(/;/g) || []).length > (head.match(/,/g) || []).length ? ';' : ',';
+      rows = parseCSV(text, delim);
+    } else {
+      try{ await loadSheetJS(); }
+      catch(e){ err.textContent = t('needXlsx'); return; }
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
+    }
+    if(!rows || rows.length < 2){ err.textContent = t('parseErr'); return; }
+    analyzeRows(rows);
+  }catch(e){
+    err.textContent = t('parseErr');
+  }
+}
+
+function detectColumns(rows){
+  const header = rows[0], body = rows.slice(1);
+  const n = header.length;
+  let ratingCol = -1, ratingScore = 0, commentCol = -1, commentScore = 0, dateCol = -1, dateScore = 0;
+  for(let c = 0; c < n; c++){
+    let valid15 = 0, texts = 0, tlen = 0, dates = 0, nonEmpty = 0;
+    body.forEach(r => {
+      const v = (r[c] || '').toString().trim();
+      if(!v) return;
+      nonEmpty++;
+      if(/^\d+(\.\d+)?$/.test(v)){
+        const num = parseFloat(v);
+        if(num >= 1 && num <= 5) valid15++;
+      } else {
+        texts++; tlen += v.length;
+        if(/[\/\-\.]/.test(v) && !isNaN(Date.parse(v))) dates++;
+      }
+    });
+    if(!nonEmpty) continue;
+    if(valid15 / nonEmpty > 0.6 && valid15 > ratingScore){ ratingScore = valid15; ratingCol = c; }
+    const avg = texts ? tlen / texts : 0;
+    if(avg >= 15 && texts / nonEmpty > 0.5 && avg > commentScore){ commentScore = avg; commentCol = c; }
+    if(dates / nonEmpty > 0.6 && dates > dateScore){ dateScore = dates; dateCol = c; }
+  }
+  /* header-name hints override auto-detection */
+  header.forEach((h, c) => {
+    const hl = normTxt(h);
+    if(/(rating|stars|score|estrella|puntuacion|nota|satisfaccion)/.test(hl)) ratingCol = c;
+    if(/(comment|feedback|review|comentario|resena|opinion|verbatim|texto)/.test(hl)) commentCol = c;
+    if(/(date|fecha|created|submitted|creado)/.test(hl)) dateCol = c;
+  });
+  return {ratingCol, commentCol, dateCol};
+}
+
+function analyzeRows(rows){
+  const err = document.getElementById('upErr');
+  const cols = detectColumns(rows);
+  if(cols.ratingCol < 0 || cols.commentCol < 0){
+    err.textContent = t('needCols');
+    document.getElementById('analysis').style.display = 'none';
+    return;
+  }
+  const records = [];
+  rows.slice(1).forEach((r, i) => {
+    const rv = parseFloat((r[cols.ratingCol] || '').toString().trim());
+    if(isNaN(rv) || rv < 1 || rv > 5) return;
+    const comment = (r[cols.commentCol] || '').toString().trim();
+    let date = null, ts = 0;
+    if(cols.dateCol >= 0){
+      const dv = (r[cols.dateCol] || '').toString().trim();
+      const p = Date.parse(dv);
+      if(!isNaN(p)){ ts = p; date = dv.length > 10 ? dv.slice(0, 10) : dv; }
+    }
+    records.push({rating: Math.round(rv), comment, date, ts, row: i + 2});
+  });
+  let negs = records.filter(r => r.rating <= 3 && r.comment.length >= 4);
+  negs.sort((a, b) => (b.ts - a.ts) || (b.row - a.row));
+  negs = negs.slice(0, 12).map(r => Object.assign({cat: classify(r.comment)}, r));
+  analysisData = {records, negs};
+  saveSes(negs);
+  renderAnalysis();
+}
+
+function renderAnalysis(){
+  if(!analysisData) return;
+  const records = analysisData.records, negs = analysisData.negs;
+  const total = records.length;
+  const pos = records.filter(r => r.rating >= 4).length;
+  const rate = total ? Math.round(pos / total * 100) : 0;
+
+  document.getElementById('analysis').style.display = 'flex';
+  document.getElementById('stTotal').textContent = total;
+  const prEl = document.getElementById('stPosRate');
+  prEl.textContent = rate + '%';
+  prEl.style.color = rate >= 80 ? 'var(--good)' : rate >= 60 ? 'var(--mid)' : 'var(--bad)';
+  document.getElementById('stPos').textContent = pos;
+  document.getElementById('stNeg').textContent = total - pos;
+
+  /* star distribution */
+  const dist = document.getElementById('distRows');
+  dist.innerHTML = '';
+  let maxCnt = 1;
+  for(let s = 1; s <= 5; s++){ maxCnt = Math.max(maxCnt, records.filter(r => r.rating === s).length); }
+  for(let s = 5; s >= 1; s--){
+    const cnt = records.filter(r => r.rating === s).length;
+    const color = s >= 4 ? 'var(--good)' : s === 3 ? 'var(--mid)' : 'var(--bad)';
+    const row = document.createElement('div');
+    row.className = 'dist-row';
+    row.innerHTML = '<span class="lbl">' + s + '★</span><div class="track"><div class="fillb" style="width:' + Math.round(cnt / maxCnt * 100) + '%;background:' + color + '"></div></div><span class="cnt">' + cnt + '</span>';
+    dist.appendChild(row);
+  }
+
+  /* category counts across all 1-3★ with comments */
+  const catBox = document.getElementById('catRows');
+  catBox.innerHTML = '';
+  const counts = {};
+  records.filter(r => r.rating <= 3 && r.comment.length >= 4).forEach(r => {
+    const c = classify(r.comment);
+    counts[c] = (counts[c] || 0) + 1;
+  });
+  Object.keys(counts).sort((a, b) => counts[b] - counts[a]).forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'cat-count';
+    row.innerHTML = '<span>' + CATS[c][lang] + '</span><b>' + counts[c] + '</b>';
+    catBox.appendChild(row);
+  });
+
+  /* recent negatives preview */
+  const list = document.getElementById('negList');
+  list.innerHTML = '';
+  const genBtn = document.getElementById('genBtn');
+  if(!negs.length){
+    const d = document.createElement('div');
+    d.className = 'neg-item';
+    const sp = document.createElement('span');
+    sp.className = 'txt';
+    sp.textContent = t('noNeg');
+    d.appendChild(sp);
+    list.appendChild(d);
+    genBtn.style.display = 'none';
+    return;
+  }
+  genBtn.style.display = 'block';
+  negs.forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'neg-item';
+    const top = document.createElement('div');
+    top.className = 'neg-top';
+    const chip = document.createElement('span');
+    chip.className = 'cat-chip';
+    chip.textContent = (r.date ? r.date + ' · ' : '') + CATS[r.cat][lang];
+    const st = document.createElement('span');
+    st.className = 'neg-stars';
+    st.textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
+    top.appendChild(chip); top.appendChild(st);
+    const txt = document.createElement('span');
+    txt.className = 'txt';
+    txt.textContent = '“' + r.comment + '”';
+    d.appendChild(top); d.appendChild(txt);
+    list.appendChild(d);
+  });
+}
+
+function buildCustomScenarios(negs){
+  return negs.map(r => {
+    const b = BANK[r.cat] || BANK.gen;
+    const emoji = r.rating <= 1 ? '😡' : r.rating === 2 ? '😠' : '😒';
+    const nm = t('customName') + ' · #' + r.row + (r.date ? ' · ' + r.date : '');
+    const sayTxt = '“' + r.comment + '”';
+    return {
+      cat: r.cat,
+      name: {en: nm, es: nm},
+      emoji: emoji,
+      say: {en: sayTxt, es: sayTxt},
+      opts: [
+        {g:5, t:b.good.t, review:REV_GENERIC[5], coach:b.good.coach},
+        {g:3, t:b.mid.t,  review:REV_GENERIC[3], coach:b.mid.coach},
+        {g:1, t:b.bad.t,  review:REV_GENERIC[1], coach:b.bad.coach}
+      ]
+    };
+  });
+}
+
+function startCustomShift(){
+  if(!analysisData || !analysisData.negs.length) return;
+  startGame(buildCustomScenarios(analysisData.negs));
+}
+
+/* --- persistence + mixed shift --- */
+let sesNegs = [];
+try{ sesNegs = JSON.parse(localStorage.getItem('fsr_ses_negs') || '[]'); }catch(e){ sesNegs = []; }
+
+function saveSes(negs){
+  sesNegs = negs;
+  try{ localStorage.setItem('fsr_ses_negs', JSON.stringify(negs)); }catch(e){}
+  renderSesNote();
+}
+function clearSes(){
+  sesNegs = [];
+  try{ localStorage.removeItem('fsr_ses_negs'); }catch(e){}
+  renderSesNote();
+}
+function renderSesNote(){
+  const n = document.getElementById('sesNote');
+  if(!sesNegs.length){ n.style.display = 'none'; return; }
+  n.style.display = 'block';
+  n.innerHTML = '';
+  n.appendChild(document.createTextNode(t('sesNote1') + sesNegs.length + t('sesNote2')));
+  const a = document.createElement('a');
+  a.textContent = t('sesClear');
+  a.style.cssText = 'color:var(--muted);text-decoration:underline;cursor:pointer';
+  a.onclick = clearSes;
+  n.appendChild(a);
+}
+
+/* Start Shift: mixes up to 6 of the most recent SES scenarios with built-ins, 12 total */
+function startStandardShift(){
+  if(sesNegs.length){
+    const fromSes = buildCustomScenarios(sesNegs.slice(0, 6));
+    const fill = shuffle(SCENARIOS).slice(0, Math.max(0, 12 - fromSes.length));
+    startGame(fromSes.concat(fill));
+  } else {
+    startGame(SCENARIOS);
+  }
+}
+
+applyLang();
+renderSesNote();
+</script>
+</body>
+</html>

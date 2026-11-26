@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)upgrade_race.html -->
+<html lang="es"><head>
+<script src="config.js"></script><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save Upgrade Race 🏁</title>
+<style>
+  :root{
+    --brand-gold:#E1C130;
+    --neon:#E1C130;
+    --neon-dim:#5a2600;
+    --neon-ink:#1a0d00;
+    --bg:#05060a;
+    --panel:#0e1118;
+    --line:#1c2230;
+    --txt:#ffffff;
+    --dim:#7c8798;
+    --gold:#FFD23F;
+    --track:#0b0e15;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+    background:
+      radial-gradient(circle at 20% 0%,rgba(225,193,48,.14),transparent 40%),
+      radial-gradient(circle at 85% 8%,rgba(225,193,48,.12),transparent 42%),
+      linear-gradient(180deg,#0a0d14 0%,var(--bg) 55%);
+    color:var(--txt);min-height:100vh;padding:16px 12px 60px;
+    background-attachment:fixed;
+  }
+  .wrap{max-width:820px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .logo{font-weight:900;letter-spacing:2px;font-size:26px;}
+  .logo span{color:var(--brand-gold);}
+  .title{
+    font-size:34px;font-weight:900;margin-top:4px;line-height:1.05;
+    text-transform:uppercase;letter-spacing:2px;font-style:italic;
+    text-shadow:0 0 18px rgba(225,193,48,.45),0 0 6px rgba(225,193,48,.5);
+  }
+  .title .flag{font-size:26px;}
+  .sub{color:var(--neon);font-size:12px;margin-top:6px;letter-spacing:3px;text-transform:uppercase;}
+
+  /* toggle */
+  .controls{display:flex;justify-content:center;gap:8px;margin:16px 0 20px;flex-wrap:wrap;}
+  .toggle{
+    display:inline-flex;background:var(--panel);border:1px solid var(--line);
+    border-radius:40px;padding:4px;
+  }
+  .toggle button{
+    background:transparent;border:none;color:var(--dim);font-weight:700;
+    padding:8px 16px;border-radius:40px;cursor:pointer;font-size:13px;
+    transition:.2s;white-space:nowrap;
+  }
+  .toggle button.active{background:var(--brand-gold);color:#000;box-shadow:0 0 14px rgba(225,193,48,.5);}
+  .langbtn{
+    background:var(--panel);border:1px solid var(--line);color:var(--txt);
+    border-radius:40px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:13px;
+  }
+
+  /* podium */
+  .podium{display:flex;justify-content:center;align-items:flex-end;gap:5px;margin-bottom:26px;}
+  .pod{text-align:center;flex:1;max-width:150px;}
+  .pod .car{line-height:0;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));}
+  .pod .pname{font-weight:800;font-size:11px;margin-top:2px;line-height:1.15;}
+  .pod .pval{color:var(--brand-gold);font-weight:900;font-size:13px;}
+  .pod .stand{
+    margin-top:8px;border-radius:8px 8px 0 0;display:flex;align-items:flex-start;
+    justify-content:center;padding-top:8px;font-weight:900;font-size:20px;color:#000;
+    font-style:italic;
+  }
+  .pod.p1 .stand{height:96px;background:linear-gradient(180deg,var(--gold),#c9a227);box-shadow:0 0 22px rgba(255,210,63,.4);}
+  .pod.p2 .stand{height:74px;background:linear-gradient(180deg,#e0e0e0,#9d9d9d);}
+  .pod.p3 .stand{height:58px;background:linear-gradient(180deg,#e8a15a,#b06f2e);}
+  .pod.p4 .stand{height:44px;background:linear-gradient(180deg,#1a2130,#0e1320);color:var(--neon);border:1px solid var(--neon-dim);border-bottom:none;}
+  .pod.p5 .stand{height:34px;background:linear-gradient(180deg,#161c28,#0c111a);color:var(--neon);border:1px solid var(--neon-dim);border-bottom:none;}
+  @media(max-width:480px){
+    .pod .pname{font-size:9px;}
+    .pod .pval{font-size:11px;}
+  }
+
+  /* track */
+  .lane{
+    background:linear-gradient(180deg,#0f131c,#0a0d14);
+    border:1px solid var(--line);border-radius:12px;
+    padding:12px 12px 10px;margin-bottom:10px;position:relative;overflow:hidden;
+  }
+  .lane.leader{border-color:var(--brand-gold);box-shadow:0 0 0 1px var(--brand-gold),0 0 22px rgba(225,193,48,.25);}
+  .lane.zero{opacity:.5;}
+  .lane-top{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+  .rank{
+    font-weight:900;font-size:14px;color:#000;background:var(--dim);
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;flex-shrink:0;font-style:italic;
+  }
+  .lane.leader .rank{background:var(--gold);box-shadow:0 0 12px rgba(255,210,63,.6);}
+  .nm{font-weight:800;font-size:15px;flex:1;}
+  .val{font-weight:900;font-size:16px;color:var(--brand-gold);white-space:nowrap;text-shadow:0 0 10px rgba(225,193,48,.4);}
+  .yieldtag{
+    font-size:10px;color:var(--neon);background:rgba(225,193,48,.07);border:1px solid var(--neon-dim);
+    padding:2px 7px;border-radius:20px;font-weight:700;white-space:nowrap;
+  }
+  .track{
+    position:relative;height:38px;background:
+      linear-gradient(180deg,#12151d,#0a0c12);
+    border-radius:8px;border:1px solid var(--line);overflow:hidden;
+  }
+  .track::before{
+    content:"";position:absolute;top:50%;left:0;right:0;height:3px;transform:translateY(-50%);
+    background:repeating-linear-gradient(90deg,#3a4152 0 22px,transparent 22px 44px);opacity:.6;
+  }
+  .finish{
+    position:absolute;top:0;right:0;height:100%;width:10px;border-radius:0 8px 8px 0;
+    background:repeating-conic-gradient(#fff 0 25%,#000 0 50%) 0 0/8px 8px;opacity:.85;
+    box-shadow:-4px 0 12px rgba(225,193,48,.3);
+  }
+  .runner{
+    position:absolute;top:50%;transform:translateY(-50%);
+    transition:left 1.4s cubic-bezier(.22,1,.36,1);
+    line-height:0;z-index:2;
+  }
+  .runner .racer-svg{display:block;}
+  .runner .leader-svg{animation:bob .5s ease-in-out infinite alternate;}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+  .nitro{animation:flick .16s steps(2) infinite;transform-origin:right center;}
+  @keyframes flick{from{opacity:.5;transform:scaleX(.85)}to{opacity:1;transform:scaleX(1.3)}}
+  .glow{animation:pulse 1.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:.2}50%{opacity:.5}}
+  .pod .car .racer-svg{margin:0 auto;}
+  @media(prefers-reduced-motion:reduce){
+    .runner .leader-svg,.nitro,.glow{animation:none;}
+  }
+  /* upload */
+  .uploadwrap{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);}
+  .drop{
+    border:2px dashed var(--line);border-radius:14px;background:var(--panel);
+    padding:22px 16px;text-align:center;cursor:pointer;transition:.2s;
+  }
+  .drop:hover,.drop.over{border-color:var(--brand-gold);background:#1b1410;}
+  .drop .ico{font-size:30px;}
+  .drop .dt{font-weight:800;font-size:15px;margin-top:6px;}
+  .drop .ds{color:var(--dim);font-size:12px;margin-top:4px;}
+  .drop input{display:none;}
+  .msg{margin-top:10px;font-size:12px;font-weight:700;text-align:center;min-height:16px;}
+  .msg.ok{color:#4ade80;}
+  .msg.err{color:#f87171;}
+  .datestamp{text-align:center;color:var(--dim);font-size:11px;margin-top:6px;}
+  .footer{text-align:center;color:var(--dim);font-size:11px;margin-top:20px;line-height:1.6;}
+  .stampbar{
+    display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .stat{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:8px 14px;text-align:center;min-width:92px;
+  }
+  .stat .big{font-weight:900;font-size:18px;color:var(--brand-gold);}
+  .stat .lbl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;}
+
+  /* view toggle */
+  .viewtoggle{display:flex;justify-content:center;gap:6px;margin-bottom:16px;}
+  .viewtoggle button{
+    background:var(--panel);border:1px solid var(--line);color:var(--dim);
+    font-weight:800;font-size:12px;padding:7px 16px;border-radius:40px;cursor:pointer;
+    letter-spacing:.5px;
+  }
+  .viewtoggle button.active{background:var(--neon);color:var(--neon-ink);border-color:var(--neon);
+    box-shadow:0 0 14px rgba(225,193,48,.4);}
+
+  /* circuit map */
+  .circuitbox{
+    position:relative;width:100%;border-radius:16px;overflow:hidden;
+    border:1px solid var(--line);background:#1f7a3d;margin-bottom:22px;
+    box-shadow:inset 0 0 60px rgba(0,0,0,.35);
+  }
+  .circuitbox svg.map{display:block;width:100%;height:auto;}
+  .carnode{
+    position:absolute;transform:translate(-50%,-50%);transition:all 1.4s cubic-bezier(.22,1,.36,1);
+    z-index:3;
+  }
+  .carnode .carspin{line-height:0;}
+  .carnode .posbadge{
+    position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;
+    background:var(--neon);color:var(--neon-ink);border:2px solid var(--neon-ink);border-radius:50%;
+    font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;
+    padding:0 2px;box-shadow:0 1px 4px rgba(0,0,0,.6);z-index:3;
+  }
+  .carnode.leader .posbadge{background:var(--gold);color:#3a2c00;
+    width:26px;height:26px;font-size:15px;top:-10px;right:-10px;
+    box-shadow:0 0 10px rgba(255,210,63,.7);}
+
+  /* ranked timing strip under the track */
+  .timingstrip{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+    gap:6px;margin:14px 2px 4px;
+  }
+  .tchip{
+    display:flex;align-items:center;gap:6px;background:#0e1118;border:1px solid var(--line);
+    border-radius:8px;padding:5px 8px;font-size:12px;
+  }
+  .tchip .tp{background:var(--neon);color:var(--neon-ink);font-weight:900;border-radius:5px;
+    padding:0 5px;font-size:11px;min-width:26px;text-align:center;}
+  .tchip .tn{font-weight:700;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tchip .tv{font-weight:900;color:var(--brand-gold);white-space:nowrap;}
+  .tchip.lead{border-color:var(--gold);background:rgba(20,14,2,.6);}
+  .tchip.lead .tp{background:var(--gold);color:#3a2c00;}
+  .tchip.out{opacity:.5;}
+  .tchip.out .tv{color:var(--dim);}
+  .carnode .cartop{display:block;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6));}
+  .carnode .cartag{
+    position:absolute;left:50%;top:100%;transform:translateX(-50%) translateY(var(--stag,0px));
+    background:rgba(5,7,12,.92);border:1.5px solid var(--neon-dim);border-radius:8px;
+    padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap;margin-top:2px;
+    color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.5);
+  }
+  /* on the top half of the oval, hang tags ABOVE the car instead of below */
+  .carnode.tagup .cartag{
+    top:auto;bottom:100%;margin-top:0;margin-bottom:2px;
+    transform:translateX(-50%) translateY(calc(-1 * var(--stag,0px)));
+  }
+  /* laddered tags (pushed outward to avoid overlap) get a faint connector */
+  .carnode .cartag.laddered::before{
+    content:"";position:absolute;left:50%;bottom:100%;width:1px;height:var(--stag,0px);
+    background:linear-gradient(var(--neon-dim),transparent);opacity:.6;
+  }
+  .carnode.tagup .cartag.laddered::before{
+    bottom:auto;top:100%;
+    background:linear-gradient(transparent,var(--neon-dim));
+  }
+  .carnode .cartag b{color:var(--brand-gold);}
+  .carnode .ppill{
+    display:inline-block;background:var(--neon);color:var(--neon-ink);font-weight:900;
+    border-radius:5px;padding:0 5px;margin-right:3px;font-size:10px;
+  }
+  .carnode.out{opacity:.5;}
+  .carnode.leader{z-index:200;}
+  .carnode.leader .cartag{border-color:var(--gold);background:rgba(20,14,2,.95);}
+  .carnode.leader .ppill{background:var(--gold);color:#3a2c00;}
+
+  /* team photos */
+  .photohead{display:flex;align-items:center;justify-content:space-between;
+    font-weight:800;font-size:14px;color:var(--neon);letter-spacing:.5px;}
+  .photobtn{width:28px;height:28px;border-radius:8px;border:1px solid var(--neon-dim);
+    background:rgba(225,193,48,.08);color:var(--neon);font-size:18px;font-weight:900;
+    cursor:pointer;line-height:1;}
+  .photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:16px;margin-top:14px;}
+  .pcard{text-align:center;}
+  .pcard label{display:block;cursor:pointer;}
+  .pcard .av{width:110px;height:110px;border-radius:50%;margin:0 auto;
+    border:3px solid var(--neon-dim);object-fit:cover;display:flex;align-items:center;
+    justify-content:center;font-weight:900;color:#fff;font-size:34px;overflow:hidden;
+    background:#12151d;transition:.15s;}
+  .pcard label:hover .av{border-color:var(--neon);box-shadow:0 0 16px rgba(225,193,48,.45);}
+  .pcard img.av{padding:0;}
+  .pcard .pn{font-size:13px;color:var(--txt);font-weight:600;margin-top:7px;line-height:1.25;}
+  .pcard input{display:none;}
+  .pcard .rm{font-size:11px;color:#f87171;cursor:pointer;margin-top:3px;display:inline-block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><img src="logo-usave.png" alt="U-Save" style="height:44px;width:auto;display:block"></div>
+    <div class="title"><span class="flag">🏁</span> <span id="t-title">CARRERA DE UPGRADES</span></div>
+    <div class="sub" id="t-sub">Puerto Rico · Upgrade Race</div>
+  </header>
+
+  <div class="controls">
+    <div class="toggle">
+      <button id="m-total" class="" onclick="setMode(&#39;total&#39;)">💰 <span id="t-mtotal">Total $</span></button>
+      <button id="m-yield" onclick="setMode(&#39;yield&#39;)" class="active">⚡ <span id="t-myield">Yield / RA</span></button>
+    </div>
+    <button class="langbtn" onclick="toggleLang()" id="langbtn">EN</button>
+  </div>
+
+  <div class="stampbar" id="stampbar"></div>
+  <div id="prevbar" style="text-align:center;font-size:.82rem;color:#A5A29D;margin-top:6px"></div>
+
+  <div class="viewtoggle">
+    <button id="v-circuit" class="" onclick="setView(&#39;circuit&#39;)">🏁 <span id="t-vcircuit">Pista</span></button>
+    <button id="v-list" onclick="setView(&#39;list&#39;)" class="active">📋 <span id="t-vlist">Lista</span></button>
+  </div>
+
+  <div id="circuit" style="display: none;"></div>
+
+  <div class="podium" id="podium" style="display: flex;"></div>
+  <div id="track" style="display: block;"></div>
+
+  <div class="uploadwrap">
+    <label class="drop" id="drop">
+      <div class="ico">📊</div>
+      <div class="dt" id="t-drop">Sube el reporte de hoy</div>
+      <div class="ds" id="t-drops">EmployeeSalesGrid (.xls / .csv) — toca o arrastra aquí</div>
+      <input type="file" id="filein" accept=".xls,.xlsx,.csv,.htm,.html">
+    </label>
+    <div class="msg" id="msg"></div>
+    <div class="datestamp" id="datestamp"></div>
+  </div>
+
+  <div class="photowrap">
+    <div class="photohead">
+      <span id="t-phead">👥 Fotos del equipo</span>
+      <button class="photobtn" id="photobtn" onclick="togglePhotos()">＋</button>
+    </div>
+    <div class="photogrid" id="photogrid" style="display:none;"></div>
+  </div>
+
+  <div class="footer" id="footer">🏁 = Meta · La bandera de cuadros marca el líder de la carrera<br>Datos: EmployeeSalesGrid · Columna UPGRADE</div>
+</div>
+
+<script>
+/* ===== Firebase (mismo proyecto que la fila) — una subida alimenta
+   Sales Performance y la Carrera en todos los dispositivos ===== */
+const FIREBASE_CONFIG=window.HUB.firebase;
+const GRID_PATH="salesgrid";
+let fbdb=null,fbset=null,fbref=null;
+
+let TEAM_YIELD = null; // yield from the TOTAL row of the last uploaded report
+/* Datos de ejemplo: se reemplazan al subir el reporte de ventas por agente de U-Save */
+let DATA = [
+  {name:"Agente Ejemplo 1", total:300.0, yield:3.10},
+  {name:"Agente Ejemplo 2", total:220.0, yield:2.40},
+  {name:"Agente Ejemplo 3", total:150.0, yield:1.80},
+  {name:"Agente Ejemplo 4", total:90.0,  yield:1.10},
+  {name:"Agente Ejemplo 5", total:0.0,   yield:0.0},
+];
+
+const CARS = ["🏎️","🚗","🚙","🚕","🛻","🚐"];
+
+/* ---------- NEON STREET RACER ----------
+   Low-slung car (SVG) with the agent's PHOTO or INITIALS mounted as the
+   driver in a circular canopy. Cyan underglow; #1 gets a nitro flare. */
+const BODY_COLORS = ["#E1C130","#EBD36A","#FF9142","#c46a2a","#2a3242","#232a38"];
+const PHOTOS = {}; // name -> dataURL
+
+function initials(name){
+  const p=name.trim().split(/\s+/);
+  return ((p[0]?.[0]||"")+(p[1]?.[0]||"")).toUpperCase();
+}
+function hue(name){ // stable color per person for initials badge
+  let h=0; for(const c of name) h=(h*31+c.charCodeAt(0))%360; return h;
+}
+
+/* Top-down car token for the circuit map. Points "up" (north) by default;
+   caller rotates it to face along the track. Photo/initials on the roof. */
+function carTopSVG(rank,name,opts={}){
+  const size=opts.size||46;
+  const body=BODY_COLORS[(rank-1)%BODY_COLORS.length]||"#E1C130";
+  const isLeader=rank===1;
+  const photo=PHOTOS[name];
+  const uid="t"+Math.random().toString(36).slice(2,8);
+  const roof = photo ? `
+    <clipPath id="${uid}"><circle cx="24" cy="24" r="10"/></clipPath>
+    <circle cx="24" cy="24" r="11" fill="#0a0d14"/>
+    <image href="${photo}" x="13" y="13" width="22" height="22"
+       clip-path="url(#${uid})" preserveAspectRatio="xMidYMid slice"/>
+    <circle cx="24" cy="24" r="11" fill="none" stroke="#E1C130" stroke-width="1.5"/>`
+  : `
+    <circle cx="24" cy="24" r="11" fill="hsl(${hue(name)},55%,32%)" stroke="#E1C130" stroke-width="1.5"/>
+    <text x="24" y="27.6" font-size="9.5" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">${initials(name)}</text>`;
+  return `
+  <svg viewBox="0 0 48 48" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg" class="cartop${isLeader?' leader-top':''}">
+    ${isLeader?'<ellipse cx="24" cy="24" rx="17" ry="20" fill="#E1C130" opacity=".28" class="glow"/>':''}
+    <!-- wheels -->
+    <rect x="8" y="12" width="5" height="9" rx="2" fill="#0b0b0b"/>
+    <rect x="35" y="12" width="5" height="9" rx="2" fill="#0b0b0b"/>
+    <rect x="8" y="28" width="5" height="9" rx="2" fill="#0b0b0b"/>
+    <rect x="35" y="28" width="5" height="9" rx="2" fill="#0b0b0b"/>
+    <!-- body -->
+    <rect x="11" y="6" width="26" height="36" rx="9" fill="${body}" stroke="#00000055"/>
+    <!-- nose stripe -->
+    <path d="M14 10 Q24 6 34 10 L34 13 Q24 9 14 13 Z" fill="#ffffff30"/>
+    <!-- rear wing -->
+    <rect x="13" y="39" width="22" height="3.5" rx="1.5" fill="#111"/>
+    ${roof}
+    <!-- rank tab -->
+    <circle cx="24" cy="10" r="4" fill="#fff"/>
+    <text x="24" y="12.3" font-size="5.5" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial">${rank}</text>
+  </svg>`;
+}
+
+function racerSVG(rank, opts={}){
+  const w = opts.w||88, h = opts.h||54;
+  const name = opts.name||"";
+  const body = BODY_COLORS[(rank-1)%BODY_COLORS.length] || "#E1C130";
+  const isLeader = rank===1;
+  const photo = PHOTOS[name];
+  const uid = "d"+Math.random().toString(36).slice(2,8);
+
+  const nitro = (isLeader||opts.flame) ? `
+    <g class="nitro">
+      <path d="M6 30 C -8 27 -8 35 6 33 C -1 31 0 30 6 30 Z" fill="#E1C130"/>
+      <path d="M5 32 C -4 31 -4 37 5 35 C 0 34 1 33 5 33 Z" fill="#FFB27A"/>
+      <path d="M6 31 C 0 30 0 34 6 33 Z" fill="#fff"/>
+    </g>` : "";
+
+  // driver disc: photo (clipped) or initials badge
+  const cx=42, cy=17, r=11;
+  const driver = photo ? `
+    <clipPath id="${uid}"><circle cx="${cx}" cy="${cy}" r="${r-1.5}"/></clipPath>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0a0d14"/>
+    <image href="${photo}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}"
+           clip-path="url(#${uid})" preserveAspectRatio="xMidYMid slice"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#E1C130" stroke-width="1.5"/>`
+  : `
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="hsl(${hue(name)},55%,32%)" stroke="#E1C130" stroke-width="1.5"/>
+    <text x="${cx}" y="${cy+3.6}" font-size="10" font-weight="900" text-anchor="middle"
+          fill="#fff" font-family="Arial">${initials(name)}</text>`;
+
+  return `
+  <svg viewBox="0 0 84 50" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg" class="racer-svg${isLeader?' leader-svg':''}">
+    ${nitro}
+    <!-- underglow -->
+    <ellipse cx="42" cy="44" rx="30" ry="4" fill="#E1C130" opacity=".35" class="glow"/>
+    <!-- wheels -->
+    <circle cx="22" cy="41" r="7" fill="#0c0c0c" stroke="#E1C130" stroke-width="1"/>
+    <circle cx="22" cy="41" r="2.6" fill="#555"/>
+    <circle cx="62" cy="41" r="7" fill="#0c0c0c" stroke="#E1C130" stroke-width="1"/>
+    <circle cx="62" cy="41" r="2.6" fill="#555"/>
+    <!-- low body -->
+    <path d="M6 38 Q5 30 14 29 L26 28 Q31 21 42 21 Q55 21 60 29 L74 31 Q80 32 79 37 L78 39 Q75 40 70 40 L12 40 Q6 40 6 38 Z"
+          fill="${body}" stroke="#00000055" stroke-width="1"/>
+    <!-- hood accent stripe -->
+    <path d="M60 29 L74 31 Q80 32 79 36 L66 35 Z" fill="#ffffff22"/>
+    <!-- canopy ring behind driver -->
+    <path d="M30 28 Q33 15 42 15 Q52 15 55 28 Z" fill="#0a0d14" stroke="#00000033"/>
+    ${driver}
+    <!-- headlight -->
+    <circle cx="76" cy="34" r="2" fill="#FFD23F"/>
+    <!-- rank plate -->
+    <rect x="12" y="32" width="10" height="7" rx="2" fill="#fff"/>
+    <text x="17" y="37.6" font-size="6" font-weight="900" text-anchor="middle" fill="#111" font-family="Arial" font-style="italic">${rank}</text>
+  </svg>`;
+}
+
+
+const T = {
+  es:{title:"CARRERA DE UPGRADES",sub:"Puerto Rico · Upgrade Race",mtotal:"Total $",myield:"Yield / RA",
+      finishNote:"🏁 = Meta · La bandera de cuadros marca el líder de la carrera",
+      lead:"Líder",fieldTotal:"Total del equipo",avg:"Promedio",tyield:"Yield del equipo",starters:"Aún en la salida",
+      per:"$/RA",foot:"Datos: EmployeeSalesGrid · Columna UPGRADE",
+      drop:"Sube el reporte de hoy",drops:"EmployeeSalesGrid (.xls / .csv) — toca o arrastra aquí",
+      loaded:"✓ Cargado — ",agents:" agentes",dated:"Actualizado: ",
+      err:"No pude leer ese archivo. Sube el export EmployeeSalesGrid.",
+      noup:"Archivo leído, pero no encontré la columna de Upgrade.",
+      phead:"👥 Fotos del equipo",premove:"quitar",
+      vcircuit:"Pista",vlist:"Lista",start:"SALIDA / META"},
+  en:{title:"UPGRADE RACE",sub:"Puerto Rico · Carrera de Upgrades",mtotal:"Total $",myield:"Yield / RA",
+      finishNote:"🏁 = Finish · The checkered flag marks the race leader",
+      lead:"Leader",fieldTotal:"Team total",avg:"Average",tyield:"Team yield",starters:"Still at the line",
+      per:"$/RA",foot:"Data: EmployeeSalesGrid · UPGRADE column",
+      drop:"Upload today's report",drops:"EmployeeSalesGrid (.xls / .csv) — tap or drag here",
+      loaded:"✓ Loaded — ",agents:" agents",dated:"Updated: ",
+      err:"Couldn't read that file. Upload the EmployeeSalesGrid export.",
+      noup:"File read, but I couldn't find the Upgrade column.",
+      phead:"👥 Team photos",premove:"remove",
+      vcircuit:"Track",vlist:"List",start:"START / FINISH"}
+};
+
+let mode="total";
+let lang="es";
+let view="circuit";
+
+function fmt(n){return n%1===0?n.toString():n.toFixed(2);}
+
+function render(){
+  const L=T[lang];
+  document.getElementById("t-title").textContent=L.title;
+  document.getElementById("t-sub").textContent=L.sub;
+  document.getElementById("t-mtotal").textContent=L.mtotal;
+  document.getElementById("t-myield").textContent=L.myield;
+  document.getElementById("langbtn").textContent = lang==="es"?"EN":"ES";
+  document.getElementById("t-drop").textContent=L.drop;
+  document.getElementById("t-drops").textContent=L.drops;
+  document.getElementById("t-phead").textContent=L.phead;
+  document.getElementById("t-vcircuit").textContent=L.vcircuit;
+  document.getElementById("t-vlist").textContent=L.vlist;
+
+  const sorted=[...DATA].sort((a,b)=> b[mode]-a[mode]);
+  const max=Math.max(...sorted.map(d=>d[mode]),1);
+
+  // view visibility
+  const showCircuit = view==="circuit";
+  document.getElementById("circuit").style.display = showCircuit?"block":"none";
+  document.getElementById("podium").style.display = showCircuit?"none":"flex";
+  document.getElementById("track").style.display = showCircuit?"none":"block";
+  document.getElementById("v-circuit").classList.toggle("active",showCircuit);
+  document.getElementById("v-list").classList.toggle("active",!showCircuit);
+
+  // stats
+  const totalSum=DATA.reduce((s,d)=>s+d.total,0);
+  const active=DATA.filter(d=>d.total>0).length;
+  const zeros=DATA.length-active;
+  // Team yield: prefer the TOTAL row of the last uploaded report;
+  // fallback: derive from agents with yield>0 (total/yield = their RAs)
+  let tyield=TEAM_YIELD;
+  if(tyield==null){
+    const ras=DATA.reduce((s,d)=>s+(d.yield>0?d.total/d.yield:0),0);
+    tyield=ras>0?totalSum/ras:0;
+  }
+  document.getElementById("stampbar").innerHTML=`
+    <div class="stat"><div class="big">$${fmt(totalSum)}</div><div class="lbl">${L.fieldTotal}</div></div>
+    <div class="stat"><div class="big">$${tyield.toFixed(2)}</div><div class="lbl">${L.tyield}</div></div>
+    <div class="stat"><div class="big">${zeros}</div><div class="lbl">${L.starters}</div></div>
+  `;
+  renderPrev(totalSum,tyield);
+
+  // circuit map
+  renderCircuit(sorted,max,L);
+
+  // podium (top 5)
+  const top=sorted.slice(0,5);
+  const order=[3,1,0,2,4]; // 4th, 2nd, 1st, 3rd, 5th visual arrangement
+  const podium=document.getElementById("podium");
+  podium.innerHTML="";
+  order.forEach(i=>{
+    if(!top[i])return;
+    const d=top[i];const place=i+1;
+    const val = mode==="total"?"$"+fmt(d.total):"$"+fmt(d.yield)+"/RA";
+    podium.innerHTML+=`
+      <div class="pod p${place}">
+        <div class="car">${racerSVG(place,{w:place===1?92:74,h:place===1?56:46,name:d.name})}</div>
+        <div class="pname">${d.name}</div>
+        <div class="pval">${val}</div>
+        <div class="stand">${place}</div>
+      </div>`;
+  });
+
+  // track lanes
+  const track=document.getElementById("track");
+  track.innerHTML="";
+  sorted.forEach((d,idx)=>{
+    const isLeader=idx===0 && d[mode]>0;
+    const isZero=d[mode]===0;
+    const pct = d[mode]/max; // 0..1
+    const leftPct = 4 + pct*84; // keep inside track, leave room for finish
+    const val = mode==="total"?"$"+fmt(d.total):"$"+fmt(d.yield);
+    const yieldTag = mode==="total"
+        ? `<span class="yieldtag">⚡ $${fmt(d.yield)} ${L.per}</span>`
+        : `<span class="yieldtag">💰 $${fmt(d.total)}</span>`;
+    const lane=document.createElement("div");
+    lane.className="lane"+(isLeader?" leader":"")+(isZero?" zero":"");
+    lane.innerHTML=`
+      <div class="lane-top">
+        <div class="rank">${idx+1}</div>
+        <div class="nm">${d.name}</div>
+        ${yieldTag}
+        <div class="val">${val}</div>
+      </div>
+      <div class="track">
+        <div class="finish"></div>
+        <div class="runner" style="left:2%">${racerSVG(idx+1,{w:64,h:40,flame:isLeader,name:d.name})}</div>
+      </div>`;
+    track.appendChild(lane);
+    // animate
+    const runner=lane.querySelector(".runner");
+    requestAnimationFrame(()=>{setTimeout(()=>{runner.style.left=leftPct+"%";},60+idx*40);});
+  });
+
+  document.getElementById("footer").innerHTML = L.finishNote+"<br>"+L.foot;
+}
+
+function setMode(m){
+  mode=m;
+  try{localStorage.setItem("usave_race_mode",m)}catch(e){}
+  document.getElementById("m-total").classList.toggle("active",m==="total");
+  document.getElementById("m-yield").classList.toggle("active",m==="yield");
+  render();
+}
+function setView(v){ view=v; render(); }
+function toggleLang(){lang=lang==="es"?"en":"es";render();renderPhotos();}
+
+/* ---------- CIRCUIT MAP · U-Save PR OVAL ----------
+   A clean oval circuit (per reference): red/white curbs, dashed lanes,
+   checkered start/finish on the bottom straight. Cars placed by rank and
+   spaced clearly around the loop so positions read from across the room. */
+const MAP_W=760, MAP_H=460;
+// Oval racing line (centre of the track ribbon). Runs clockwise.
+// Start/finish is the checker on the BOTTOM straight (near x=380,y=372).
+const OVAL_CX=380, OVAL_CY=230, OVAL_RX=300, OVAL_RY=142;
+const TRACK_D=(()=>{
+  const cx=OVAL_CX,cy=OVAL_CY,rx=OVAL_RX,ry=OVAL_RY;
+  // rounded-rectangle / stadium oval path
+  const x0=cx-rx, x1=cx+rx, y0=cy-ry, y1=cy+ry;
+  return `M ${cx} ${y1} L ${x0+40} ${y1} `+
+         `Q ${x0} ${y1} ${x0} ${cy} Q ${x0} ${y0} ${x0+40} ${y0} `+
+         `L ${x1-40} ${y0} Q ${x1} ${y0} ${x1} ${cy} `+
+         `Q ${x1} ${y1} ${x1-40} ${y1} L ${cx} ${y1} Z`;
+})();
+
+function renderCircuit(sorted,max,L){
+  const box=document.getElementById("circuit");
+  if(view!=="circuit"){return;}
+  // build the map SVG once as background, then overlay car nodes as HTML for crisp photos
+  box.innerHTML=`
+    <div class="circuitbox" id="circuitbox">
+      <svg class="map" viewBox="0 0 ${MAP_W} ${MAP_H}" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="grass" width="46" height="46" patternUnits="userSpaceOnUse">
+            <rect width="46" height="46" fill="#1f7a3d"/><rect width="23" height="23" fill="#22833f"/>
+            <rect x="23" y="23" width="23" height="23" fill="#22833f"/>
+          </pattern>
+          <pattern id="check" width="14" height="14" patternUnits="userSpaceOnUse">
+            <rect width="14" height="14" fill="#fff"/>
+            <rect width="7" height="7" fill="#111"/><rect x="7" y="7" width="7" height="7" fill="#111"/>
+          </pattern>
+        </defs>
+
+        <!-- plain grass background -->
+        <rect width="${MAP_W}" height="${MAP_H}" fill="#1f7a3d"/>
+        <rect width="${MAP_W}" height="${MAP_H}" fill="url(#grass)"/>
+
+        <!-- TRACK ribbon: curbs, asphalt, dashed lanes -->
+        <path d="${TRACK_D}" fill="none" stroke="#c62828" stroke-width="60" stroke-linejoin="round"/>
+        <path d="${TRACK_D}" fill="none" stroke="#f2f2f2" stroke-width="60" stroke-linejoin="round" stroke-dasharray="16 16"/>
+        <path d="${TRACK_D}" fill="none" stroke="#2b2b2b" stroke-width="50" stroke-linejoin="round"/>
+        <!-- dashed centre lane -->
+        <path d="${TRACK_D}" fill="none" stroke="#f4f4f4" stroke-width="2.5" stroke-dasharray="16 16" opacity=".9"/>
+
+        <!-- checkered finish line on the bottom straight -->
+        <g transform="translate(${OVAL_CX},${OVAL_CY+OVAL_RY})">
+          <rect x="-25" y="-27" width="50" height="54" fill="url(#check)"/>
+        </g>
+        <!-- META flag on a pole, just inside the oval by the finish line -->
+        <g transform="translate(${OVAL_CX+44},${OVAL_CY+OVAL_RY-6})">
+          <rect x="-1.6" y="-52" width="3.2" height="58" rx="1.5" fill="#cfcfcf"/>
+          <circle cx="0" cy="-52" r="2.4" fill="#E1C130"/>
+          <!-- waving checkered flag -->
+          <path d="M2 -50 Q18 -54 34 -50 Q30 -40 34 -30 Q18 -34 2 -30 Z" fill="url(#check)" stroke="#000" stroke-width="1"/>
+          <!-- META label plate -->
+          <rect x="-20" y="2" width="40" height="15" rx="4" fill="#0b0e15" stroke="#E1C130" stroke-width="1.5"/>
+          <text x="0" y="13" fill="#ffffff" font-size="10" font-weight="900"
+                text-anchor="middle" font-family="Arial" style="letter-spacing:2px">META</text>
+        </g>
+      </svg>
+    </div>`;
+  const cbox=document.getElementById("circuitbox");
+
+  // measure the path for placement (invisible helper — must not paint over scenery)
+  const svg=cbox.querySelector("svg.map");
+  const pathEl=document.createElementNS("http://www.w3.org/2000/svg","path");
+  pathEl.setAttribute("d",TRACK_D);
+  pathEl.setAttribute("fill","none");
+  pathEl.setAttribute("stroke","none");
+  pathEl.style.pointerEvents="none";
+  pathEl.style.opacity="0";
+  svg.appendChild(pathEl);
+  const len=pathEl.getTotalLength();
+
+  // display scale (svg viewBox units -> rendered px handled by % positioning)
+  const rectW=cbox.clientWidth||MAP_W;
+  const scale=rectW/MAP_W;
+
+  const N=sorted.length;
+  // Spread the field evenly around almost the whole lap so each position is
+  // clearly separated. #1 sits just ahead of the start/finish line; the field
+  // trails back in order around the oval.
+  // Path starts at bottom-centre (start/finish) going clockwise.
+  const lead=0.02, spread=0.92;
+
+  // PASS 1: compute each car's geometry
+  const placed=sorted.map((d,idx)=>{
+    const isLeader=idx===0 && d[mode]>0;
+    const frac = lead + (N>1? (idx/(N-1))*spread : 0);
+    const at = ((frac)%1)*len;
+    const pt=pathEl.getPointAtLength(at);
+    const pt2=pathEl.getPointAtLength((at+2)%len);
+    const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI + 90;
+    return {d,idx,isLeader,x:pt.x,y:pt.y,ang};
+  });
+
+  // PASS 2: assign a "depth row" to each tag so neighbours on the same straight
+  // step outward in a readable ladder instead of overlapping. We look at the
+  // horizontal distance to already-placed tags on the same half and bump the
+  // row until there's clearance.
+  const ROW_PX=30;           // vertical step per row (must exceed tag height)
+  const MIN_DX=150;          // horizontal gap two tags need to share a row (~tag width)
+  const topRows=[], botRows=[]; // track last x per row on each half
+  placed.forEach(pc=>{
+    const onTop = pc.y < OVAL_CY;
+    const rows = onTop?topRows:botRows;
+    let row=0;
+    // find the lowest row whose last car is far enough away horizontally
+    while(true){
+      const lastX=rows[row];
+      if(lastX===undefined || Math.abs(pc.x-lastX)>=MIN_DX){ rows[row]=pc.x; break; }
+      row++;
+      if(row>6){rows[row]=pc.x;break;}
+    }
+    pc.onTop=onTop; pc.row=row;
+  });
+
+  placed.forEach(pc=>{
+    const {d,idx,isLeader,x,y,ang,onTop,row}=pc;
+    const leftPct=(x/MAP_W)*100;
+    const topPct=(y/MAP_H)*100;
+    const sz=isLeader?60:50;
+    const val = mode==="total"?"$"+fmt(d[mode]):"$"+fmt(d[mode])+"/RA";
+    const first=d.name.split(" ")[0];
+    const depth=row*ROW_PX;
+    // Only the top 3 carry a full name+value tag on the track (they matter most
+    // and have room near the finish). Everyone else shows the bold position
+    // badge on the car; full details live in the ranked strip below the track.
+    const showTag = idx<3;
+    const node=document.createElement("div");
+    node.className="carnode"+(isLeader?" leader":"")+(d[mode]===0?" out":"")+(onTop?" tagup":"");
+    node.style.left=leftPct+"%";
+    node.style.top=topPct+"%";
+    node.style.setProperty("--stag", depth+"px");
+    node.style.zIndex=String(100-idx);
+    node.innerHTML=`
+      <div class="carspin" style="transform:rotate(${ang}deg)">${carTopSVG(idx+1,d.name,{size:sz})}</div>
+      <div class="posbadge">${idx+1}</div>
+      ${showTag?`<div class="cartag"><span class="ppill">P${idx+1}</span> ${first} · <b>${val}</b></div>`:``}`;
+    cbox.appendChild(node);
+  });
+
+  // ranked timing strip below the track — clean, no overlap, always readable
+  const strip=document.createElement("div");
+  strip.className="timingstrip";
+  strip.innerHTML=sorted.map((d,i)=>{
+    const val = mode==="total"?"$"+fmt(d[mode]):"$"+fmt(d[mode])+"/RA";
+    const cls="tchip"+(i===0?" lead":"")+(d[mode]===0?" out":"");
+    return `<div class="${cls}"><span class="tp">P${i+1}</span><span class="tn">${d.name.split(" ")[0]}</span><span class="tv">${val}</span></div>`;
+  }).join("");
+  box.appendChild(strip);
+}
+
+
+/* ---------- TEAM PHOTOS ----------
+   Guardadas en el dispositivo (localStorage) y sincronizadas por Firebase:
+   se suben una vez y aparecen en todos los dispositivos. */
+const PHOTOS_KEY="usave_agent_photos", PHOTOS_PATH="agent_photos";
+async function loadPhotos(){
+  try{
+    const s=localStorage.getItem(PHOTOS_KEY);
+    if(s)Object.assign(PHOTOS,JSON.parse(s));
+  }catch(e){/* first run */}
+}
+async function savePhotos(){
+  try{localStorage.setItem(PHOTOS_KEY,JSON.stringify(PHOTOS));}
+  catch(e){console.warn("photo save failed (local)",e);}
+  if(fbdb&&fbset&&fbref){
+    try{fbset(fbref(fbdb,PHOTOS_PATH),{json:JSON.stringify(PHOTOS),ts:Date.now()});}
+    catch(e){console.warn("photo save failed (firebase)",e);}
+  }
+}
+function togglePhotos(){
+  const g=document.getElementById("photogrid");
+  const open=g.style.display!=="none";
+  g.style.display=open?"none":"grid";
+  document.getElementById("photobtn").textContent=open?"＋":"−";
+  if(!open)renderPhotos();
+}
+function renderPhotos(){
+  const g=document.getElementById("photogrid");
+  const L=T[lang];
+  g.innerHTML="";
+  [...DATA].sort((a,b)=>a.name.localeCompare(b.name)).forEach(d=>{
+    const p=PHOTOS[d.name];
+    const av=p
+      ? `<img class="av" src="${p}" alt="">`
+      : `<div class="av" style="background:hsl(${hue(d.name)},55%,32%)">${initials(d.name)}</div>`;
+    const card=document.createElement("div");
+    card.className="pcard";
+    card.innerHTML=`
+      <label>${av}<input type="file" accept="image/*"></label>
+      <div class="pn">${d.name}</div>
+      ${p?`<span class="rm">${L.premove}</span>`:``}`;
+    card.querySelector("input").addEventListener("change",e=>{
+      if(e.target.files[0])setPhoto(d.name,e.target.files[0]);
+    });
+    const rm=card.querySelector(".rm");
+    if(rm)rm.addEventListener("click",()=>{delete PHOTOS[d.name];savePhotos();renderPhotos();render();});
+    g.appendChild(card);
+  });
+}
+function setPhoto(name,file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      // downscale to 256px square — sharp on the larger panel and retina phones, still tiny in storage
+      const s=256,c=document.createElement("canvas");
+      c.width=s;c.height=s;
+      const ctx=c.getContext("2d");
+      const side=Math.min(img.width,img.height);
+      const sx=(img.width-side)/2, sy=(img.height-side)/2;
+      ctx.drawImage(img,sx,sy,side,side,0,0,s,s);
+      PHOTOS[name]=c.toDataURL("image/jpeg",0.8);
+      savePhotos();renderPhotos();render();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+
+/* ---------- FILE UPLOAD / PARSER ---------- */
+function prettyName(a){
+  a=a.trim();
+  if(a.includes(",")){
+    const p=a.split(",").map(s=>s.trim());
+    const first=(p[1]||"").split(/\s+/)[0]||"";
+    const last=p[0]||"";
+    return (cap(first)+" "+cap(last)).trim();
+  }
+  return a.split(/\s+/).map(cap).join(" ");
+}
+function cap(w){return w?w.charAt(0).toUpperCase()+w.slice(1).toLowerCase():"";}
+function toNum(v){
+  if(v==null)return 0;
+  const n=parseFloat(String(v).replace(/[$,%\s]/g,""));
+  return isNaN(n)?0:n;
+}
+
+/* turn a 2D array of rows into DATA */
+function rowsToData(rows){
+  if(!rows||rows.length<2)return null;
+  const header=rows[0].map(h=>String(h||"").trim());
+  const lower=header.map(h=>h.toLowerCase());
+
+  const agentIdx = lower.findIndex(h=>h==="agent"||h.includes("agent"));
+  // upgrade total: prefer "UPGRADE - UP" exact-ish, else first "upgrade" col that's not yield/penetration
+  let totalIdx=-1, yieldIdx=-1;
+  // preferred exact matches
+  totalIdx = lower.indexOf("upgrade - up");
+  yieldIdx = lower.indexOf("upgrade - up yield");
+  // fallbacks: any upgrade column with data
+  if(totalIdx===-1){
+    for(let i=0;i<lower.length;i++){
+      if(lower[i].includes("upgrade") && !lower[i].includes("yield") && !lower[i].includes("penetration")){
+        totalIdx=i; break;
+      }
+    }
+  }
+  if(yieldIdx===-1){
+    for(let i=0;i<lower.length;i++){
+      if(lower[i].includes("upgrade") && lower[i].includes("yield")){ yieldIdx=i; break; }
+    }
+  }
+  if(agentIdx===-1||totalIdx===-1)return null;
+
+  const out=[];
+  window._teamYield=null;
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r];
+    const rawName=String(row[agentIdx]||"").trim();
+    if(rawName.toUpperCase()==="TOTAL"||rawName.toUpperCase()==="TOTALS"){
+      if(yieldIdx>-1){const ty=toNum(row[yieldIdx]);if(ty>0)window._teamYield=ty;}
+      continue;
+    }
+    if(!rawName)continue;
+    out.push({
+      name:prettyName(rawName),
+      total:toNum(row[totalIdx]),
+      yield:yieldIdx>-1?toNum(row[yieldIdx]):0
+    });
+  }
+  return out.length?out:null;
+}
+
+/* parse an HTML table string (the .xls export is really HTML) */
+function parseHtmlTable(text){
+  const doc=new DOMParser().parseFromString(text,"text/html");
+  const table=doc.querySelector("table");
+  if(!table)return null;
+  const rows=[...table.querySelectorAll("tr")].map(tr=>
+    [...tr.querySelectorAll("th,td")].map(td=>td.textContent.trim())
+  );
+  window._lastRows=rows;
+  return rowsToData(rows);
+}
+
+/* parse CSV (simple, handles quoted fields) */
+function parseCSV(text){
+  const rows=[];let row=[],cur="",q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){
+      if(c==='"'&&text[i+1]==='"'){cur+='"';i++;}
+      else if(c==='"'){q=false;}
+      else cur+=c;
+    }else{
+      if(c==='"')q=true;
+      else if(c===","){row.push(cur);cur="";}
+      else if(c==="\n"){row.push(cur);rows.push(row);row=[];cur="";}
+      else if(c==="\r"){}
+      else cur+=c;
+    }
+  }
+  if(cur.length||row.length){row.push(cur);rows.push(row);}
+  window._lastRows=rows;
+  return rowsToData(rows);
+}
+
+function handleFile(file){
+  const msg=document.getElementById("msg");
+  const stamp=document.getElementById("datestamp");
+  const L=T[lang];
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const text=e.target.result;
+      let parsed=null;
+      const lc=(file.name||"").toLowerCase();
+      if(lc.endsWith(".csv")) parsed=parseCSV(text);
+      else parsed=parseHtmlTable(text) || parseCSV(text);
+      if(!parsed){ msg.className="msg err"; msg.textContent=L.noup; return; }
+      DATA=parsed;
+      TEAM_YIELD=window._teamYield;
+      const now=new Date();
+      try{localStorage.setItem("usave_race_data",
+        JSON.stringify({data:DATA,teamYield:TEAM_YIELD,ts:now.getTime(),fname:file.name}));}catch(e){}
+      publishGrid(window._lastRows,file.name,now.getTime());
+      msg.className="msg ok";
+      msg.textContent=L.loaded+DATA.length+L.agents;
+      stamp.textContent=L.dated+now.toLocaleDateString(lang==="es"?"es-PR":"en-US",
+        {year:"numeric",month:"short",day:"numeric"})+" "+
+        now.toLocaleTimeString(lang==="es"?"es-PR":"en-US",{hour:"2-digit",minute:"2-digit"});
+      setMode(mode);
+    }catch(err){
+      msg.className="msg err"; msg.textContent=L.err; console.error(err);
+    }
+  };
+  reader.onerror=()=>{msg.className="msg err";msg.textContent=T[lang].err;};
+  reader.readAsText(file);
+}
+
+const drop=document.getElementById("drop");
+const filein=document.getElementById("filein");
+filein.addEventListener("change",e=>{if(e.target.files[0])handleFile(e.target.files[0]);});
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault();drop.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{
+  e.preventDefault();drop.classList.remove("over");}));
+drop.addEventListener("drop",e=>{
+  const f=e.dataTransfer.files[0];if(f)handleFile(f);});
+
+/* Restore the last uploaded report from this device — the data shown
+   stays current until a newer file is uploaded (morning routine). */
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem("usave_race_data"));
+    if(s&&Array.isArray(s.data)&&s.data.length){
+      DATA=s.data;
+      TEAM_YIELD=(typeof s.teamYield==="number")?s.teamYield:null;
+      applyStamp(s.ts,s.fname);
+    }
+  }catch(e){}
+})();
+
+function applyStamp(ts,fname){
+  const d=new Date(ts);const L=T[lang];
+  const stamp=document.getElementById("datestamp");
+  if(stamp)stamp.textContent=L.dated+d.toLocaleDateString(lang==="es"?"es-PR":"en-US",
+    {year:"numeric",month:"short",day:"numeric"})+" "+
+    d.toLocaleTimeString(lang==="es"?"es-PR":"en-US",{hour:"2-digit",minute:"2-digit"})
+    +(fname?" · "+fname:"");
+}
+
+/* ===== Mes anterior (referencia manual del GM, sincronizada por Firebase) ===== */
+const PREV_PATH="salesgrid_prev";
+let PREV=null;
+try{PREV=JSON.parse(localStorage.getItem("usave_prev_month"))}catch(e){}
+
+function renderPrev(curTotal,curYield){
+  const el=document.getElementById("prevbar");if(!el)return;
+  if(el.dataset.editing==="1")return; // no pisar el formulario abierto
+  const es=lang==="es";
+  if(!PREV||(!PREV.total&&!PREV.yield)){
+    el.innerHTML=`<span id="prevAdd" style="cursor:pointer;text-decoration:underline;color:#E1C130">${es?"＋ añadir referencia del mes anterior":"＋ add last month reference"}</span>`;
+    const a=document.getElementById("prevAdd");if(a)a.addEventListener("click",editPrev);
+    return;}
+  const dT=curTotal-(PREV.total||0), dY=curYield-(PREV.yield||0);
+  const arr=(d,money)=>{const up=d>0.001,down=d<-0.001;
+    const c=up?"#7DE28C":down?"#FF6B6B":"#A5A29D";
+    const a=up?"▲":down?"▼":"—";
+    return `<span style="color:${c};font-weight:800"> ${a} ${money?"$":""}${Math.abs(d)>=100?Math.round(Math.abs(d)).toLocaleString():Math.abs(d).toFixed(2)}</span>`;};
+  el.innerHTML=
+    `<span style="color:#E1C130;font-weight:800">${es?"MES ANTERIOR":"LAST MONTH"}${PREV.label?" ("+PREV.label+")":""}:</span>
+     $${Math.round(PREV.total||0).toLocaleString()} total${arr(dT,true)}
+     &nbsp;·&nbsp; $${(PREV.yield||0).toFixed(2)} yield${arr(dY,false)}
+     &nbsp;<span id="prevEdit" style="cursor:pointer;color:#666" title="${es?"Editar":"Edit"}">✎</span>`;
+  const e2=document.getElementById("prevEdit");if(e2)e2.addEventListener("click",editPrev);
+}
+
+function editPrev(){
+  const el=document.getElementById("prevbar");if(!el)return;
+  const es=lang==="es";
+  el.dataset.editing="1";
+  const inp="background:#1E1E1E;border:1px solid #3A3A3A;color:#F5F5F3;padding:6px 8px;border-radius:8px;width:110px;font-size:.85rem;text-align:center";
+  el.innerHTML=`
+   <div style="display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;background:#1A1A1A;border:1px solid #3A3A3A;border-radius:12px;padding:10px 14px">
+    <input id="pvLabel" placeholder="${es?"Mes (ej. Junio)":"Month (e.g. June)"}" style="${inp}" value="${PREV?PREV.label||"":""}">
+    <input id="pvTotal" type="number" step="0.01" placeholder="${es?"Total $":"Total $"}" style="${inp}" value="${PREV&&PREV.total?PREV.total:""}">
+    <input id="pvYield" type="number" step="0.01" placeholder="Yield $/RA" style="${inp}" value="${PREV&&PREV.yield?PREV.yield:""}">
+    <button id="pvSave" style="background:#E1C130;border:none;color:#111;font-weight:800;padding:7px 16px;border-radius:8px;cursor:pointer">${es?"Guardar":"Save"}</button>
+    <button id="pvCancel" style="background:none;border:1px solid #3A3A3A;color:#A5A29D;padding:7px 12px;border-radius:8px;cursor:pointer">${es?"Cancelar":"Cancel"}</button>
+   </div>
+   <div id="pvErr" style="color:#FF6B6B;font-size:.75rem;margin-top:5px"></div>`;
+  document.getElementById("pvCancel").addEventListener("click",()=>{el.dataset.editing="";render();});
+  document.getElementById("pvSave").addEventListener("click",()=>{
+    const label=document.getElementById("pvLabel").value.trim();
+    const tot=parseFloat(document.getElementById("pvTotal").value);
+    const yld=parseFloat(document.getElementById("pvYield").value);
+    if(isNaN(tot)||isNaN(yld)){
+      document.getElementById("pvErr").textContent=es?"Entra el total y el yield en números":"Enter total and yield as numbers";return;}
+    PREV={label,total:tot,yield:yld,ts:Date.now()};
+    try{localStorage.setItem("usave_prev_month",JSON.stringify(PREV))}catch(e){}
+    if(fbdb&&fbset&&fbref){try{fbset(fbref(fbdb,PREV_PATH),PREV);}catch(e){console.warn(e);}}
+    el.dataset.editing="";
+    render();
+  });
+}
+
+/* ===== Firebase: escuchar el grid compartido y publicar subidas =====
+   Cambios en vivo: cuando el GM sube el reporte en cualquiera de las dos
+   herramientas, todos los dispositivos se actualizan solos. */
+async function initFirebase(){
+  try{
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getDatabase, ref, onValue, set } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app=initializeApp(FIREBASE_CONFIG);
+    fbdb=getDatabase(app);fbset=set;fbref=ref;
+    onValue(ref(fbdb,PHOTOS_PATH),snap=>{
+      const v=snap.val();
+      if(!v||!v.json)return;
+      try{
+        const remote=JSON.parse(v.json);
+        Object.keys(PHOTOS).forEach(k=>delete PHOTOS[k]);
+        Object.assign(PHOTOS,remote);
+        try{localStorage.setItem(PHOTOS_KEY,v.json)}catch(e){}
+        const g=document.getElementById("photogrid");
+        if(g&&g.style.display!=="none")renderPhotos();
+        render();
+      }catch(e){console.warn(e);}
+    });
+    onValue(ref(fbdb,PREV_PATH),snap=>{
+      const v=snap.val();
+      if(v&&(typeof v.total==="number"||typeof v.yield==="number")){
+        PREV=v;
+        try{localStorage.setItem("usave_prev_month",JSON.stringify(PREV))}catch(e){}
+        render();
+      }
+    });
+    onValue(ref(fbdb,GRID_PATH),snap=>{
+      const v=snap.val();
+      if(!v||!Array.isArray(v.aoa))return;
+      const parsed=rowsToData(v.aoa);
+      if(!parsed)return;
+      DATA=parsed;
+      TEAM_YIELD=window._teamYield;
+      try{localStorage.setItem("usave_race_data",
+        JSON.stringify({data:DATA,teamYield:TEAM_YIELD,ts:v.ts||Date.now(),fname:v.name||""}));}catch(e){}
+      applyStamp(v.ts||Date.now(),v.name||"");
+      render();
+    });
+  }catch(e){console.warn("Firebase no disponible — usando datos locales",e);}
+}
+
+function publishGrid(aoa,name,ts){
+  if(!fbdb||!fbset||!fbref||!Array.isArray(aoa))return;
+  try{fbset(fbref(fbdb,GRID_PATH),{aoa,name:name||"",ts:ts||Date.now()});}
+  catch(e){console.warn("No se pudo publicar a Firebase",e);}
+}
+
+(async()=>{
+  /* restaurar el modo elegido y sincronizar los botones con el modo real */
+  try{const sm=localStorage.getItem("usave_race_mode");if(sm==="total"||sm==="yield")mode=sm;}catch(e){}
+  document.getElementById("m-total").classList.toggle("active",mode==="total");
+  document.getElementById("m-yield").classList.toggle("active",mode==="yield");
+  await loadPhotos(); render(); initFirebase(); })();
+</script>
+
+
+</body></html>

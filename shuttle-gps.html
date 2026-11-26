@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>U-Save PR · Shuttle GPS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#E1C130;
+    --anthracite:#141414;
+    --panel:#1E1E1E;
+    --panel2:#262626;
+    --line:#333;
+    --ok:#2ECC71;
+    --warn:#F1C40F;
+    --err:#E74C3C;
+    --txt:#F5F5F5;
+    --muted:#9A9A9A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    background:var(--anthracite);
+    color:var(--txt);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  header{
+    background:var(--panel);
+    border-bottom:3px solid var(--orange);
+    padding:14px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .logo{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    letter-spacing:1px;
+  }
+  .logo span{color:var(--orange)}
+  .lang-btn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:6px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 18px 40px;
+    gap:22px;
+    max-width:480px;
+    margin:0 auto;
+    width:100%;
+  }
+  .subtitle{
+    color:var(--muted);
+    font-size:14px;
+    text-align:center;
+  }
+  .name-field{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    color:var(--txt);
+    font-family:'Inter',sans-serif;
+    font-size:17px;
+    font-weight:600;
+    padding:14px 16px;
+    text-align:center;
+    outline:none;
+  }
+  .name-field:focus{border-color:var(--orange)}
+  .name-field:disabled{opacity:.55}
+  /* Direction toggle */
+  .direction{
+    display:flex;
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    overflow:hidden;
+  }
+  .direction button{
+    flex:1;
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    padding:14px 8px;
+    cursor:pointer;
+    transition:all .2s;
+  }
+  .direction button.active{
+    background:var(--orange);
+    color:#17181B;
+  }
+  /* Big start/stop button */
+  .big-btn{
+    width:190px;height:190px;
+    border-radius:50%;
+    border:none;
+    background:var(--orange);
+    color:#17181B;
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:30px;
+    letter-spacing:1px;
+    cursor:pointer;
+    box-shadow:0 0 0 0 rgba(225,193,48,.5);
+    transition:background .2s;
+    position:relative;
+  }
+  .big-btn.on{
+    background:var(--err);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(231,76,60,.55)}
+    70%{box-shadow:0 0 0 26px rgba(231,76,60,0)}
+    100%{box-shadow:0 0 0 0 rgba(231,76,60,0)}
+  }
+  .status-pill{
+    display:flex;align-items:center;gap:8px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 18px;
+    font-size:14px;font-weight:600;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+  .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .dot.err{background:var(--err)}
+  /* Stats */
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    width:100%;
+  }
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:14px 4px;
+    text-align:center;
+  }
+  .stat .val{
+    font-family:'Barlow Condensed',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    color:var(--orange);
+  }
+  .stat .lbl{
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.5px;
+    margin-top:2px;
+  }
+  .hint{
+    background:var(--panel2);
+    border-left:3px solid var(--orange);
+    border-radius:8px;
+    padding:12px 14px;
+    font-size:13px;
+    color:var(--muted);
+    width:100%;
+    line-height:1.5;
+  }
+  .msg{
+    font-size:13px;
+    color:var(--warn);
+    text-align:center;
+    min-height:18px;
+  }
+  /* ---------- PIN overlay ---------- */
+  .pin-overlay{
+    position:fixed;inset:0;z-index:5000;
+    background:var(--anthracite);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;padding:20px;
+  }
+  .pin-overlay.hidden{display:none}
+  .pin-logo{
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:34px;letter-spacing:1px;
+  }
+  .pin-logo span{color:var(--orange)}
+  .pin-sub{color:var(--muted);font-size:14px}
+  .pin-input{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    color:var(--txt);font-size:28px;letter-spacing:12px;text-align:center;
+    padding:14px 10px;width:230px;outline:none;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  }
+  .pin-input:focus{border-color:var(--orange)}
+  .pin-input.shake{animation:shake .35s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-10px)}
+    75%{transform:translateX(10px)}
+  }
+  .pin-btn{
+    background:var(--orange);border:none;color:#17181B;border-radius:12px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;
+    letter-spacing:1px;padding:13px 46px;cursor:pointer;
+  }
+  .pin-err{color:var(--err);font-size:13px;min-height:18px;font-weight:600}
+  /* ---------- Modo ahorro de pantalla ---------- */
+  .dim-overlay{
+    position:fixed;inset:0;z-index:4000;
+    background:#000;
+    display:none;
+    flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;
+  }
+  .dim-overlay.show{display:flex}
+  .dim-dot{
+    width:16px;height:16px;border-radius:50%;
+    background:var(--ok);
+    animation:dimblink 2.4s infinite;
+  }
+  @keyframes dimblink{50%{opacity:.25}}
+  .dim-txt{color:#3a3a3a;font-size:13px;font-weight:600;text-align:center;line-height:1.6}
+  .dim-count{color:#2c2c2c;font-size:11px}
+  /* ---------- Solicitud de cliente ---------- */
+  .req-banner{
+    position:fixed;left:12px;right:12px;bottom:14px;z-index:4500;
+    background:var(--panel);
+    border:2px solid var(--orange);
+    border-radius:16px;
+    padding:16px;
+    display:none;
+    flex-direction:column;gap:12px;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+    animation:reqpulse 1.6s infinite;
+  }
+  .req-banner.show{display:flex}
+  @keyframes reqpulse{
+    0%,100%{border-color:var(--orange)}
+    50%{border-color:#ffa25e}
+  }
+  .req-head{display:flex;align-items:center;gap:12px}
+  .req-bell{font-size:28px}
+  .req-info{flex:1}
+  .req-title{font-weight:800;font-size:16px}
+  .req-detail{color:var(--muted);font-size:13px;margin-top:2px}
+  .req-accept{
+    background:var(--ok);border:none;color:#fff;
+    border-radius:12px;padding:15px;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;
+    font-size:22px;letter-spacing:1px;cursor:pointer;width:100%;
+  }
+  .req-accept:active{transform:scale(.98)}
+.brandimg{height:1.6em;width:auto;vertical-align:middle;display:inline-block}
+</style>
+</head>
+<body>
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"></div>
+  <div class="pin-sub" id="pinSub">Ingresa el PIN de acceso</div>
+  <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button class="pin-btn" id="pinBtn">ENTRAR</button>
+  <div class="pin-err" id="pinErr"></div>
+</div>
+<div class="dim-overlay" id="dimOverlay">
+  <div class="dim-dot"></div>
+  <div class="dim-txt" id="dimTxt">Transmitiendo en vivo<br>Toca la pantalla para ver</div>
+  <div class="dim-count" id="dimCount"></div>
+</div>
+<div class="req-banner" id="reqBanner">
+  <div class="req-head">
+    <div class="req-bell">🔔</div>
+    <div class="req-info">
+      <div class="req-title" id="reqTitle">Cliente solicitando shuttle</div>
+      <div class="req-detail" id="reqDetail"></div>
+    </div>
+  </div>
+  <button class="req-accept" id="reqAccept">✓ ACEPTAR</button>
+</div>
+<header>
+  <div class="logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"> <span style="font-size:16px;color:var(--muted);font-weight:600">SHUTTLE GPS</span></div>
+  <button class="lang-btn" id="langBtn">EN</button>
+</header>
+
+<main>
+  <p class="subtitle" data-i18n="sub">Comparte tu ubicación en vivo con la pantalla del branch</p>
+
+  <input class="name-field" id="driverName" type="text" maxlength="20" autocomplete="off" placeholder="Tu nombre (ej. Carlos)">
+
+  <div class="direction">
+    <button id="dirAirport" class="active" data-i18n="toAirport">→ Aeropuerto (SJU)</button>
+    <button id="dirBranch" data-i18n="toBranch">→ Branch Isla Verde</button>
+  </div>
+
+  <button class="big-btn" id="mainBtn" data-i18n="start">INICIAR<br>RUTA</button>
+
+  <div class="status-pill">
+    <div class="dot" id="dot"></div>
+    <span id="statusTxt" data-i18n="idle">Fuera de servicio</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="val" id="speed">--</div><div class="lbl">km/h</div></div>
+    <div class="stat"><div class="val" id="acc">--</div><div class="lbl" data-i18n="accuracy">precisión (m)</div></div>
+    <div class="stat"><div class="val" id="sent">0</div><div class="lbl" data-i18n="updates">envíos</div></div>
+    <div class="stat"><div class="val" id="dataUsed">0</div><div class="lbl" data-i18n="dataLbl">MB datos</div></div>
+  </div>
+
+  <p class="msg" id="msg"></p>
+
+  <div class="hint" id="hint" data-i18n="hint">
+    Mantén esta página abierta y la pantalla encendida durante la ruta. El GPS se envía cada 5 segundos. Al llegar, presiona DETENER.
+  </div>
+</main>
+
+<!-- Firebase compat SDK (mismo patrón que queue-agent.html) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+/* ============================================================
+   CONFIGURACIÓN — Firebase del proyecto usave-pr-hub
+   (mismo config que queue-agent.html)
+   ============================================================ */
+const firebaseConfig = window.HUB.firebase;
+
+const BRANCH = window.HUB.sucursal.codigo;                 // Isla Verde
+const BASE_NODE = "shuttle-location/" + BRANCH;
+const SEND_INTERVAL_MS = 5000;          // frecuencia de envío
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ---------------- PIN (SHA-256, mismo patrón que queue-agent) ---------------- */
+const PIN_HASH = window.HUB.pinHash;
+const PIN_KEY  = "usave-shuttle-gps-unlocked";
+
+async function sha256(str){
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return null; // contexto no seguro (file://) — se maneja abajo
+}
+
+(function initPin(){
+  const overlay = document.getElementById("pinOverlay");
+  const input = document.getElementById("pinInput");
+  const btn = document.getElementById("pinBtn");
+  const err = document.getElementById("pinErr");
+
+  if(sessionStorage.getItem(PIN_KEY) === "1"){ overlay.classList.add("hidden"); return; }
+
+  async function tryPin(){
+    const val = input.value.trim();
+    if(!val) return;
+    const h = await sha256(val);
+    const ok = h !== null ? (h === PIN_HASH) : false;
+    if(ok){
+      sessionStorage.setItem(PIN_KEY, "1");
+      overlay.classList.add("hidden");
+    } else {
+      err.textContent = h === null
+        ? "Abre esta página desde usavepr.github.io (requiere HTTPS)"
+        : "PIN incorrecto";
+      input.value = "";
+      input.classList.add("shake");
+      setTimeout(()=>input.classList.remove("shake"), 400);
+      input.focus();
+    }
+  }
+  btn.addEventListener("click", tryPin);
+  input.addEventListener("keydown", e=>{ if(e.key === "Enter") tryPin(); });
+  setTimeout(()=>input.focus(), 100);
+})();
+
+/* ---------------- i18n ---------------- */
+const T = {
+  es:{sub:"Comparte tu ubicación en vivo con la pantalla del branch",
+      toAirport:"→ Aeropuerto (SJU)", toBranch:"→ Branch Isla Verde",
+      start:"INICIAR<br>RUTA", stop:"DETENER", idle:"Fuera de servicio",
+      live:"Transmitiendo en vivo", accuracy:"precisión (m)", updates:"envíos",
+      hint:"Mantén esta página abierta y la pantalla encendida durante la ruta. El GPS se envía cada 5 segundos. Al llegar, presiona DETENER.",
+      denied:"Permiso de ubicación denegado. Actívalo en la configuración del navegador.",
+      noGps:"Este dispositivo no soporta GPS.", waiting:"Buscando señal GPS...",
+      namePh:"Tu nombre (ej. Carlos)", nameReq:"Escribe tu nombre antes de iniciar",
+      dataLbl:"MB datos",
+      reqTitle:"Cliente solicitando shuttle", reqAccept:"✓ ACEPTAR",
+      reqAtAirport:"En el aeropuerto (SJU)", reqAtBranch:"En U-Save Isla Verde",
+      reqAgo:"hace", reqMore:"más en espera",
+      dimTxt:"Transmitiendo en vivo<br>Toca la pantalla para ver"},
+  en:{sub:"Share your live location with the branch display",
+      toAirport:"→ Airport (SJU)", toBranch:"→ Isla Verde Branch",
+      start:"START<br>ROUTE", stop:"STOP", idle:"Off duty",
+      live:"Broadcasting live", accuracy:"accuracy (m)", updates:"updates",
+      hint:"Keep this page open and your screen on during the route. GPS is sent every 5 seconds. When you arrive, press STOP.",
+      denied:"Location permission denied. Enable it in your browser settings.",
+      noGps:"This device does not support GPS.", waiting:"Acquiring GPS signal...",
+      namePh:"Your name (e.g. Carlos)", nameReq:"Enter your name before starting",
+      dataLbl:"MB data",
+      reqTitle:"Customer requesting shuttle", reqAccept:"✓ ACCEPT",
+      reqAtAirport:"At the airport (SJU)", reqAtBranch:"At U-Save Isla Verde",
+      reqAgo:"", reqMore:"more waiting",
+      dimTxt:"Broadcasting live<br>Tap the screen to view"}
+};
+let lang = localStorage.getItem("usave-lang") || "es";
+
+function applyLang(){
+  document.getElementById("langBtn").textContent = lang === "es" ? "EN" : "ES";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(k === "start" || k === "stop") return; // handled by state
+    if(T[lang][k]) el.innerHTML = T[lang][k];
+  });
+  mainBtn.innerHTML = running ? T[lang].stop : T[lang].start;
+  statusTxt.textContent = running ? T[lang].live : T[lang].idle;
+  document.getElementById("driverName").placeholder = T[lang].namePh;
+}
+document.getElementById("langBtn").onclick = ()=>{
+  lang = lang === "es" ? "en" : "es";
+  localStorage.setItem("usave-lang", lang);
+  applyLang();
+};
+
+/* ---------------- Direction ---------------- */
+let direction = "airport"; // airport | branch
+const dirA = document.getElementById("dirAirport");
+const dirB = document.getElementById("dirBranch");
+dirA.onclick = ()=>{ direction="airport"; dirA.classList.add("active"); dirB.classList.remove("active"); pushMeta(); };
+dirB.onclick = ()=>{ direction="branch";  dirB.classList.add("active"); dirA.classList.remove("active"); pushMeta(); };
+
+/* ---------------- GPS logic ---------------- */
+const mainBtn  = document.getElementById("mainBtn");
+const dot      = document.getElementById("dot");
+const statusTxt= document.getElementById("statusTxt");
+const msg      = document.getElementById("msg");
+const speedEl  = document.getElementById("speed");
+const accEl    = document.getElementById("acc");
+const sentEl   = document.getElementById("sent");
+
+let running = false;
+let watchId = null;
+let lastPos = null;
+let sendTimer = null;
+let sentCount = 0;
+let bytesUsed = 0;
+let wakeLock = null;
+let myRef = null;          // nodo Firebase de ESTE chofer
+let myName = "";
+
+const nameInput = document.getElementById("driverName");
+nameInput.value = localStorage.getItem("usave-driver-name") || "";
+
+function driverIdFrom(name){
+  return name.toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")  // quita acentos
+    .replace(/[^a-z0-9]+/g,"_")
+    .replace(/^_+|_+$/g,"")
+    .slice(0,24) || "chofer";
+}
+
+async function requestWakeLock(){
+  try{
+    if("wakeLock" in navigator){
+      wakeLock = await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release", ()=>{ if(running) requestWakeLock(); });
+    }
+  }catch(e){ /* not critical */ }
+}
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState === "visible" && running) requestWakeLock();
+});
+
+/* ---------------- Modo ahorro de pantalla ---------------- */
+const dimOverlay = document.getElementById("dimOverlay");
+const dimTxtEl = document.getElementById("dimTxt");
+const dimCount = document.getElementById("dimCount");
+const DIM_AFTER_MS = 45000;
+let dimTimer = null;
+
+function scheduleDim(){
+  clearTimeout(dimTimer);
+  if(running) dimTimer = setTimeout(()=>{
+    dimTxtEl.innerHTML = T[lang].dimTxt;
+    dimOverlay.classList.add("show");
+  }, DIM_AFTER_MS);
+}
+function wakeDim(){
+  dimOverlay.classList.remove("show");
+  scheduleDim();
+}
+dimOverlay.addEventListener("click", wakeDim);
+dimOverlay.addEventListener("touchstart", wakeDim, {passive:true});
+
+function pushMeta(){
+  if(!running || !myRef) return;
+  myRef.child("direction").set(direction);
+}
+
+function sendPosition(){
+  if(!lastPos || !myRef) return;
+  const c = lastPos.coords;
+  const payload = {
+    active: true,
+    name: myName,
+    lat: c.latitude,
+    lng: c.longitude,
+    speed: c.speed !== null ? Math.round(c.speed * 3.6) : null, // m/s → km/h
+    heading: c.heading !== null && !isNaN(c.heading) ? Math.round(c.heading) : null,
+    accuracy: Math.round(c.accuracy),
+    direction: direction,
+    updatedAt: firebase.database.ServerValue.TIMESTAMP
+  };
+  myRef.set(payload);
+  sentCount++;
+  sentEl.textContent = sentCount;
+  dimCount.textContent = "GPS #" + sentCount;
+  /* contador de datos: tamaño del JSON + overhead aprox. de red por mensaje */
+  bytesUsed += JSON.stringify(payload).length + 350;
+  document.getElementById("dataUsed").textContent = (bytesUsed/1048576).toFixed(2);
+}
+
+function start(){
+  if(!("geolocation" in navigator)){ msg.textContent = T[lang].noGps; return; }
+
+  myName = nameInput.value.trim();
+  if(!myName){
+    msg.textContent = T[lang].nameReq;
+    nameInput.focus();
+    return;
+  }
+  localStorage.setItem("usave-driver-name", myName);
+  myRef = db.ref(BASE_NODE + "/" + driverIdFrom(myName));
+
+  /* Si el teléfono pierde conexión o cierran el navegador,
+     Firebase marca este shuttle como inactivo automáticamente */
+  myRef.onDisconnect().update({ active:false });
+
+  running = true;
+  nameInput.disabled = true;
+  msg.textContent = T[lang].waiting;
+  mainBtn.classList.add("on");
+  dot.classList.add("on"); dot.classList.remove("err");
+  applyLang();
+  requestWakeLock();
+
+  watchId = navigator.geolocation.watchPosition(
+    pos => {
+      lastPos = pos;
+      msg.textContent = "";
+      const kmh = pos.coords.speed !== null ? Math.round(pos.coords.speed * 3.6) : 0;
+      speedEl.textContent = kmh;
+      accEl.textContent = Math.round(pos.coords.accuracy);
+    },
+    err => {
+      msg.textContent = err.code === 1 ? T[lang].denied : (T[lang].waiting + " (" + err.message + ")");
+      dot.classList.add("err");
+    },
+    { enableHighAccuracy:true, maximumAge:2000, timeout:15000 }
+  );
+
+  sendPosition();
+  sendTimer = setInterval(sendPosition, SEND_INTERVAL_MS);
+  scheduleDim();
+}
+
+function stop(){
+  running = false;
+  clearTimeout(dimTimer);
+  dimOverlay.classList.remove("show");
+  if(watchId !== null){ navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if(sendTimer){ clearInterval(sendTimer); sendTimer = null; }
+  if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock = null; }
+  if(myRef){
+    myRef.onDisconnect().cancel();
+    myRef.update({ active:false, updatedAt: firebase.database.ServerValue.TIMESTAMP });
+  }
+  nameInput.disabled = false;
+  mainBtn.classList.remove("on");
+  dot.classList.remove("on","err");
+  speedEl.textContent = "--";
+  accEl.textContent = "--";
+  msg.textContent = "";
+  applyLang();
+}
+
+mainBtn.onclick = ()=> running ? stop() : start();
+
+/* ---------------- Solicitudes de clientes ---------------- */
+const REQ_NODE = "shuttle-requests/" + BRANCH;
+const reqBanner = document.getElementById("reqBanner");
+const reqTitleEl = document.getElementById("reqTitle");
+const reqDetail = document.getElementById("reqDetail");
+const reqAcceptBtn = document.getElementById("reqAccept");
+const REQ_SHOW_MIN = 15;
+let currentReqs = {};
+let activeReqId = null;
+const notified = new Set();
+let audioCtx = null;
+
+/* el AudioContext se habilita con el primer toque (requisito del navegador) */
+document.addEventListener("touchstart", initAudio, {once:true, passive:true});
+document.addEventListener("click", initAudio, {once:true});
+function initAudio(){
+  try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){}
+}
+function playAlert(){
+  if(navigator.vibrate) navigator.vibrate([300,120,300,120,300]);
+  if(!audioCtx) return;
+  try{
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    const notes = [880, 1100, 880];
+    notes.forEach((f, i)=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime + i*0.28);
+      g.gain.exponentialRampToValueAtTime(0.4, audioCtx.currentTime + i*0.28 + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.28 + 0.25);
+      o.connect(g).connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i*0.28);
+      o.stop(audioCtx.currentTime + i*0.28 + 0.3);
+    });
+  }catch(e){}
+}
+
+db.ref(REQ_NODE).on("value", snap=>{
+  currentReqs = snap.val() || {};
+  /* limpieza silenciosa de solicitudes de más de 24 h */
+  const now = Date.now();
+  for(const [id, r] of Object.entries(currentReqs)){
+    if(r && r.at && now - r.at > 86400000) db.ref(REQ_NODE + "/" + id).remove();
+  }
+  renderReq();
+});
+setInterval(renderReq, 15000); // re-evalúa expiración
+
+function renderReq(){
+  const now = Date.now();
+  const pending = Object.entries(currentReqs)
+    .filter(([id, r]) => r && r.status === "pending" && r.at && (now - r.at) < REQ_SHOW_MIN*60000)
+    .sort((a, b) => a[1].at - b[1].at);
+
+  if(!pending.length){
+    reqBanner.classList.remove("show");
+    activeReqId = null;
+    return;
+  }
+
+  const [id, r] = pending[0];
+  activeReqId = id;
+  const mins = Math.round((now - r.at)/60000);
+  const locTxt = r.loc === "branch" ? T[lang].reqAtBranch : T[lang].reqAtAirport;
+  const agoTxt = lang === "es" ? (mins < 1 ? "ahora mismo" : `hace ${mins} min`) : (mins < 1 ? "just now" : `${mins} min ago`);
+  const moreTxt = pending.length > 1 ? ` · +${pending.length-1} ${T[lang].reqMore}` : "";
+
+  reqTitleEl.textContent = "🚨 " + T[lang].reqTitle;
+  reqDetail.textContent = `${locTxt} · ${agoTxt}${moreTxt}`;
+  reqAcceptBtn.textContent = T[lang].reqAccept;
+
+  const wasHidden = !reqBanner.classList.contains("show");
+  reqBanner.classList.add("show");
+
+  /* despertar la pantalla oscura y sonar solo una vez por solicitud */
+  if(!notified.has(id)){
+    notified.add(id);
+    dimOverlay.classList.remove("show");
+    scheduleDim();
+    playAlert();
+  } else if(wasHidden){
+    dimOverlay.classList.remove("show");
+    scheduleDim();
+  }
+}
+
+reqAcceptBtn.onclick = ()=>{
+  if(!activeReqId) return;
+  const nm = myName || nameInput.value.trim() || "U-Save Driver";
+  db.ref(REQ_NODE + "/" + activeReqId).update({
+    status: "accepted",
+    by: nm,
+    acceptedAt: firebase.database.ServerValue.TIMESTAMP
+  });
+  reqBanner.classList.remove("show");
+};
+
+/* Marcar inactivo si cierran la página */
+window.addEventListener("beforeunload", ()=>{
+  if(running && myRef) myRef.child("active").set(false);
+});
+
+applyLang();
+</script>
+</body>
+</html>

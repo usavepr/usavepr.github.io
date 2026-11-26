@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR · Staffing Analyzer</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#E1C130; --anthracite:#141414; --panel:#1E1E1E; --panel2:#262626;
+    --line:#333; --ok:#2ECC71; --warn:#F1C40F; --err:#E74C3C;
+    --txt:#F5F5F5; --muted:#9A9A9A;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--anthracite);color:var(--txt);font-family:'Inter',sans-serif;min-height:100vh}
+  header{
+    background:var(--panel);border-bottom:3px solid var(--orange);
+    padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  }
+  .logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+  .logo span{color:var(--orange)}
+  .logo small{font-family:'Inter',sans-serif;font-weight:600;font-size:12px;color:var(--muted);letter-spacing:2px;margin-left:10px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  .controls button{
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;
+  }
+  .controls button.active{background:var(--orange);color:#17181B;border-color:var(--orange)}
+  main{max-width:1100px;margin:0 auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .kpi .val{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:38px;color:var(--orange)}
+  .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:.5px;margin-bottom:12px}
+  .card h2 span{color:var(--orange)}
+  canvas{max-height:260px}
+  /* heatmap */
+  .heat-wrap{overflow-x:auto}
+  table.heat{border-collapse:collapse;width:100%;min-width:760px}
+  table.heat th,table.heat td{
+    text-align:center;font-size:11px;padding:6px 3px;border:1px solid #222;
+  }
+  table.heat th{color:var(--muted);font-weight:600}
+  table.heat td{font-weight:700;color:#fff;border-radius:2px}
+  .reco{display:flex;flex-direction:column;gap:10px}
+  .reco-item{
+    background:var(--panel2);border-left:4px solid var(--orange);
+    border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;
+  }
+  .reco-item.green{border-left-color:var(--ok)}
+  .reco-item b{color:var(--orange)}
+  .empty{
+    background:var(--panel);border:1px dashed var(--line);border-radius:14px;
+    padding:40px 20px;text-align:center;color:var(--muted);line-height:1.7;font-size:14px;
+  }
+  .export-btn{
+    background:none;border:1px solid var(--orange);color:var(--orange);
+    border-radius:8px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .foot{font-size:11px;color:var(--muted);text-align:center;padding:10px}
+  /* PIN */
+  .pin-overlay{position:fixed;inset:0;z-index:5000;background:var(--anthracite);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+  .pin-overlay.hidden{display:none}
+  .pin-logo{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:36px;letter-spacing:1px}
+  .pin-logo span{color:var(--orange)}
+  .pin-sub{color:var(--muted);font-size:14px}
+  .pin-input{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:28px;letter-spacing:12px;text-align:center;padding:14px 10px;width:230px;outline:none;font-family:'Barlow Condensed',sans-serif;font-weight:800}
+  .pin-input:focus{border-color:var(--orange)}
+  .pin-input.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .pin-btn{background:var(--orange);border:none;color:#17181B;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;letter-spacing:1px;padding:13px 46px;cursor:pointer}
+  .pin-err{color:var(--err);font-size:13px;min-height:18px;font-weight:600}
+.brandimg{height:1.6em;width:auto;vertical-align:middle;display:inline-block}
+</style>
+</head>
+<body>
+<div class="pin-overlay" id="pinOverlay">
+  <div class="pin-logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"></div>
+  <div class="pin-sub">Ingresa el PIN de acceso</div>
+  <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+  <button class="pin-btn" id="pinBtn">ENTRAR</button>
+  <div class="pin-err" id="pinErr"></div>
+</div>
+
+<header>
+  <div class="logo"><img class="brandimg" src="logo-usave.png" alt="U-Save"><small>STAFFING ANALYZER · ISLA VERDE</small></div>
+  <div class="controls">
+    <button data-days="7" class="active">7 días</button>
+    <button data-days="30">30 días</button>
+    <button data-days="0">Todo</button>
+    <button class="export-btn" id="csvBtn" style="border-color:var(--orange);color:var(--orange);background:none">⬇ CSV</button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="empty" id="emptyState" style="display:none">
+    📊 Aún no hay historial acumulado.<br><br>
+    El historial se empieza a guardar automáticamente cada vez que un agente marca un cliente como
+    <b style="color:var(--ok)">atendido ✓</b> en el Queue Agent (versión actualizada).<br>
+    Dale 1–2 semanas de operación y este dashboard se llenará de insights.
+  </div>
+
+  <div class="kpis" id="kpis" style="display:none">
+    <div class="kpi"><div class="val" id="kTotal">0</div><div class="lbl">clientes atendidos</div></div>
+    <div class="kpi"><div class="val" id="kAvgWait">0</div><div class="lbl">espera promedio (min)</div></div>
+    <div class="kpi"><div class="val" id="kMaxHour">--</div><div class="lbl">hora pico</div></div>
+    <div class="kpi"><div class="val" id="kMaxDay">--</div><div class="lbl">día más ocupado</div></div>
+  </div>
+
+  <div class="card" id="volCard" style="display:none">
+    <h2>VOLUMEN POR <span>HORA DEL DÍA</span></h2>
+    <canvas id="volChart"></canvas>
+  </div>
+
+  <div class="card" id="waitCard" style="display:none">
+    <h2>ESPERA PROMEDIO POR <span>HORA</span> (min)</h2>
+    <canvas id="waitChart"></canvas>
+  </div>
+
+  <div class="card" id="heatCard" style="display:none">
+    <h2>MAPA DE CALOR · <span>DÍA × HORA</span></h2>
+    <div class="heat-wrap"><table class="heat" id="heatTable"></table></div>
+  </div>
+
+  <div class="card" id="recoCard" style="display:none">
+    <h2>RECOMENDACIONES DE <span>COBERTURA</span></h2>
+    <div class="reco" id="recoList"></div>
+  </div>
+</main>
+<div class="foot">Los datos provienen del historial permanente de la cola (queue_history). Espera = tiempo entre entrada a la cola y atención.</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+const REST_URL = window.HUB.firebase.databaseURL + "/queue_history/" + window.HUB.sucursal.clave + ".json";
+const HOURS = Array.from({length:18},(_,i)=>i+6); // 6am - 11pm
+const DAYS = ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+
+/* ---------------- PIN ---------------- */
+const PIN_HASH = window.HUB.pinHash;
+async function sha256(str){
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  return null;
+}
+(function initPin(){
+  const overlay=document.getElementById("pinOverlay"),input=document.getElementById("pinInput"),
+        btn=document.getElementById("pinBtn"),err=document.getElementById("pinErr");
+  if(sessionStorage.getItem("usave-staffing-unlocked")==="1"){overlay.classList.add("hidden");boot();return;}
+  async function tryPin(){
+    const h=await sha256(input.value.trim());
+    if(h===PIN_HASH){sessionStorage.setItem("usave-staffing-unlocked","1");overlay.classList.add("hidden");boot();}
+    else{err.textContent=h===null?"Abre esta página desde usavepr.github.io (requiere HTTPS)":"PIN incorrecto";
+      input.value="";input.classList.add("shake");setTimeout(()=>input.classList.remove("shake"),400);input.focus();}
+  }
+  btn.addEventListener("click",tryPin);
+  input.addEventListener("keydown",e=>{if(e.key==="Enter")tryPin();});
+  setTimeout(()=>input.focus(),100);
+})();
+
+/* ---------------- Data & analysis ---------------- */
+let records = [];   // {a, s, wait, date}
+let rangeDays = 7;
+let volChart=null, waitChart=null;
+
+async function boot(){
+  try{
+    const res = await fetch(REST_URL, {cache:"no-store"});
+    const data = await res.json() || {};
+    records = Object.values(data)
+      .filter(r => r && r.s)
+      .map(r => {
+        const d = new Date(r.s);
+        return { a:r.a||null, s:r.s, wait: r.a ? Math.max(0,(r.s-r.a)/60000) : null, date:d };
+      })
+      .sort((x,y)=>x.s-y.s);
+  }catch(e){ records = []; }
+  render();
+}
+
+document.querySelectorAll(".controls button[data-days]").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll(".controls button[data-days]").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    rangeDays = parseInt(b.dataset.days);
+    render();
+  };
+});
+
+function filtered(){
+  if(!rangeDays) return records;
+  const cutoff = Date.now() - rangeDays*86400000;
+  return records.filter(r => r.s >= cutoff);
+}
+
+function heatColor(v, max){
+  if(!v) return "background:#1a1a1a;color:#333";
+  const p = v/max;
+  if(p < .25) return "background:#3d2a1a;color:#c9c9c9";
+  if(p < .5)  return "background:#7a4310;color:#17181B";
+  if(p < .75) return "background:#c45505;color:#17181B";
+  return "background:#E1C130;color:#17181B";
+}
+
+function render(){
+  const data = filtered();
+  const has = data.length > 0;
+  document.getElementById("emptyState").style.display = has ? "none" : "block";
+  for(const id of ["kpis","volCard","waitCard","heatCard","recoCard"])
+    document.getElementById(id).style.display = has ? (id==="kpis"?"grid":"block") : "none";
+  if(!has) return;
+
+  /* KPIs */
+  const waits = data.filter(r=>r.wait!==null).map(r=>r.wait);
+  const avgWait = waits.length ? waits.reduce((a,b)=>a+b,0)/waits.length : 0;
+
+  const byHour = {}, waitByHour = {}, byDay = {}, heat = {};
+  for(const r of data){
+    const h = r.date.getHours(), d = r.date.getDay();
+    byHour[h]=(byHour[h]||0)+1;
+    byDay[d]=(byDay[d]||0)+1;
+    heat[d+"-"+h]=(heat[d+"-"+h]||0)+1;
+    if(r.wait!==null){ (waitByHour[h]=waitByHour[h]||[]).push(r.wait); }
+  }
+  const maxHour = Object.entries(byHour).sort((a,b)=>b[1]-a[1])[0];
+  const maxDay  = Object.entries(byDay).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById("kTotal").textContent = data.length;
+  document.getElementById("kAvgWait").textContent = avgWait.toFixed(1);
+  document.getElementById("kMaxHour").textContent = maxHour ? fmtHour(+maxHour[0]) : "--";
+  document.getElementById("kMaxDay").textContent = maxDay ? DAYS[+maxDay[0]] : "--";
+
+  /* nº de días distintos en el rango (para promediar) */
+  const daySet = new Set(data.map(r=>r.date.toDateString()));
+  const nDays = Math.max(1, daySet.size);
+
+  /* Chart: volumen por hora (promedio por día) */
+  const volData = HOURS.map(h => +((byHour[h]||0)/nDays).toFixed(2));
+  const waitData = HOURS.map(h => {
+    const w = waitByHour[h];
+    return w && w.length ? +(w.reduce((a,b)=>a+b,0)/w.length).toFixed(1) : 0;
+  });
+  const labels = HOURS.map(fmtHour);
+
+  Chart.defaults.color = "#9A9A9A";
+  Chart.defaults.borderColor = "#2a2a2a";
+  if(volChart) volChart.destroy();
+  volChart = new Chart(document.getElementById("volChart"), {
+    type:"bar",
+    data:{labels, datasets:[{label:"clientes/día", data:volData, backgroundColor:"#E1C130", borderRadius:4}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+  });
+  if(waitChart) waitChart.destroy();
+  waitChart = new Chart(document.getElementById("waitChart"), {
+    type:"bar",
+    data:{labels, datasets:[{label:"min", data:waitData,
+      backgroundColor: waitData.map(v => v>=15 ? "#E74C3C" : v>=8 ? "#F1C40F" : "#2ECC71"),
+      borderRadius:4}]},
+    options:{plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}}}
+  });
+
+  /* Heatmap */
+  const maxHeat = Math.max(1, ...Object.values(heat));
+  let thead = "<tr><th></th>" + HOURS.map(h=>`<th>${fmtHour(h)}</th>`).join("") + "</tr>";
+  let rows = "";
+  for(let d=0; d<7; d++){
+    rows += `<tr><th>${DAYS[d]}</th>` + HOURS.map(h=>{
+      const v = heat[d+"-"+h]||0;
+      return `<td style="${heatColor(v,maxHeat)}">${v||""}</td>`;
+    }).join("") + "</tr>";
+  }
+  document.getElementById("heatTable").innerHTML = thead + rows;
+
+  /* Recomendaciones */
+  const recos = [];
+  HOURS.forEach(h=>{
+    const w = waitByHour[h];
+    const avg = w && w.length ? w.reduce((a,b)=>a+b,0)/w.length : 0;
+    const volPerDay = (byHour[h]||0)/nDays;
+    if(avg >= 15)
+      recos.push(`<div class="reco-item">🔴 <b>${fmtHour(h)}</b>: espera promedio de <b>${avg.toFixed(0)} min</b> — hora crítica, considera doble counter o refuerzo fijo.</div>`);
+    else if(avg >= 8 || volPerDay >= 4)
+      recos.push(`<div class="reco-item">🟡 <b>${fmtHour(h)}</b>: ${avg>=8 ? "espera de "+avg.toFixed(0)+" min" : volPerDay.toFixed(1)+" clientes/día"} — vigilar; refuerzo en días pico (${maxDay?DAYS[+maxDay[0]]:""}).</div>`);
+  });
+  if(!recos.length)
+    recos.push(`<div class="reco-item green">✅ Ninguna hora supera los umbrales de alerta (8 min espera / volumen alto). La cobertura actual está funcionando.</div>`);
+  document.getElementById("recoList").innerHTML = recos.join("");
+}
+
+function fmtHour(h){
+  const ap = h < 12 ? "am" : "pm";
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ap;
+}
+
+/* CSV export */
+document.getElementById("csvBtn").onclick = ()=>{
+  const data = filtered();
+  let csv = "fecha,hora,dia_semana,espera_min\n";
+  for(const r of data){
+    csv += `${r.date.toLocaleDateString()},${r.date.getHours()}:00,${DAYS[r.date.getDay()]},${r.wait!==null?r.wait.toFixed(1):""}\n`;
+  }
+  const blob = new Blob([csv], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "usave_queue_history.csv";
+  a.click();
+};
+</script>
+</body>
+</html>

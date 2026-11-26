@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR — Sales Performance Analyzer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0a; --panel:#161616; --panel2:#1e1e1e; --line:#2a2a2a;
+    --orange:#E1C130; --orange-dim:#c74a00; --text:#f4f4f4; --muted:#9a9a9a;
+    --good:#28c76f; --warn:#ffb020; --bad:#ff4d4d;
+    --gold:#FFD24A; --silver:#cfd4dc; --bronze:#d69256;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.4;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  header{display:flex;align-items:center;gap:12px;padding:18px 0 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .logo{font-weight:800;font-size:22px;letter-spacing:-.5px}
+  .logo span{color:var(--orange)}
+  .tag{color:var(--muted);font-size:13px;margin-left:auto}
+  .lang{display:flex;gap:6px;margin-left:12px}
+  .lang button{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer}
+  .lang button.on{background:var(--orange);color:#000;border-color:var(--orange)}
+
+  /* Dropzone */
+  .drop{margin-top:22px;border:2px dashed var(--line);border-radius:16px;padding:44px 20px;text-align:center;background:var(--panel);transition:.15s;cursor:pointer}
+  .drop.hover{border-color:var(--orange);background:#1a1310}
+  .drop h2{font-size:19px;font-weight:700;margin-bottom:6px}
+  .drop p{color:var(--muted);font-size:14px}
+  .drop .icon{font-size:40px;margin-bottom:10px}
+  .drop small{display:block;margin-top:10px;color:#6a6a6a;font-size:12px}
+  input[type=file]{display:none}
+
+  .hide{display:none!important}
+
+  /* Summary cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .card .v{font-size:24px;font-weight:800;margin-top:4px}
+  .card .v.o{color:var(--orange)}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;margin-top:26px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabs button{background:none;border:none;color:var(--muted);font-size:14px;font-weight:600;padding:10px 4px;margin-right:14px;cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button.on{color:var(--text);border-bottom-color:var(--orange)}
+
+  section.view{margin-top:20px}
+
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .controls select,.controls input[type=text]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+  .controls label{color:var(--muted);font-size:12px}
+
+  /* Leaderboard */
+  .lb{display:flex;flex-direction:column;gap:8px}
+  .row{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .rank{font-weight:800;font-size:18px;color:var(--muted);text-align:center}
+  .row.r1 .rank{color:var(--gold)} .row.r2 .rank{color:var(--silver)} .row.r3 .rank{color:var(--bronze)}
+  .row.r1{border-color:#4a3d10} .row.r2{border-color:#333} .row.r3{border-color:#3a2c18}
+  .name{font-weight:700;font-size:15px}
+  .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .metric{text-align:right}
+  .metric .big{font-weight:800;font-size:17px;color:var(--orange)}
+  .metric .small{color:var(--muted);font-size:11px}
+  .bar{height:5px;background:var(--panel2);border-radius:4px;margin-top:7px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--orange-dim),var(--orange))}
+
+  /* Table */
+  .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+  thead th{background:var(--panel2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;user-select:none}
+  thead th:hover{color:var(--text)}
+  tbody tr:hover td{background:#1b1b1b}
+  tbody tr:hover td:first-child{background:#1b1b1b}
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+  .pen-hi{background:rgba(40,199,111,.15);color:var(--good)}
+  .pen-mid{background:rgba(255,176,32,.15);color:var(--warn)}
+  .pen-lo{background:rgba(255,77,77,.12);color:var(--bad)}
+
+  /* Service breakdown */
+  .svcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .svc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .svc h3{font-size:14px;font-weight:700;margin-bottom:2px}
+  .svc .code{color:var(--orange);font-size:11px;font-weight:700;letter-spacing:.5px}
+  .svc .stats{display:flex;justify-content:space-between;gap:8px;margin:10px 0;font-size:11px;color:var(--muted)}
+  .svc .stats b{display:block;color:var(--text);font-size:16px;font-weight:800}
+  .svc .top{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+  .svc .top .tophead{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:5px}
+  .svc .top>div:not(.tophead){display:flex;justify-content:space-between;padding:3px 0;align-items:baseline}
+  .svc .top .nm{color:var(--text)}
+  .svc .top .svals{color:var(--orange);font-weight:700;text-align:right;white-space:nowrap}
+  .svc .top .svals em{color:var(--muted);font-weight:600;font-style:normal;font-size:11px;margin-left:8px}
+
+  /* Branch filter bar */
+  .branchbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .chip{background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip.on{background:var(--orange);color:#000;border-color:var(--orange)}
+  .branchbar .spacer{margin-left:auto}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:var(--orange)}
+  .btn.primary{background:var(--orange);color:#000;border-color:var(--orange)}
+
+  /* Assign panel */
+  .assign{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .assign h3{font-size:15px;margin-bottom:4px}
+  .assign p.hint{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .assign-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+  .assign-row{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .assign-row .an{flex:1;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .seg button{background:var(--panel);color:var(--muted);border:none;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer}
+  .seg button.on{background:var(--orange);color:#000}
+  .assign-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+
+  footer{margin-top:36px;padding:18px 0;border-top:1px solid var(--line);color:#666;font-size:12px;text-align:center}
+  .err{background:rgba(255,77,77,.1);border:1px solid var(--bad);color:#ffb3b3;padding:14px;border-radius:12px;margin-top:16px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><img src="logo-usave.png" alt="U-Save" style="height:40px;width:auto;vertical-align:middle"></div>
+    <div class="tag" data-i18n="tagline">Sales Performance Analyzer</div>
+    <div class="lang">
+      <button id="btnEN" class="on" onclick="setLang('en')">EN</button>
+      <button id="btnES" onclick="setLang('es')">ES</button>
+    </div>
+  </header>
+
+  <div id="dropzone" class="drop">
+    <div class="icon">📊</div>
+    <h2 data-i18n="dropTitle">Drop your Employee Sales Grid here</h2>
+    <p data-i18n="dropSub">or tap to choose the .xls file exported from COBRA</p>
+    <small data-i18n="dropHint">Everything runs on your device. Nothing is uploaded.</small>
+    <input type="file" id="fileInput" accept=".xls,.xlsx,.htm,.html">
+  </div>
+
+  <div id="errBox" class="err hide"></div>
+
+  <div id="results" class="hide">
+    <div class="branchbar" id="branchbar">
+      <span data-i18n="branchLabel" style="color:var(--muted);font-size:12px">Branch:</span>
+      <button class="chip on" data-branch="all" onclick="setBranch('all')" data-i18n="brAll">All</button>
+      <button class="chip" data-branch="IV" onclick="setBranch('IV')" data-i18n="brIV">U-Save</button>
+      <button class="chip" data-branch="AGU" onclick="setBranch('AGU')" data-i18n="brAGU">Green Motion</button>
+      <button class="chip" data-branch="NA" onclick="setBranch('NA')" data-i18n="brNA">Unassigned</button>
+      <div class="spacer"></div>
+      <button class="btn" onclick="toggleAssign()" id="assignToggle">🏷️ <span data-i18n="assignBtn">Assign branches</span></button>
+      <button class="btn" onclick="exportCSV()">⬇︎ CSV</button>
+      <button class="btn primary" onclick="exportPDF()">⬇︎ PDF</button>
+    </div>
+
+    <div class="assign hide" id="assignPanel">
+      <h3 data-i18n="assignTitle">Assign each agent to a branch</h3>
+      <p class="hint" data-i18n="assignHint">Saved on this device only. Do it once — it sticks between sessions.</p>
+      <div class="assign-list" id="assignList"></div>
+      <div class="assign-actions">
+        <button class="btn" onclick="bulkAssign('IV')" data-i18n="allIV">Set all → U-Save</button>
+        <button class="btn" onclick="bulkAssign('AGU')" data-i18n="allAGU">Set all → Green Motion</button>
+        <button class="btn" onclick="clearAssign()" data-i18n="clearAll">Clear all</button>
+      </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="tabs">
+      <button class="on" data-tab="leaderboard" data-i18n="tabLeader">Leaderboard</button>
+      <button data-tab="services" data-i18n="tabServices">Service Breakdown</button>
+      <button data-tab="table" data-i18n="tabTable">Full Table</button>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <section class="view" id="view-leaderboard">
+      <div class="controls">
+        <label data-i18n="rankBy">Rank by</label>
+        <select id="lbMetric" onchange="renderLeaderboard()">
+          <option value="selTotal" data-i18n="mSelTotal">Optional Services $ (Selected Total)</option>
+          <option value="selYield" data-i18n="mSelYield">Optional Services / Day ($ Yield)</option>
+          <option value="total" data-i18n="mTotal">Total Revenue $</option>
+          <option value="ras" data-i18n="mRAs"># of Rentals</option>
+        </select>
+      </div>
+      <div class="lb" id="lbList"></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="view hide" id="view-services">
+      <div class="controls">
+        <input type="text" id="svcSearch" data-i18n-ph="searchSvc" placeholder="Search a service..." oninput="renderServices()">
+        <select id="svcSort" onchange="renderServices()">
+          <option value="yield" data-i18n="sortYield">Sort: Yield $/day</option>
+          <option value="revenue" data-i18n="sortRev">Sort: Total $</option>
+        </select>
+      </div>
+      <div class="svcgrid" id="svcGrid"></div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="view hide" id="view-table">
+      <div class="controls">
+        <input type="text" id="tblSearch" data-i18n-ph="searchAgent" placeholder="Search an agent..." oninput="renderTable()">
+        <span class="tag" data-i18n="tblHint" style="margin:0;color:var(--muted)">Tap a column header to sort</span>
+      </div>
+      <div class="tblwrap"><table id="tbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <footer>
+    U-Save · Green Motion · Isla Verde Mall · <span data-i18n="footNote">Internal management tool</span>
+  </footer>
+</div>
+
+<script>
+/* ---------------- i18n ---------------- */
+const I18N = {
+  en:{tagline:"Sales Performance Analyzer",dropTitle:"Drop your Employee Sales Grid here",dropSub:"or tap to choose the .xls file exported from COBRA",dropHint:"Everything runs on your device. Nothing is uploaded.",
+    tabLeader:"Leaderboard",tabServices:"Service Breakdown",tabTable:"Full Table",
+    rankBy:"Rank by",mSelTotal:"Optional Services $ (Selected Total)",mSelYield:"Optional Services / Day ($ Yield)",mTotal:"Total Revenue $",mRAs:"# of Rentals",
+    searchSvc:"Search a service...",sortRev:"Sort: Total $",sortYield:"Sort: Yield $/day",searchAgent:"Search an agent...",tblHint:"Tap a column header to sort",
+    revenue:"revenue",teamYield:"yield /day",revYieldHdr:"/day  ·  $",
+    footNote:"Internal management tool",
+    cAgents:"Agents",cOptRev:"Optional Svc Revenue",cTotalRev:"Total Revenue",cRentals:"Rentals",cAvgYield:"Avg Opt / Day",
+    units:"units",perday:"/day",of:"of",rentals:"rentals",days:"days",penetration:"penetration",soldBy:"Sold by",noAgent:"—",team:"Team",
+    branchLabel:"Branch:",brAll:"All",brIV:"U-Save",brAGU:"Green Motion",brNA:"Unassigned",
+    assignBtn:"Assign branches",assignTitle:"Assign each agent to a branch",assignHint:"Saved on this device only. Do it once — it sticks between sessions.",
+    allIV:"Set all → U-Save",allAGU:"Set all → Green Motion",clearAll:"Clear all",
+    exCSV:"CSV",exPDF:"PDF",pdfTitle:"Sales Performance — Leaderboard",pdfBranch:"Branch",pdfGenerated:"Generated",
+    colRank:"#",colAgent:"Agent",colBranch:"Branch",colOptRev:"Optional $",colOptDay:"Opt/Day",colTotal:"Total $",colRentals:"Rentals",
+    noData:"No agents in this branch yet. Use “Assign branches”.",
+    errParse:"Couldn't read that file. Make sure it's the Employee Sales Grid exported from COBRA (.xls).",errNoAgent:"No 'Agent' column found — this doesn't look like the Sales Grid export."},
+  es:{tagline:"Analizador de Desempeño de Ventas",dropTitle:"Suelta aquí tu Employee Sales Grid",dropSub:"o toca para elegir el archivo .xls exportado de COBRA",dropHint:"Todo corre en tu dispositivo. No se sube nada.",
+    tabLeader:"Ranking",tabServices:"Desglose por Servicio",tabTable:"Tabla Completa",
+    rankBy:"Ordenar por",mSelTotal:"Servicios Opcionales $ (Selected Total)",mSelYield:"Servicios Opcionales / Día ($ Yield)",mTotal:"Ingreso Total $",mRAs:"# de Rentas",
+    searchSvc:"Buscar un servicio...",sortRev:"Orden: Total $",sortYield:"Orden: Yield $/día",searchAgent:"Buscar un agente...",tblHint:"Toca un encabezado para ordenar",
+    revenue:"ingreso",teamYield:"yield /día",revYieldHdr:"/día  ·  $",
+    footNote:"Herramienta interna de gestión",
+    cAgents:"Agentes",cOptRev:"Ingreso Serv. Opcionales",cTotalRev:"Ingreso Total",cRentals:"Rentas",cAvgYield:"Prom Opc / Día",
+    units:"unidades",perday:"/día",of:"de",rentals:"rentas",days:"días",penetration:"penetración",soldBy:"Vendido por",noAgent:"—",team:"Equipo",
+    branchLabel:"Sucursal:",brAll:"Todas",brIV:"U-Save",brAGU:"Green Motion",brNA:"Sin asignar",
+    assignBtn:"Asignar sucursales",assignTitle:"Asigna cada agente a una sucursal",assignHint:"Guardado solo en este dispositivo. Hazlo una vez — se mantiene entre sesiones.",
+    allIV:"Todos → U-Save",allAGU:"Todos → Green Motion",clearAll:"Borrar todo",
+    exCSV:"CSV",exPDF:"PDF",pdfTitle:"Desempeño de Ventas — Ranking",pdfBranch:"Sucursal",pdfGenerated:"Generado",
+    colRank:"#",colAgent:"Agente",colBranch:"Sucursal",colOptRev:"Opcional $",colOptDay:"Opc/Día",colTotal:"Total $",colRentals:"Rentas",
+    noData:"No hay agentes en esta sucursal aún. Usa “Asignar sucursales”.",
+    errParse:"No se pudo leer el archivo. Asegúrate que sea el Employee Sales Grid exportado de COBRA (.xls).",errNoAgent:"No se encontró la columna 'Agent' — esto no parece el export del Sales Grid."}
+};
+let lang="en";
+function t(k){return (I18N[lang][k]!==undefined)?I18N[lang][k]:k;}
+function setLang(l){
+  lang=l;
+  document.getElementById('btnEN').classList.toggle('on',l==='en');
+  document.getElementById('btnES').classList.toggle('on',l==='es');
+  document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n);});
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{e.placeholder=t(e.dataset.i18nPh);});
+  if(DATA) renderAll();
+}
+
+/* ---------------- State ---------------- */
+let DATA=null;           // {agents:[{name, metrics{}, services{key:{rev,yield,pen}}}], services:[...], totals}
+let tblSort={col:0,dir:1};
+let branchFilter='all';  // all | IV | AGU | NA
+const BRANCH_KEY='usave_branch_map_v1';
+let BRANCHMAP=loadBranchMap();  // { "RIVERA, KARINA":"IV", ... }
+
+function loadBranchMap(){
+  try{return JSON.parse(localStorage.getItem(BRANCH_KEY))||{};}
+  catch(e){return {};}
+}
+function saveBranchMap(){
+  try{localStorage.setItem(BRANCH_KEY,JSON.stringify(BRANCHMAP));}catch(e){}
+}
+function branchOf(name){return BRANCHMAP[name]||'NA';}
+const BRANCH_NAMES={IV:'U-Save',AGU:'Green Motion',NA:'—'}; /* cada agente se asigna a U-Save o a Green Motion */
+
+/* Agents filtered by the active branch chip */
+function activeAgents(){
+  if(!DATA) return [];
+  if(branchFilter==='all') return DATA.agents;
+  return DATA.agents.filter(a=>branchOf(a.name)===branchFilter);
+}
+
+const fmtMoney=n=>'$'+(n||0).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+const fmtMoney2=n=>'$'+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtNum=n=>(n||0).toLocaleString('en-US');
+const num=v=>{if(v==null)return 0;const x=parseFloat(String(v).replace(/[$,%\s]/g,''));return isNaN(x)?0:x;};
+
+/* ---------------- File handling ---------------- */
+const dz=document.getElementById('dropzone'), fi=document.getElementById('fileInput');
+dz.addEventListener('click',()=>fi.click());
+fi.addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0]);});
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('hover');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('hover');}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f);});
+
+function showErr(m){const b=document.getElementById('errBox');b.textContent=m;b.classList.remove('hide');}
+function clearErr(){document.getElementById('errBox').classList.add('hide');}
+
+function readFile(file){
+  clearErr();
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+      parseGrid(rows);
+      const ts=Date.now();
+      try{localStorage.setItem(GRID_KEY,JSON.stringify({aoa:rows,ts,name:file.name}));}catch(err){}
+      applyStamp(ts,file.name);
+      publishGrid(rows,file.name,ts);
+    }catch(err){console.error(err);showErr(t('errParse'));}
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* =====================================================================
+   Firebase — mismo proyecto que la fila (usave-pr-hub).
+   Nodo "salesgrid" COMPARTIDO con la Carrera de Upgrades: el GM sube el
+   EmployeeSalesGrid una vez por la mañana (aquí o en la Carrera) y todos
+   los dispositivos se actualizan en vivo. localStorage queda como caché
+   offline si el internet falla.
+   ===================================================================== */
+const FIREBASE_CONFIG=window.HUB.firebase;
+const GRID_PATH="salesgrid", GRID_KEY="usave_salesgrid_data";
+let fbdb=null,fbset=null,fbref=null;
+
+function applyStamp(ts,name){
+  let el=document.getElementById('gridstamp');
+  if(!el){el=document.createElement('p');el.id='gridstamp';
+    el.style.cssText='text-align:center;font-size:.78rem;color:#A5A29D;margin-top:8px';
+    dz.insertAdjacentElement('afterend',el);}
+  const d=new Date(ts);
+  const es=(typeof lang==='undefined')||lang==='es';
+  el.textContent=(es?'✓ Datos de ':'✓ Data from ')+(name||'—')
+    +' · '+d.toLocaleDateString(es?'es-PR':'en-US',{year:'numeric',month:'short',day:'numeric'})
+    +' '+d.toLocaleTimeString(es?'es-PR':'en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* Caché local: carga instantánea con la última data conocida */
+(function(){
+  try{
+    const s=JSON.parse(localStorage.getItem(GRID_KEY));
+    if(s&&Array.isArray(s.aoa)){parseGrid(s.aoa);applyStamp(s.ts,s.name);}
+  }catch(e){}
+})();
+
+async function initFirebase(){
+  try{
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getDatabase, ref, onValue, set } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app=initializeApp(FIREBASE_CONFIG);
+    fbdb=getDatabase(app);fbset=set;fbref=ref;
+    onValue(ref(fbdb,GRID_PATH),snap=>{
+      const v=snap.val();
+      if(!v||!Array.isArray(v.aoa))return;
+      try{localStorage.setItem(GRID_KEY,JSON.stringify({aoa:v.aoa,ts:v.ts||Date.now(),name:v.name||''}));}catch(e){}
+      try{parseGrid(v.aoa);applyStamp(v.ts||Date.now(),v.name||'');}catch(e){console.warn(e);}
+    });
+  }catch(e){console.warn("Firebase no disponible — usando datos locales",e);}
+}
+initFirebase();
+
+function publishGrid(aoa,name,ts){
+  if(!fbdb||!fbset||!fbref||!Array.isArray(aoa))return;
+  try{fbset(fbref(fbdb,GRID_PATH),{aoa,name:name||'',ts:ts||Date.now()});}
+  catch(e){console.warn("No se pudo publicar a Firebase",e);}
+}
+
+/* ---------------- Parse ---------------- */
+function parseGrid(rows){
+  if(!rows.length){showErr(t('errParse'));return;}
+  const header=rows[0].map(h=>String(h).trim());
+  const idx={};
+  header.forEach((h,i)=>idx[h]=i);
+  const agentCol=header.findIndex(h=>/^agent$/i.test(h));
+  if(agentCol<0){showErr(t('errNoAgent'));return;}
+
+  // Identify service columns: base = a column whose name+" Yield" and +" % Penetration" both exist,
+  // excluding time&mileage / totals bookkeeping.
+  const skip=/(walkup time|non walkup time|non time & mileage|selected total|^total$|adj\.)/i;
+  const services=[];
+  header.forEach((h,i)=>{
+    if(!h) return;
+    if(header.includes(h+' Yield') && header.includes(h+' % Penetration') && !skip.test(h)){
+      let code=h, label=h;
+      const m=h.match(/^(.*?)\s*-\s*([A-Za-z0-9 +/&]+)$/);
+      if(m){label=m[1].trim();code=m[2].trim();}
+      services.push({label,code,key:h,ci:i,
+        yi:header.indexOf(h+' Yield'),pi:header.indexOf(h+' % Penetration')});
+    }
+  });
+
+  const agents=[]; let totals=null;
+  for(let r=1;r<rows.length;r++){
+    const row=rows[r];
+    const name=String(row[agentCol]||'').trim();
+    if(!name) continue;
+    const rec={
+      name,
+      metrics:{
+        ras:num(row[idx['# of RAs']]),
+        totalDays:num(row[idx['Total Days']]),
+        selTotal:num(row[idx['Selected Total']]),
+        selYield:num(row[idx['Selected Total Yield']]),
+        total:num(row[idx['Total']]),
+        totalYield:num(row[idx['Total Yield']])
+      },
+      services:{}
+    };
+    services.forEach(s=>{
+      rec.services[s.key]={rev:num(row[s.ci]),yield:num(row[s.yi]),pen:num(row[s.pi])};
+    });
+    if(/^total$/i.test(name)) totals=rec; else agents.push(rec);
+  }
+  DATA={agents,services,totals};
+  document.getElementById('results').classList.remove('hide');
+  dz.classList.add('hide');
+  renderAll();
+}
+
+/* ---------------- Render ---------------- */
+function renderAll(){renderCards();renderLeaderboard();renderServices();renderTable();}
+
+function renderCards(){
+  const a=activeAgents();
+  const optRev=a.reduce((s,x)=>s+x.metrics.selTotal,0);
+  const totRev=a.reduce((s,x)=>s+x.metrics.total,0);
+  const rentals=a.reduce((s,x)=>s+x.metrics.ras,0);
+  const totDays=a.reduce((s,x)=>s+x.metrics.totalDays,0);
+  const avgYield=totDays>0?optRev/totDays:0;
+  const c=[
+    ['cAgents',fmtNum(a.length),''],
+    ['cOptRev',fmtMoney(optRev),'o'],
+    ['cTotalRev',fmtMoney(totRev),''],
+    ['cRentals',fmtNum(rentals),''],
+    ['cAvgYield',fmtMoney2(avgYield),'o']
+  ];
+  document.getElementById('cards').innerHTML=c.map(([k,v,cls])=>
+    `<div class="card"><div class="k">${t(k)}</div><div class="v ${cls}">${v}</div></div>`).join('');
+}
+
+const METRICS={
+  selTotal:{get:m=>m.selTotal,fmt:fmtMoney,sub:'units'},
+  selYield:{get:m=>m.selYield,fmt:fmtMoney2,suf:'perday'},
+  total:{get:m=>m.total,fmt:fmtMoney},
+  ras:{get:m=>m.ras,fmt:fmtNum,sub:'rentals'}
+};
+function renderLeaderboard(){
+  const mk=document.getElementById('lbMetric').value;
+  const M=METRICS[mk];
+  const list=[...activeAgents()].sort((x,y)=>M.get(y.metrics)-M.get(x.metrics));
+  if(!list.length){document.getElementById('lbList').innerHTML=`<div class="err" style="margin:0">${t('noData')}</div>`;return;}
+  const max=list.length?M.get(list[0].metrics):1;
+  document.getElementById('lbList').innerHTML=list.map((a,i)=>{
+    const val=M.get(a.metrics);
+    const pct=max>0?(val/max*100):0;
+    const rankCls=i<3?`r${i+1}`:'';
+    let subline='';
+    if(mk==='selTotal') subline=`${fmtMoney2(a.metrics.selYield)}${t('perday')} · ${fmtNum(a.metrics.ras)} ${t('rentals')}`;
+    else if(mk==='selYield') subline=`${fmtMoney(a.metrics.selTotal)} ${t('of')} ${fmtMoney(a.metrics.total)}`;
+    else if(mk==='total') subline=`${fmtMoney2(a.metrics.totalYield)}${t('perday')} · ${fmtNum(a.metrics.totalDays)} ${t('days')}`;
+    else subline=`${fmtNum(a.metrics.totalDays)} ${t('days')}`;
+    const suf=M.suf?t(M.suf):'';
+    return `<div class="row ${rankCls}">
+      <div class="rank">${i+1}</div>
+      <div><div class="name">${esc(prettyName(a.name))}</div><div class="sub">${subline}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="metric"><div class="big">${M.fmt(val)}${suf}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderServices(){
+  const q=document.getElementById('svcSearch').value.toLowerCase();
+  const sort=document.getElementById('svcSort').value;
+  const pool=activeAgents();
+  const svc=DATA.services.map(s=>{
+    // Base column = revenue $ for the service; "Yield" = $/rental-day; "% Pen" = attach rate.
+    // Team yield MATCHES the COBRA report: total service revenue ÷ ALL agents' rental days
+    // (agents who didn't sell it still count in the denominator), not just sellers' days.
+    let rev=0,poolDays=0,sellers=[];
+    pool.forEach(a=>{
+      poolDays+=a.metrics.totalDays;
+      const d=a.services[s.key];
+      if(d && d.rev>0){
+        rev+=d.rev;
+        sellers.push({name:a.name,rev:d.rev,yield:d.yield,pen:d.pen});
+      }
+    });
+    const teamYield=poolDays>0?rev/poolDays:0; // $/day across the whole (filtered) team
+    sellers.sort((x,y)=>y.yield-x.yield);
+    return {...s,rev,teamYield,sellers};
+  }).filter(s=>s.rev>0)
+    .filter(s=>!q||s.label.toLowerCase().includes(q)||s.code.toLowerCase().includes(q));
+
+  svc.sort((a,b)=> sort==='yield'? b.teamYield-a.teamYield : b.rev-a.rev);
+
+  document.getElementById('svcGrid').innerHTML=svc.map(s=>{
+    const top=s.sellers.slice(0,5).map(x=>
+      `<div><span class="nm">${esc(prettyName(x.name))}</span>`+
+      `<span class="svals">${fmtMoney2(x.yield)}${t('perday')}<em>${fmtMoney2(x.rev)}</em></span></div>`).join('')
+      || `<div><span class="nm">${t('noAgent')}</span><span></span></div>`;
+    return `<div class="svc">
+      <div class="code">${esc(s.code)}</div>
+      <h3>${esc(s.label)}</h3>
+      <div class="stats">
+        <div><span>${t('revenue')}</span><b>${fmtMoney(s.rev)}</b></div>
+        <div style="text-align:center"><span>${t('teamYield')}</span><b>${fmtMoney2(s.teamYield)}</b></div>
+        <div style="text-align:right"><span>${t('soldBy')}</span><b>${s.sellers.length}</b></div>
+      </div>
+      <div class="top"><div class="tophead"><span>${t('soldBy')}:</span><span>${t('revYieldHdr')}</span></div>${top}</div>
+    </div>`;
+  }).join('');
+}
+
+const TBL_COLS=[
+  {k:'name',l:'Agent',get:a=>prettyName(a.name),num:false},
+  {k:'branch',l:'Branch',get:a=>BRANCH_NAMES[branchOf(a.name)]||'—',num:false},
+  {k:'ras',l:'RAs',get:a=>a.metrics.ras,fmt:fmtNum},
+  {k:'days',l:'Days',get:a=>a.metrics.totalDays,fmt:fmtNum},
+  {k:'sel',l:'Opt $',get:a=>a.metrics.selTotal,fmt:fmtMoney},
+  {k:'selY',l:'Opt/Day',get:a=>a.metrics.selYield,fmt:fmtMoney2},
+  {k:'tot',l:'Total $',get:a=>a.metrics.total,fmt:fmtMoney},
+  {k:'totY',l:'Total/Day',get:a=>a.metrics.totalYield,fmt:fmtMoney2}
+];
+function renderTable(){
+  const q=document.getElementById('tblSearch').value.toLowerCase();
+  let list=activeAgents().filter(a=>!q||a.name.toLowerCase().includes(q));
+  const c=TBL_COLS[tblSort.col];
+  list=[...list].sort((x,y)=>{
+    const vx=c.get(x),vy=c.get(y);
+    if(typeof vx==='string')return vx.localeCompare(vy)*tblSort.dir;
+    return (vx-vy)*tblSort.dir;
+  });
+  const thead=document.querySelector('#tbl thead');
+  thead.innerHTML='<tr>'+TBL_COLS.map((col,i)=>{
+    const arrow=tblSort.col===i?(tblSort.dir>0?' ▲':' ▼'):'';
+    return `<th onclick="sortTbl(${i})">${col.l}${arrow}</th>`;
+  }).join('')+'</tr>';
+  const tbody=document.querySelector('#tbl tbody');
+  tbody.innerHTML=list.map(a=>'<tr>'+TBL_COLS.map(col=>{
+    const v=col.get(a);
+    const disp=col.fmt?col.fmt(v):esc(String(v));
+    return `<td>${disp}</td>`;
+  }).join('')+'</tr>').join('');
+}
+function sortTbl(i){
+  if(tblSort.col===i)tblSort.dir*=-1;
+  else{tblSort.col=i;tblSort.dir=(i===0?1:-1);}
+  renderTable();
+}
+
+/* ---------------- helpers ---------------- */
+function prettyName(n){ // "RIVERA, KARINA" -> "Karina Rivera"
+  if(/^total$/i.test(n))return t('team');
+  const p=n.split(',');
+  if(p.length===2){return cap(p[1].trim())+' '+cap(p[0].trim());}
+  return cap(n);
+}
+function cap(s){return s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------------- Branch filter ---------------- */
+function setBranch(b){
+  branchFilter=b;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.branch===b));
+  renderAll();
+}
+
+/* ---------------- Assign panel ---------------- */
+function toggleAssign(){
+  const p=document.getElementById('assignPanel');
+  const show=p.classList.contains('hide');
+  p.classList.toggle('hide');
+  if(show) renderAssign();
+}
+function renderAssign(){
+  const list=[...DATA.agents].sort((a,b)=>prettyName(a.name).localeCompare(prettyName(b.name)));
+  document.getElementById('assignList').innerHTML=list.map(a=>{
+    const b=branchOf(a.name);
+    const seg=(code,lbl)=>`<button class="${b===code?'on':''}" onclick="assignOne('${escAttr(a.name)}','${code}')">${lbl}</button>`;
+    return `<div class="assign-row">
+      <span class="an">${esc(prettyName(a.name))}</span>
+      <div class="seg">${seg('IV','IV')}${seg('AGU','AGU')}</div>
+    </div>`;
+  }).join('');
+}
+function assignOne(name,code){
+  BRANCHMAP[name]=(BRANCHMAP[name]===code)?undefined:code;
+  if(!BRANCHMAP[name])delete BRANCHMAP[name];
+  saveBranchMap();renderAssign();renderAll();
+}
+function bulkAssign(code){
+  DATA.agents.forEach(a=>BRANCHMAP[a.name]=code);
+  saveBranchMap();renderAssign();renderAll();
+}
+function clearAssign(){
+  DATA.agents.forEach(a=>delete BRANCHMAP[a.name]);
+  saveBranchMap();renderAssign();renderAll();
+}
+function escAttr(s){return String(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');}
+
+/* ---------------- Exports ---------------- */
+function currentLeaderboardRows(){
+  const mk=document.getElementById('lbMetric').value;
+  const M=METRICS[mk];
+  const list=[...activeAgents()].sort((x,y)=>M.get(y.metrics)-M.get(x.metrics));
+  return list.map((a,i)=>[
+    i+1,
+    prettyName(a.name),
+    BRANCH_NAMES[branchOf(a.name)]||'—',
+    a.metrics.selTotal,
+    a.metrics.selYield,
+    a.metrics.total,
+    a.metrics.ras
+  ]);
+}
+function branchTitle(){
+  return branchFilter==='all'?t('brAll'):
+    branchFilter==='IV'?t('brIV'):
+    branchFilter==='AGU'?t('brAGU'):t('brNA');
+}
+function exportCSV(){
+  const rows=currentLeaderboardRows();
+  const head=[t('colRank'),t('colAgent'),t('colBranch'),t('colOptRev'),t('colOptDay'),t('colTotal'),t('colRentals')];
+  const csv=[head,...rows.map(r=>[r[0],r[1],r[2],r[3].toFixed(2),r[4].toFixed(2),r[5].toFixed(2),r[6]])]
+    .map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  downloadBlob(blob,`USave_Sales_${branchFilter}_${dateStamp()}.csv`);
+}
+function exportPDF(){
+  // If jsPDF didn't load (sandboxed preview, offline, CDN blocked), use a print-based fallback.
+  if(!window.jspdf||!window.jspdf.jsPDF){
+    exportPDFfallback();
+    return;
+  }
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'portrait',unit:'pt',format:'a4'});
+  const W=doc.internal.pageSize.getWidth();
+  // Header band
+  doc.setFillColor(10,10,10);doc.rect(0,0,W,70,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(20);
+  doc.text('U-Save',40,42);
+  doc.setTextColor(255,95,0);doc.text('PR',40+doc.getTextWidth('U-Save')+3,42);
+  doc.setTextColor(200,200,200);doc.setFont('helvetica','normal');doc.setFontSize(11);
+  doc.text(t('pdfTitle'),40,58);
+  doc.setFontSize(9);doc.setTextColor(150,150,150);
+  const meta=`${t('pdfBranch')}: ${branchTitle()}   ·   ${t('pdfGenerated')}: ${new Date().toLocaleString()}`;
+  doc.text(meta,W-40,42,{align:'right'});
+
+  const rows=currentLeaderboardRows().map(r=>[
+    r[0],r[1],r[2],
+    '$'+r[3].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
+    '$'+r[4].toFixed(2),
+    '$'+r[5].toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),
+    r[6]
+  ]);
+  doc.autoTable({
+    startY:86,
+    head:[[t('colRank'),t('colAgent'),t('colBranch'),t('colOptRev'),t('colOptDay'),t('colTotal'),t('colRentals')]],
+    body:rows,
+    theme:'grid',
+    styles:{font:'helvetica',fontSize:9,cellPadding:5,textColor:[30,30,30]},
+    headStyles:{fillColor:[255,95,0],textColor:[0,0,0],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[245,245,245]},
+    columnStyles:{0:{halign:'center',cellWidth:28},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'center'}},
+    margin:{left:40,right:40},
+    didParseCell:d=>{ if(d.section==='body'&&d.column.index===0&&d.row.index<3){d.cell.styles.fontStyle='bold';} }
+  });
+  doc.save(`USave_Sales_${branchFilter}_${dateStamp()}.pdf`);
+}
+
+/* Fallback PDF: opens a print window styled for print → user picks "Save as PDF".
+   Works with no external libraries, including sandboxed previews and offline. */
+function exportPDFfallback(){
+  const rows=currentLeaderboardRows();
+  const head=[t('colRank'),t('colAgent'),t('colBranch'),t('colOptRev'),t('colOptDay'),t('colTotal'),t('colRentals')];
+  const body=rows.map(r=>`<tr${r[0]<=3?' class="top"':''}>
+    <td class="c">${r[0]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>
+    <td class="r">${fmtMoney2(r[3])}</td><td class="r">${fmtMoney2(r[4])}</td>
+    <td class="r">${fmtMoney2(r[5])}</td><td class="c">${fmtNum(r[6])}</td></tr>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>U-Save PR Sales</title>
+  <style>
+    *{font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{margin:24px;color:#111}
+    .band{background:#0a0a0a;color:#fff;padding:14px 18px;border-radius:8px;display:flex;justify-content:space-between;align-items:center}
+    .logo{font-size:22px;font-weight:800}.logo span{color:#E1C130}
+    .sub{font-size:12px;color:#ccc;margin-top:2px}
+    .meta{font-size:11px;color:#bbb;text-align:right}
+    table{border-collapse:collapse;width:100%;margin-top:16px;font-size:12px}
+    th{background:#E1C130;color:#000;padding:7px 8px;text-align:left;font-size:11px}
+    td{padding:6px 8px;border-bottom:1px solid #ddd}
+    tr:nth-child(even) td{background:#f5f5f5}
+    tr.top td{font-weight:700}
+    td.r,th.r{text-align:right}td.c,th.c{text-align:center}
+    @media print{.hint{display:none}}
+    .hint{margin-top:16px;padding:10px;background:#fff3e8;border:1px solid #E1C130;border-radius:6px;font-size:12px}
+  </style></head><body>
+    <div class="band">
+      <div><div class="logo"><img src="logo-usave.png" alt="U-Save" style="height:40px;width:auto;vertical-align:middle"></div><div class="sub">${t('pdfTitle')}</div></div>
+      <div class="meta">${t('pdfBranch')}: ${branchTitle()}<br>${t('pdfGenerated')}: ${new Date().toLocaleString()}</div>
+    </div>
+    <table><thead><tr>
+      <th class="c">${head[0]}</th><th>${head[1]}</th><th>${head[2]}</th>
+      <th class="r">${head[3]}</th><th class="r">${head[4]}</th><th class="r">${head[5]}</th><th class="c">${head[6]}</th>
+    </tr></thead><tbody>${body}</tbody></table>
+    <div class="hint">${lang==='es'?'Usa el diálogo de impresión → "Guardar como PDF" para guardar este reporte.':'Use the print dialog → "Save as PDF" to save this report.'}</div>
+    <script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>
+  </body></html>`;
+  const w=window.open('','_blank');
+  if(!w){alert(lang==='es'?'Permite ventanas emergentes para guardar el PDF.':'Please allow pop-ups to save the PDF.');return;}
+  w.document.write(html);w.document.close();
+}
+function downloadBlob(blob,fname){
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=fname;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+function dateStamp(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');}
+
+/* tabs */
+document.querySelectorAll('.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    document.querySelectorAll('.view').forEach(v=>v.classList.add('hide'));
+    document.getElementById('view-'+b.dataset.tab).classList.remove('hide');
+  });
+});
+
+setLang('en');
+</script>
+</body>
+</html>

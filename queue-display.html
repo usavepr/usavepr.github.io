@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save Board · En vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* U-Save Board: pantalla VERTICAL (TV 9:16) detrás del cristal del counter.
+   Todo se mide en vh para que llene el TV de arriba abajo. */
+:root{
+  --ink:#141518;
+  --panel:#1F2024;
+  --panel2:#26272C;
+  --line:#33353B;
+  --paper:#F4F3EE;
+  --mute:#9A9B97;
+  --gris:#555555;
+  --oro:#E1C130;
+  --oro-claro:#F0D85A;
+  --verde:#A2C62C;
+  --ok:#7AC74F;
+  --warn:#F2B84B;
+  --red:#EF5350;
+  --tinta:#17181B;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--ink);color:var(--paper);font-family:var(--body);overflow:hidden;cursor:none}
+.board{height:100vh;display:flex;flex-direction:column}
+
+/* encabezado con las dos marcas */
+.top{display:flex;align-items:center;justify-content:space-between;gap:2vh;
+  padding:2.2vh 3vh 1.8vh;background:var(--gris);border-bottom:.6vh solid var(--oro)}
+.logos{display:flex;align-items:center;gap:1.6vh;min-width:0}
+.logos img{height:6.2vh;width:auto;display:block}
+.logos img.gm{height:5vh}
+.clock{font-family:var(--display);font-weight:700;font-size:4.2vh;font-variant-numeric:tabular-nums;color:#fff;white-space:nowrap}
+.clock small{font-size:2.2vh;margin-left:.6vh;color:#E6E6E2}
+
+/* franja del shuttle */
+.shuttle{display:flex;align-items:center;gap:1.4vh;padding:1.4vh 3vh;background:#1A1B1F;
+  font-family:var(--display);font-weight:600;font-size:2.1vh;letter-spacing:.06em;color:#D2D2CD;text-transform:uppercase}
+.shuttle i{width:1.3vh;height:1.3vh;border-radius:50%;background:var(--ok);flex:none}
+.shuttle.go i{background:var(--oro);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* tarjeta de llamado */
+.call{margin:2vh 2.4vh 1.2vh;border-radius:1.4vh;padding:2.4vh 2.8vh;min-height:19vh;
+  display:flex;flex-direction:column;justify-content:center;background:var(--panel);border:1px solid var(--line);
+  transition:background .4s,border-color .4s}
+.call .k{font-family:var(--display);font-weight:700;font-size:1.8vh;letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.call .n{font-family:var(--display);font-weight:800;font-style:italic;font-size:5.4vh;line-height:1.02;margin:.8vh 0 .6vh;word-break:break-word}
+.call .d{font-size:2.1vh;font-weight:600;color:var(--mute)}
+.call.on{background:var(--oro);border-color:var(--oro);color:var(--tinta);animation:flash 1.2s ease-in-out infinite}
+.call.on .k,.call.on .d{color:var(--tinta)}
+.call.on .n{font-size:7.4vh}
+@keyframes flash{50%{background:var(--oro-claro)}}
+
+/* números */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vh;margin:0 2.4vh 1.6vh}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:1.2vh;padding:1.6vh 1.8vh}
+.stat .k{font-family:var(--display);font-weight:700;font-size:1.5vh;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.stat .v{font-family:var(--display);font-weight:800;font-size:5.2vh;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat .v.oro{color:var(--oro)}
+.dots{display:flex;gap:.6vh;margin-top:.6vh;flex-wrap:wrap}
+.dot{width:1.1vh;height:1.1vh;border-radius:50%;background:var(--ok)}
+
+/* listas */
+.lists{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.4vh;padding:0 2.4vh;overflow:hidden}
+.sec h2{display:flex;justify-content:space-between;font-family:var(--display);font-weight:700;font-size:1.9vh;letter-spacing:.18em;
+  color:var(--oro);text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:.6vh;margin-bottom:.6vh}
+.sec h2 span{color:var(--mute)}
+.sec.gm h2{color:var(--verde)}
+.row{display:flex;align-items:center;gap:1.6vh;padding:1.1vh .4vh;border-bottom:1px solid #222328;animation:rowIn .35s ease both}
+@keyframes rowIn{from{opacity:0;transform:translateX(1vh)}to{opacity:1;transform:none}}
+.row .p{font-family:var(--display);font-weight:800;font-size:2.6vh;color:var(--mute);min-width:3.6vh;font-variant-numeric:tabular-nums}
+.row .nm{flex:1;font-family:var(--display);font-weight:700;font-size:3.3vh;letter-spacing:.01em;word-break:break-word}
+.row .w{font-family:var(--display);font-weight:600;font-size:2.2vh;font-variant-numeric:tabular-nums;color:var(--mute)}
+.row .w.warn{color:var(--warn)} .row .w.urgent{color:var(--red)}
+.row.first .p{color:var(--oro)}
+.row .nx{background:var(--oro);color:var(--tinta);font-family:var(--display);font-weight:800;font-size:1.6vh;letter-spacing:.12em;
+  text-transform:uppercase;padding:.5vh 1vh;border-radius:.6vh;white-space:nowrap}
+.row.enroute .nm{color:#CFCFCA}
+.empty{font-family:var(--display);font-size:2.2vh;color:#5F6064;padding:1vh .4vh}
+.more{font-family:var(--display);font-size:2vh;color:var(--mute);padding:.8vh .4vh}
+
+/* sin espera */
+.idle{display:none;flex-direction:column;gap:2vh;padding:2vh .4vh}
+.idle.on{display:flex}
+.idle .big{font-family:var(--display);font-weight:800;font-style:italic;font-size:5.6vh;line-height:1.05}
+.idle .big em{font-style:italic;color:var(--oro)}
+.rotator{position:relative;height:9vh}
+.msg{position:absolute;inset:0;display:flex;flex-direction:column;gap:.6vh;opacity:0;transform:translateY(1vh);transition:opacity .7s,transform .7s}
+.msg.active{opacity:1;transform:none}
+.msg .a{font-size:2.6vh;font-weight:600}
+.msg .b{font-size:2vh;color:var(--mute)}
+
+/* pie */
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:1.4vh;padding:1.3vh 2.4vh;
+  background:var(--oro);color:var(--tinta);font-family:var(--display);font-weight:700;font-size:1.8vh;letter-spacing:.04em}
+.live{display:flex;align-items:center;gap:.8vh;text-transform:uppercase;letter-spacing:.16em}
+.pulse{width:1.1vh;height:1.1vh;border-radius:50%;background:var(--tinta)}
+#voiceBtn{background:none;border:1px solid rgba(23,24,27,.35);color:var(--tinta);padding:.3vh 1vh;border-radius:.6vh;
+  cursor:pointer;font:inherit;font-size:1.5vh;opacity:.6}
+
+/* desbloqueo de sonido */
+#unlockOverlay{position:fixed;inset:0;background:rgba(14,15,17,.95);z-index:99998;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3vh;cursor:default;padding:4vh}
+#btnUnlock{background:var(--oro);color:var(--tinta);border:none;cursor:pointer;font-family:var(--display);font-size:4vh;font-weight:800;
+  letter-spacing:.06em;padding:3vh 6vh;border-radius:1.6vh}
+#btnUnlock:focus{outline:.6vh solid #fff}
+#unlockOverlay p{color:var(--mute);font-size:2vh;text-align:center;max-width:80vw;line-height:1.4}
+
+/* si alguien lo abre en una pantalla horizontal, se centra como columna */
+@media (min-aspect-ratio: 3/4){ .board{max-width:62vh;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)} }
+@media (prefers-reduced-motion:reduce){ .call.on,.shuttle.go i,.row{animation:none} }
+</style>
+</head>
+<body>
+<script>
+/* ===== U-Save PIN GATE — acceso solo para el equipo =====
+   PIN compartido entre las herramientas protegidas; se entra una
+   vez por dispositivo. Para cambiar el PIN, pide a Claude el hash
+   nuevo y reemplaza PIN_HASH. ===== */
+(function(){
+  var PIN_HASH=window.HUB.pinHash;
+  var KEY="usave_team_pin_ok";
+  try{ if(localStorage.getItem(KEY)===PIN_HASH) return; }catch(e){}
+  var ov=document.createElement("div");
+  ov.id="pingate";
+  ov.style.cssText="position:fixed;inset:0;background:#141414;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif";
+  ov.innerHTML=
+   '<div style="background:#E1C130;color:#141414;font-weight:900;font-size:1.4rem;padding:4px 14px;border-radius:5px">U-Save</div>'+
+   '<div style="color:#A5A29D;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase">Puerto Rico &middot; Solo equipo</div>'+
+   '<input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="background:#222;border:1px solid #3A3A3A;color:#F5F5F3;font-size:1.6rem;text-align:center;letter-spacing:.4em;padding:12px;border-radius:12px;width:190px;outline:none">'+
+   '<button id="pinBtn" style="background:#E1C130;color:#141414;border:none;font-weight:900;font-size:1rem;padding:12px 34px;border-radius:12px;cursor:pointer">Entrar</button>'+
+   '<div id="pinErr" style="color:#FF6B6B;font-size:.8rem;min-height:1.1em"></div>';
+  function mount(){
+    document.body.appendChild(ov);
+    var inp=document.getElementById("pinInput");
+    function tryPin(){
+      var v=inp.value.trim();
+      if(!v)return;
+      var data=new TextEncoder().encode(v);
+      crypto.subtle.digest("SHA-256",data).then(function(buf){
+        var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+        if(hex===PIN_HASH){
+          try{localStorage.setItem(KEY,PIN_HASH)}catch(e){}
+          ov.remove();
+        }else{
+          document.getElementById("pinErr").textContent="PIN incorrecto";
+          inp.value="";inp.focus();
+          ov.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:200});
+        }
+      });
+    }
+    document.getElementById("pinBtn").addEventListener("click",tryPin);
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")tryPin();});
+    setTimeout(function(){inp.focus()},50);
+  }
+  if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
+})();
+</script>
+
+<div class="board">
+  <div class="top">
+    <div class="logos">
+      <img src="logo-usave.png" alt="U-Save">
+      <img class="gm" src="logo-greenmotion.png" alt="Green Motion">
+    </div>
+    <div class="clock"><span id="clockTime">10:09</span><small id="clockAmPm">AM</small></div>
+  </div>
+
+  <div class="shuttle" id="shuttleStrip"><i></i><span id="shuttleTxt">Conectando…</span></div>
+
+  <div class="call" id="callCard">
+    <div class="k" id="callK">U-Save &middot; Green Motion</div>
+    <div class="n" id="callN">Bienvenidos &middot; Welcome</div>
+    <div class="d" id="callD">Tome asiento, le llamaremos por su nombre &middot; Please take a seat, we will call you by name</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">En espera &middot; Waiting</div><div class="v oro" id="bigCount">0</div></div>
+    <div class="stat"><div class="k">Agentes &middot; Agents</div><div class="v" id="agentsNum">1</div><div class="dots" id="agentsDots"></div></div>
+    <div class="stat"><div class="k">Espera aprox. &middot; Est. wait</div><div class="v" id="avgWait">0m</div></div>
+  </div>
+
+  <div class="lists">
+    <div class="sec" id="waitSec">
+      <h2>En espera &middot; Waiting <span id="waitN">0</span></h2>
+      <div id="queueRows"></div>
+    </div>
+    <div class="idle on" id="emptyState">
+      <div class="big">Sin espera.<br><em>Pase directo al counter.</em></div>
+      <div class="rotator" id="rotator">
+        <div class="msg active"><div class="a">No wait &mdash; come straight to the counter.</div><div class="b">Bienvenidos a U-Save y Green Motion</div></div>
+        <div class="msg"><div class="a">&iquest;Listo para algo mejor?</div><div class="b">Pregunte por los upgrades disponibles hoy &middot; Ask about today's upgrades</div></div>
+        <div class="msg"><div class="a">Tenga a mano su licencia y tarjeta de cr&eacute;dito.</div><div class="b">Have your driver's license and credit card ready</div></div>
+        <div class="msg"><div class="a">Gracias por elegirnos.</div><div class="b">Thank you for choosing U-Save &amp; Green Motion</div></div>
+      </div>
+    </div>
+    <div class="sec gm" id="enrouteSec">
+      <h2>En el shuttle &middot; On the shuttle <span id="enrouteN">0</span></h2>
+      <div id="enrouteRows"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="live"><div class="pulse" id="livePulse"></div><span id="updateTag">En vivo</span></div>
+    <span>Licencia y tarjeta a la mano &middot; License &amp; card ready</span>
+    <button id="voiceBtn" title="Anuncio de voz">Voz</button>
+  </div>
+</div>
+
+<script type="module">
+const H = window.HUB;
+const FIREBASE_CONFIG = H.firebase;
+const QUEUE_PATH = "queue/" + H.sucursal.clave;
+const WELCOME_PATH = "queue/" + H.sucursal.clave + "_welcome";
+const MANIFEST_PATH = "shuttle_manifest";
+const MAX_ROWS = 7;
+const CALL_MS = 15000;               /* cuánto dura el nombre en amarillo */
+const AVG_SERVICE_MIN = 8.5;         /* PENDIENTE: minutos promedio por cliente en U-Save */
+
+let queue = [], served = [], agents = 1, manifest = {list:[]};
+let calling = null, callTimer = null;
+
+// ── Firebase ──────────────────────────────────────────────────────
+async function initFirebase(){
+  try{
+    const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const { getDatabase, ref, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const db = getDatabase(initializeApp(FIREBASE_CONFIG));
+    let lastWelcome = 0; const t0 = Date.now();
+    onValue(ref(db, WELCOME_PATH), snap => {
+      const b = snap.val(); if(!b || !b.ts || b.ts <= lastWelcome || b.ts < t0 - 15000) return;
+      lastWelcome = b.ts; announceWelcome();
+    });
+    onValue(ref(db, QUEUE_PATH), snap => {
+      const d = snap.val() || {};
+      queue = d.queue || []; served = d.served || []; agents = d.agents ?? 1; render();
+    });
+    onValue(ref(db, MANIFEST_PATH), snap => { manifest = snap.val() || {list:[]}; render(); });
+    document.getElementById("updateTag").textContent = "En vivo";
+  }catch(e){ console.warn(e); fallbackToLocal(); }
+}
+function fallbackToLocal(){
+  document.getElementById("updateTag").textContent = "Modo local";
+  (function poll(){
+    try{ const raw = localStorage.getItem("usave_queue");
+      if(raw){ const d = JSON.parse(raw); queue = d.queue||[]; served = d.served||[]; agents = d.agents ?? 1; render(); } }catch(e){}
+    setTimeout(poll, 5000);
+  })();
+}
+
+// ── Utilidades ────────────────────────────────────────────────────
+const esc = s => String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function formatMin(ms){ const m = Math.floor(ms/60000), h = Math.floor(m/60);
+  if(h>0) return `${h}h ${m%60}m`; if(m<1) return "<1m"; return `${m}m`; }
+function waitClass(ms){ const m = ms/60000; return m>=30 ? "urgent" : m>=15 ? "warn" : ""; }
+function calcETA(){ if(!queue.length) return "0m";
+  const e = Math.ceil(queue.length / Math.max(agents,1) * AVG_SERVICE_MIN);
+  return e>=60 ? `${Math.floor(e/60)}h ${e%60}m` : `${e}m`; }
+
+// ── Audio: campana + voz del navegador ────────────────────────────
+/* Sin audios pregrabados por ahora: suena la campana y la voz del navegador.
+   Si U-Save graba los suyos, súbelos al repo y ponlos en config.js:
+   audio: { bienvenida: "audio-bienvenida.mp3", llamado: "audio-llamado.mp3" } */
+const AUD = (H.audio || {});
+const WELCOME_AUDIO = AUD.bienvenida ? new Audio(AUD.bienvenida) : null;
+const CALL_AUDIO = AUD.llamado ? new Audio(AUD.llamado) : null;
+let audioCtx = null;
+
+document.getElementById("btnUnlock").addEventListener("click", () => {
+  try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume();
+    const src = audioCtx.createBufferSource(); src.buffer = audioCtx.createBuffer(1,1,22050); src.connect(audioCtx.destination); src.start(0);
+  }catch(e){}
+  [WELCOME_AUDIO, CALL_AUDIO].forEach(a => { if(!a) return; try{ a.muted = true;
+    a.play().then(()=>{ a.pause(); a.currentTime = 0; a.muted = false; }).catch(()=>{ a.muted = false; }); }catch(e){} });
+  if("speechSynthesis" in window){ try{ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }catch(e){} }
+  document.getElementById("unlockOverlay").style.display = "none";
+  campana();
+});
+
+function campana(){
+  if(!audioCtx) return; if(audioCtx.state==="suspended") audioCtx.resume();
+  [{f:987.77,t:0},{f:783.99,t:.35},{f:659.25,t:.7}].forEach(n => {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = "sine"; o.frequency.value = n.f;
+    const t = audioCtx.currentTime + n.t; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.45,t+.04);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.9); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t+1);
+  });
+}
+
+let voiceOn = true;
+try{ voiceOn = localStorage.getItem("usave_tv_voice") !== "off"; }catch(e){}
+const voiceBtn = document.getElementById("voiceBtn");
+const paintVoice = () => voiceBtn.textContent = voiceOn ? "Voz: sí" : "Voz: no";
+voiceBtn.addEventListener("click", () => { voiceOn = !voiceOn;
+  try{ localStorage.setItem("usave_tv_voice", voiceOn ? "on" : "off"); }catch(e){}
+  if(!voiceOn && window.speechSynthesis) speechSynthesis.cancel(); paintVoice(); });
+paintVoice();
+
+function hasVoices(){ try{ return ("speechSynthesis" in window) && speechSynthesis.getVoices().length > 0; }catch(e){ return false; } }
+function say(es, en){
+  try{ speechSynthesis.cancel();
+    const a = new SpeechSynthesisUtterance(es); a.lang = "es-US"; a.rate = .95;
+    const b = new SpeechSynthesisUtterance(en); b.lang = "en-US"; b.rate = .95;
+    speechSynthesis.speak(a); speechSynthesis.speak(b); }catch(e){}
+}
+
+/* Llamado: el nombre sale en grande en amarillo y suena por las 2 bocinas
+   (las bocinas van conectadas al TV o al Fire Stick, así que repiten este audio). */
+function announceTurn(name){
+  calling = name; clearTimeout(callTimer);
+  callTimer = setTimeout(() => { calling = null; render(); }, CALL_MS);
+  render(); campana();
+  if(!voiceOn) return;
+  setTimeout(() => {
+    if(hasVoices()) say(`${name}, favor de pasar al counter de U-Save.`, `${name}, please proceed to the U-Save counter.`);
+    else if(CALL_AUDIO){ try{ CALL_AUDIO.currentTime = 0; CALL_AUDIO.play().catch(()=>{}); }catch(e){} }
+  }, 1100);
+}
+function announceWelcome(){
+  campana();
+  if(!voiceOn) return;
+  setTimeout(() => {
+    if(hasVoices()) say("Bienvenidos a U-Save y Green Motion. Tome asiento, le llamaremos por su nombre.",
+                        "Welcome to U-Save and Green Motion. Please take a seat, we will call you by name.");
+    else if(WELCOME_AUDIO){ try{ WELCOME_AUDIO.currentTime = 0; WELCOME_AUDIO.play(); }catch(e){} }
+  }, 1100);
+}
+
+/* Cuando el agente toca "Servir", ese cliente es el que se llama al counter. */
+let knownServed = null;
+function checkServed(){
+  if(knownServed === null){ knownServed = new Set(served.map(c => c.id)); return; }
+  const fresh = served.filter(c => !knownServed.has(c.id));
+  served.forEach(c => knownServed.add(c.id));
+  if(fresh.length && fresh[0].servedAt && Date.now() - fresh[0].servedAt < 60000) announceTurn(fresh[0].name);
+}
+
+// ── Pantalla ──────────────────────────────────────────────────────
+function render(){
+  checkServed();
+  const now = Date.now();
+  const list = (manifest && manifest.list) || [];
+  const enroute = list.filter(c => c.status === "enroute");
+  const pending = list.filter(c => c.status === "pending");
+
+  // franja del shuttle
+  const strip = document.getElementById("shuttleStrip"), st = document.getElementById("shuttleTxt");
+  if(enroute.length){ strip.classList.add("go"); st.textContent = `Shuttle en ruta · ${enroute.length} ${enroute.length===1?"cliente":"clientes"} en camino`; }
+  else { strip.classList.remove("go"); st.textContent = pending.length ? `${pending.length} por recoger hoy en el aeropuerto` : "Shuttle en servicio"; }
+
+  // tarjeta de llamado
+  const card = document.getElementById("callCard");
+  if(calling){
+    card.classList.add("on");
+    document.getElementById("callK").innerHTML = "Ahora llamando &middot; Now calling";
+    document.getElementById("callN").textContent = calling;
+    document.getElementById("callD").innerHTML = "Pase al counter de U-Save &middot; Please proceed to the counter";
+  } else {
+    card.classList.remove("on");
+    document.getElementById("callK").innerHTML = "U-Save &middot; Green Motion";
+    document.getElementById("callN").innerHTML = "Bienvenidos &middot; Welcome";
+    document.getElementById("callD").innerHTML = "Tome asiento, le llamaremos por su nombre &middot; Please take a seat, we will call you by name";
+  }
+
+  // números
+  document.getElementById("bigCount").textContent = queue.length;
+  document.getElementById("agentsNum").textContent = agents;
+  document.getElementById("agentsDots").innerHTML = Array.from({length: Math.min(Math.max(agents,0),8)}, () => '<div class="dot"></div>').join("");
+  document.getElementById("avgWait").textContent = calcETA();
+
+  // en espera
+  const rows = document.getElementById("queueRows");
+  document.getElementById("waitN").textContent = queue.length;
+  document.getElementById("waitSec").style.display = queue.length ? "" : "none";
+  document.getElementById("emptyState").classList.toggle("on", !queue.length);
+  rows.innerHTML = queue.slice(0, MAX_ROWS).map((c,i) => {
+    const w = now - c.addedAt, first = i === 0;
+    return `<div class="row${first?" first":""}"><span class="p">${String(i+1).padStart(2,"0")}</span>
+      <span class="nm">${esc(c.name)}</span>${first ? '<span class="nx">Próximo · Next</span>' : ""}
+      <span class="w ${first?"":waitClass(w)}">${formatMin(w)}</span></div>`;
+  }).join("") + (queue.length > MAX_ROWS ? `<div class="more">+${queue.length-MAX_ROWS} más en espera</div>` : "");
+
+  // en camino
+  document.getElementById("enrouteN").textContent = enroute.length;
+  document.getElementById("enrouteRows").innerHTML = enroute.length
+    ? enroute.slice(0,5).map(c => `<div class="row enroute"><span class="nm">${esc(c.name)}</span><span class="w">shuttle</span></div>`).join("")
+    : '<div class="empty">—</div>';
+}
+
+// mensajes cuando no hay fila
+let msgIdx = 0;
+setInterval(() => { const m = document.querySelectorAll("#rotator .msg");
+  m[msgIdx].classList.remove("active"); msgIdx = (msgIdx+1) % m.length; m[msgIdx].classList.add("active"); }, 8000);
+
+function updateClock(){ const d = new Date(); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2,"0");
+  const ap = h>=12 ? "PM" : "AM"; h = h%12 || 12;
+  document.getElementById("clockTime").textContent = h + ":" + m; document.getElementById("clockAmPm").textContent = ap; }
+
+setInterval(render, 60000); setInterval(updateClock, 1000);
+updateClock(); initFirebase(); render();
+</script>
+
+<div id="unlockOverlay">
+  <button id="btnUnlock">ACTIVAR SONIDO</button>
+  <p>Presiona OK en el control remoto una vez para habilitar los anuncios por las bocinas.
+     Hazlo cada vez que enciendas o recargues el TV.</p>
+</div>
+</body>
+</html>

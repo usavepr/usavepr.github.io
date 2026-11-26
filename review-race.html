@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REVIEW RACE · U-Save PR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#E1C130; --ink:#0B0B0C; --panel:#131315; --panel2:#1A1A1D;
+  --line:#232326; --txt:#F4F1EC; --dim:#77777D;
+  --gold:#FACC15; --silver:#D6DCE5; --bronze:#E08B4B;
+  --neon:#43D17C; --pink:#EF4444; --purple:#8B5CF6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--ink); color:var(--txt);
+  font-family:'Archivo',system-ui,sans-serif; padding:16px; min-height:100vh;
+}
+.ambient{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1200px 800px at 85% 110%, rgba(225,193,48,.10), transparent 60%),
+    radial-gradient(900px 600px at -10% -20%, rgba(225,193,48,.05), transparent 55%);
+  animation:breathe 14s ease-in-out infinite;
+}
+@keyframes breathe{0%,100%{opacity:.75}50%{opacity:1}}
+.wrap{position:relative;z-index:1}
+.wrap{max-width:1200px;margin:0 auto}
+
+/* ============ HEADER ============ */
+header{text-align:center;margin-bottom:20px;position:relative}
+.title{font-family:'Archivo Black',sans-serif;font-size:clamp(32px,7.5vw,62px);line-height:.92;letter-spacing:-.02em}
+.title .a{color:var(--orange);text-shadow:0 0 24px rgba(225,193,48,.55)}
+.title .b{color:#fff;text-shadow:0 0 22px rgba(255,255,255,.28)}
+.tag{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.season{display:inline-block;margin-top:12px;font-size:11px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;background:var(--orange);padding:6px 16px;border-radius:6px;color:#000}
+
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:16px 0 22px}
+button,select,label.file{font-family:'Archivo',sans-serif;background:var(--panel2);color:var(--txt);border:2px solid var(--line);
+  border-radius:8px;padding:10px 16px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s;text-transform:uppercase;letter-spacing:.12em}
+button:hover,label.file:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-2px)}
+button.go{background:var(--orange);border-color:var(--orange);color:#111;box-shadow:0 5px 0 #a83e00}
+button.go:hover{background:#ff7a2a;color:#111;transform:translateY(-2px);box-shadow:0 7px 0 #a83e00}
+button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #a83e00}
+input[type=file]{display:none}
+
+/* ============ KPI ============ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;position:relative;overflow:hidden}
+.kpi .n{font-family:'Archivo Black',sans-serif;font-size:32px;line-height:1;color:var(--orange);font-variant-numeric:tabular-nums}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.22em;color:var(--dim);margin-top:8px;font-weight:600}
+.kpi.g .n{color:var(--neon)} .kpi.r .n{color:var(--pink)} .kpi.p .n{color:var(--purple)}
+.kpi .ic{position:absolute;right:-6px;top:-8px;font-size:44px;opacity:.07}
+
+/* ============ PODIUM ============ */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:26px;min-height:210px}
+.pod{text-align:center;flex:0 0 auto;width:130px;animation:rise .7s cubic-bezier(.2,1.4,.4,1) both}
+.pod:nth-child(1){animation-delay:.25s} .pod:nth-child(2){animation-delay:0s} .pod:nth-child(3){animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(50px) scale(.85)}to{opacity:1;transform:none}}
+.ava{width:70px;height:70px;border-radius:50%;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;
+  font-family:'Archivo Black',sans-serif;font-size:24px;color:#0B0B0C;border:3px solid var(--ink);box-shadow:0 0 0 3px currentColor}
+.pod .nm{font-weight:900;font-size:14px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pod .sc{font-family:'Archivo Black',sans-serif;font-size:22px;font-variant-numeric:tabular-nums}
+.block{border-radius:12px 12px 0 0;margin-top:8px;display:flex;align-items:flex-start;justify-content:center;
+  padding-top:10px;font-family:'Archivo Black',sans-serif;font-size:28px;color:rgba(0,0,0,.42);font-variant-numeric:tabular-nums}
+.p1 .ava{background:var(--gold);color:var(--gold)} .p1 .sc{color:var(--gold)}
+.p1 .block{height:120px;background:linear-gradient(180deg,var(--gold),#b8951f)}
+.p2 .ava{background:var(--silver);color:var(--silver)} .p2 .sc{color:var(--silver)}
+.p2 .block{height:86px;background:linear-gradient(180deg,var(--silver),#8d939b)}
+.p3 .ava{background:var(--bronze);color:var(--bronze)} .p3 .sc{color:var(--bronze)}
+.p3 .block{height:60px;background:linear-gradient(180deg,var(--bronze),#96562a)}
+.crown{font-size:26px;display:block;margin-bottom:-4px;animation:bob 2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+
+
+/* ============ SYNC / ADMIN ============ */
+.syncbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:10px 16px;margin-bottom:18px;font-size:12px}
+.dotl{width:8px;height:8px;border-radius:50%;background:var(--dim);flex-shrink:0;
+  box-shadow:0 0 8px transparent;transition:.3s}
+.dotl.on{background:var(--neon);box-shadow:0 0 8px rgba(67,209,124,.6);animation:pulse 2.4s ease-in-out infinite}
+.dotl.err{background:var(--pink);box-shadow:0 0 8px rgba(239,68,68,.6)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.syncbar .st{font-weight:600;letter-spacing:.04em}
+.syncbar .meta{color:var(--dim);letter-spacing:.04em}
+.syncbar .meta b{color:var(--txt);font-weight:700}
+.lockstate{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  padding:4px 10px;border-radius:5px;border:1px solid var(--line);color:var(--dim)}
+.lockstate.unlocked{background:var(--orange);color:#000;border-color:var(--orange)}
+.adminonly{display:none}
+body.admin .adminonly{display:inline-flex}
+body.admin .prize .pz{cursor:text}
+body:not(.admin) .prize .pz{cursor:default;border-style:solid;border-color:var(--line)}
+body:not(.admin) .prize .edithint{display:none}
+body:not(.admin) .prize .pz:empty::before{content:"Sin premio definido"}
+
+/* modal PIN */
+.modal{position:fixed;inset:0;background:rgba(11,11,12,.88);z-index:200;
+  display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:26px;width:100%;max-width:330px;text-align:center}
+.mbox h3{font-family:'Archivo Black',sans-serif;font-size:17px;margin-bottom:6px}
+.mbox p{font-size:12px;color:var(--dim);margin-bottom:16px;letter-spacing:.04em}
+.mbox input{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+  padding:13px;color:var(--txt);font-family:'Archivo Black',sans-serif;font-size:22px;
+  text-align:center;letter-spacing:.5em;outline:none;margin-bottom:14px}
+.mbox input:focus{border-color:var(--orange)}
+.mbox .err{color:var(--pink);font-size:11px;height:14px;margin-bottom:10px;font-weight:600}
+.mbox .row{display:flex;gap:8px}
+.mbox .row button{flex:1;justify-content:center}
+
+/* ============ PREMIOS ============ */
+.prizes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:26px}
+.prize{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;
+  position:relative;overflow:hidden;transition:.2s}
+.prize::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.prize.p1::before{background:var(--gold)} .prize.p2::before{background:var(--silver)} .prize.p3::before{background:var(--bronze)}
+.prize:hover{border-color:var(--orange)}
+.prize .ph{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.prize .medal{font-size:22px;line-height:1}
+.prize .plc{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.prize.p1 .plc{color:var(--gold)} .prize.p2 .plc{color:var(--silver)} .prize.p3 .plc{color:var(--bronze)}
+.prize .winner{font-family:'Archivo Black',sans-serif;font-size:15px;line-height:1.15;margin-bottom:10px;
+  color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prize .winner.tbd{color:var(--dim);font-family:'Archivo',sans-serif;font-weight:600;font-size:13px}
+.prize .pz{font-size:14px;font-weight:600;line-height:1.4;color:var(--txt);
+  background:var(--panel2);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;
+  min-height:44px;outline:none;transition:.15s;cursor:text}
+.prize .pz:hover{border-color:var(--dim)}
+.prize .pz:focus{border-color:var(--orange);border-style:solid;background:#1E1509}
+.prize .pz:empty::before{content:attr(data-ph);color:var(--dim);font-weight:400}
+.prize .edithint{position:absolute;right:12px;top:14px;font-size:10px;color:var(--dim);opacity:0;transition:.2s;
+  letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.prize:hover .edithint{opacity:.6}
+.prize-note{font-size:11px;color:var(--dim);margin:-16px 0 22px;letter-spacing:.04em}
+@media(max-width:700px){.prizes{grid-template-columns:1fr}}
+@media print{.prize .pz{border:1px solid #999;background:#fff;color:#000}.prize .edithint{display:none}}
+
+
+/* ============ PEGAR REVIEWS ============ */
+.pastebox{display:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:18px;margin-bottom:22px}
+.pastebox.on{display:block}
+.pastebox h4{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:6px}
+.pastebox .hint{font-size:12px;color:var(--dim);line-height:1.5;margin-bottom:12px}
+.pastebox .hint code{background:var(--panel2);padding:1px 6px;border-radius:4px;color:var(--txt);font-size:11px}
+.pastebox textarea{width:100%;min-height:190px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:12px 14px;color:var(--txt);font-family:'Archivo',sans-serif;font-size:13px;
+  line-height:1.6;resize:vertical;outline:none;transition:.15s}
+.pastebox textarea:focus{border-color:var(--orange)}
+.pastebox textarea::placeholder{color:var(--dim)}
+.pasteFoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pasteFoot .grow{flex:1}
+.parsePrev{font-size:12px;color:var(--dim);letter-spacing:.03em}
+.parsePrev b{color:var(--orange);font-weight:800}
+.modeRow{display:flex;gap:6px;margin-bottom:14px}
+.modeRow button{flex:0 0 auto;font-size:11px;padding:7px 14px}
+.modeRow button.sel{background:var(--orange);border-color:var(--orange);color:#000}
+
+
+
+.branchPick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.branchPick .lbl{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.branchPick button{font-size:11px;padding:7px 14px}
+.branchPick button.sel{background:var(--orange);border-color:var(--orange);color:#000}
+.branchState{font-size:11px;color:var(--dim);margin-top:10px;letter-spacing:.03em;line-height:1.6}
+.branchState b{color:var(--txt)}
+.branchState .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--neon);margin-right:5px}
+.branchState .none{opacity:.5}
+
+/* ============ SUGERENCIAS DE NOMBRE ============ */
+.suggests{margin-top:14px;display:none;flex-direction:column;gap:8px}
+.suggests.on{display:flex}
+.sgTitle{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.sg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.3);
+  border-radius:9px;padding:10px 12px;font-size:13px}
+.sg .q{flex:1;min-width:180px;line-height:1.45}
+.sg .q b{color:var(--gold);font-weight:800}
+.sg .q i{font-style:normal;color:var(--txt);font-weight:700}
+.sg .ctx{display:block;font-size:11px;color:var(--dim);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.sg button{font-size:11px;padding:6px 14px;letter-spacing:.1em}
+.sg .yes{background:var(--neon);border-color:var(--neon);color:#06210f}
+.sg .yes:hover{background:#5ee095;color:#06210f}
+.sg .no:hover{border-color:var(--pink);color:var(--pink)}
+.rosterNote{font-size:11px;color:var(--dim);margin-top:10px;letter-spacing:.03em}
+.rosterNote b{color:var(--txt)}
+.rosterNote button{font-size:10px;padding:4px 10px;margin-left:8px}
+
+/* ============ TRACK ============ */
+.track-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:22px}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.hdr h2{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--dim)}
+.pill{font-size:11px;font-weight:700;background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:4px 12px;color:var(--dim)}
+.lane{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rank{width:30px;font-family:'Archivo Black',sans-serif;font-size:17px;text-align:center;color:var(--dim);font-variant-numeric:tabular-nums}
+.lane:nth-of-type(1) .rank{color:var(--gold)} .lane:nth-of-type(2) .rank{color:var(--silver)} .lane:nth-of-type(3) .rank{color:var(--bronze)}
+.who{width:130px;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail{flex:1;height:38px;background:var(--panel2);border-radius:19px;position:relative;overflow:hidden;
+  border:2px solid var(--line);
+  background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(255,255,255,.045) 38px 40px)}
+.rail::after{content:"";position:absolute;right:0;top:0;bottom:0;width:10px;
+  background:repeating-linear-gradient(45deg,#fff 0 5px,#000 5px 10px);opacity:.4}
+.car{position:absolute;top:3px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:flex-end;
+  gap:6px;padding:0 10px;font-weight:900;font-size:12px;color:#111;min-width:52px;
+  transition:width 1.4s cubic-bezier(.15,.85,.2,1)}
+.car .em{font-size:15px;filter:drop-shadow(0 0 4px rgba(0,0,0,.5))}
+.lane .pts{width:52px;text-align:right;font-family:'Archivo Black',sans-serif;font-size:17px;color:var(--orange);font-variant-numeric:tabular-nums}
+.streak{position:absolute;left:0;top:50%;height:2px;width:0;background:linear-gradient(90deg,transparent,#fff);opacity:.5}
+
+/* ============ CARDS ============ */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;transition:.2s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:var(--orange)}
+.card .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chip{width:42px;height:42px;border-radius:50%;background:var(--orange);
+  display:flex;align-items:center;justify-content:center;font-family:'Archivo Black',sans-serif;font-size:16px;color:#111;flex-shrink:0}
+.card .nm2{font-weight:900;font-size:15px;line-height:1.1}
+.card .lvl{font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--dim);font-weight:600;margin-top:3px}
+.stats{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-bottom:10px;font-weight:600}
+.stats b{color:var(--txt);font-size:14px}
+.xpbar{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.xpfill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:4px;transition:width 1.2s ease-out}
+.badges{display:flex;gap:5px;flex-wrap:wrap}
+.bg{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--panel2);border:1px solid var(--line)}
+.bg.hot{background:rgba(255,61,139,.16);border-color:var(--pink);color:var(--pink)}
+.bg.pf{background:rgba(0,229,192,.14);border-color:var(--neon);color:var(--neon)}
+.bg.mvp{background:rgba(255,210,63,.16);border-color:var(--gold);color:var(--gold)}
+.bg.bi{background:rgba(139,92,246,.16);border-color:var(--purple);color:var(--purple)}
+
+/* ============ QUOTES ============ */
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:8px}
+details[open]{border-color:var(--orange)}
+summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▼";font-size:9px;color:var(--dim)}
+details[open] summary::after{content:"▲"}
+details p{font-size:13px;color:#cfcfd6;margin-top:10px;padding:8px 12px;border-left:3px solid var(--orange);
+  background:var(--panel2);border-radius:0 8px 8px 0;line-height:1.55}
+.sec{font-size:12px;font-weight:600;letter-spacing:.28em;text-transform:uppercase;color:var(--dim);margin:0 0 14px}
+
+.drop{border:3px dashed var(--line);border-radius:16px;padding:36px;text-align:center;color:var(--dim);
+  margin-bottom:20px;font-weight:700;transition:.2s}
+.drop.over{border-color:var(--orange);color:var(--orange);background:rgba(225,193,48,.06)}
+.empty{text-align:center;padding:40px;color:var(--dim);font-weight:600}
+
+/* Confetti */
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:99}
+.cf{position:absolute;width:9px;height:14px;opacity:0}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:0}}
+
+@media(max-width:600px){
+  .who{width:80px;font-size:11px}.pts{width:38px;font-size:13px}.rank{width:22px;font-size:13px}
+  .pod{width:96px}.ava{width:56px;height:56px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.controls,.drop,#confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div id="confetti"></div>
+<div class="wrap">
+
+<header>
+  <div class="title"><span class="a">REVIEW</span> <span class="b">RACE</span></div>
+  <div class="tag">Google Reviews · Puerto Rico</div>
+  <div class="season" id="seasonTag">TEMPORADA ACTIVA</div>
+</header>
+
+<div class="controls">
+  <select id="branchFilter"><option value="">🌎 Todas las sucursales</option></select>
+  <span class="modeRow adminonly" id="modeRow">
+    <button id="mPaste" class="sel">✍️ Pegar</button>
+    <button id="mFile">📂 CSV</button>
+  </span>
+  <label class="file adminonly" id="fileLbl" style="display:none">📂 Subir CSV<input type="file" id="csvIn" accept=".csv"></label>
+  <button id="replayBtn">🔁 Repetir carrera</button>
+  <button class="go" id="printBtn">🖨️ Imprimir</button>
+  <button id="lockBtn">🔒 Modo gerente</button>
+</div>
+
+
+<div class="syncbar">
+  <span class="dotl" id="syncDot"></span>
+  <span class="st" id="syncSt">Conectando…</span>
+  <span class="meta" id="syncMeta"></span>
+  <span class="lockstate" id="lockState">Solo lectura</span>
+</div>
+
+
+<div class="pastebox adminonly" id="pasteBox">
+  <h4>Pegar reviews</h4>
+  <div class="hint">
+    Pega directo desde <b>Google Reviews</b> (con nombres, estrellas y respuestas — se limpia solo),
+    o una review por línea: <code>5 Ana fue excelente</code>. También acepta el CSV de InMoment.
+    <br><b>Cada publicación reemplaza toda la carrera</b> — pega todos los reviews de una vez.
+  </div>
+  <div class="branchPick">
+    <span class="lbl">Etiquetar como</span>
+    <button id="brIV" class="sel">📍 Isla Verde Mall</button>
+    <button id="brAG" hidden>📍 Otra sucursal</button>
+  </div>
+  <textarea id="pasteIn" placeholder="5 Ana was very helpful and professional&#10;5 Luis es el mejor, super amable&#10;1 Terrible wait time at the counter"></textarea>
+  <div class="pasteFoot">
+    <span class="parsePrev grow" id="parsePrev">—</span>
+    <button id="pasteClear">Limpiar</button>
+    <button class="go" id="pasteGo">Publicar</button>
+  </div>
+  <div class="branchState" id="branchState"></div>
+  <div class="suggests" id="suggests"></div>
+  <div class="rosterNote" id="rosterNote"></div>
+</div>
+
+<div class="drop adminonly" id="drop">Suelta aquí tu export de Google Reviews (.csv)</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="sec">🏆 Podio</div>
+<div class="podium" id="podium"></div>
+
+
+<div class="sec">🎁 Premios de la temporada <span style="float:right;font-size:10px;letter-spacing:.1em">clic para editar</span></div>
+<div class="prizes" id="prizes">
+  <div class="prize p1">
+    <span class="edithint">editar</span>
+    <div class="ph"><span class="medal">🥇</span><span class="plc">1er Lugar</span></div>
+    <div class="winner tbd" id="w1">Por definir</div>
+    <div class="pz" id="pz1" contenteditable="true" data-ph="Escribe el premio…"></div>
+  </div>
+  <div class="prize p2">
+    <span class="edithint">editar</span>
+    <div class="ph"><span class="medal">🥈</span><span class="plc">2do Lugar</span></div>
+    <div class="winner tbd" id="w2">Por definir</div>
+    <div class="pz" id="pz2" contenteditable="true" data-ph="Escribe el premio…"></div>
+  </div>
+  <div class="prize p3">
+    <span class="edithint">editar</span>
+    <div class="ph"><span class="medal">🥉</span><span class="plc">3er Lugar</span></div>
+    <div class="winner tbd" id="w3">Por definir</div>
+    <div class="pz" id="pz3" contenteditable="true" data-ph="Escribe el premio…"></div>
+  </div>
+</div>
+<div class="prize-note">Los premios se sincronizan para todos. Solo el modo gerente puede editarlos.</div>
+
+<div class="track-box">
+  <div class="hdr">
+    <h2>🏁 La Pista</h2>
+    <span class="pill" id="raceNote">—</span>
+  </div>
+  <div id="track"><div class="empty">Sin datos.</div></div>
+</div>
+
+<div class="sec">🎮 Cartas de agente</div>
+<div class="grid" id="cards"></div>
+
+<div class="sec">💬 Lo que dicen los clientes</div>
+<div id="quotes"></div>
+
+</div>
+
+<div class="modal" id="pinModal">
+  <div class="mbox">
+    <h3>Modo gerente</h3>
+    <p>Introduce el PIN para subir datos y editar premios</p>
+    <input type="password" id="pinIn" inputmode="numeric" maxlength="8" placeholder="••••">
+    <div class="err" id="pinErr"></div>
+    <div class="row">
+      <button id="pinCancel">Cancelar</button>
+      <button class="go" id="pinOk">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+/* ================= ROSTER ================= */
+/* PENDIENTE: roster de agentes de U-Save con las variantes de cada nombre
+   que suelen escribir los clientes. Estos tres son de ejemplo. */
+const ROSTER=[
+ {name:"Agente Uno",alias:["agente uno","uno"]},
+ {name:"Agente Dos",alias:["agente dos","dos"]},
+ {name:"Agente Tres",alias:["agente tres","tres"]}
+];
+
+/* Alias aprendidos: los que tú apruebas se guardan y aplican a futuro */
+let LEARNED = {};              /* { "anna": "Ana Rivera", ... } */
+let REJECTED = {};             /* { "anna|Ana Rivera": true } — no volver a preguntar */
+
+function allAliases(){
+  const map = [];
+  ROSTER.forEach(p => p.alias.forEach(a => map.push({a:norm(a), name:p.name})));
+  Object.keys(LEARNED).forEach(a => map.push({a:norm(a), name:LEARNED[a]}));
+  return map;
+}
+
+const CARS=["🏎️","🚗","🚙","🛻","🚐","🏍️","🛺","🚕","🚓","🚛","🚑","🚌","🚎","🏎","🛵","🚚","🦽","🚜","🛴","🚔","🚍"];
+const COLORS=["linear-gradient(90deg,#FF8C3A,#E1C130)","linear-gradient(90deg,#FACC15,#c9a00d)",
+"linear-gradient(90deg,#D6DCE5,#8d939b)","linear-gradient(90deg,#E08B4B,#96562a)",
+"linear-gradient(90deg,#43D17C,#259252)","linear-gradient(90deg,#F4F1EC,#a9a49b)",
+"linear-gradient(90deg,#8B5CF6,#5b32c9)","linear-gradient(90deg,#EF4444,#a81f1f)",
+"linear-gradient(90deg,#4EA8FF,#1f6fd0)","linear-gradient(90deg,#FF9F1C,#c47500)",
+"linear-gradient(90deg,#22D3EE,#0e7d90)","linear-gradient(90deg,#F472B6,#be3d80)",
+"linear-gradient(90deg,#A3E635,#65950f)","linear-gradient(90deg,#FB923C,#c05f12)",
+"linear-gradient(90deg,#C084FC,#7c3ec9)","linear-gradient(90deg,#2DD4BF,#12897d)",
+"linear-gradient(90deg,#FDA4AF,#c04f5e)","linear-gradient(90deg,#818CF8,#4046c9)",
+"linear-gradient(90deg,#FCD34D,#c99a0d)","linear-gradient(90deg,#6EE7B7,#2f9d72)",
+"linear-gradient(90deg,#FCA5A5,#c25454)"];
+const LEVELS=[[10,"LEYENDA"],[7,"ELITE"],[5,"VETERANO"],[3,"PRO"],[2,"RETADOR"],[0,"NOVATO"]];
+
+let RAW=[];
+
+/* ================= CSV ================= */
+function parseCSV(t){
+  const rows=[];let row=[],cur="",q=false;
+  t=t.replace(/\r\n/g,"\n").replace(/\r/g,"\n");
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){cur+='"';i++;}else q=false;} else cur+=c; }
+    else{ if(c==='"')q=true; else if(c===','){row.push(cur);cur="";}
+      else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur="";} else cur+=c; }}
+  if(cur.length||row.length){row.push(cur);rows.push(row);}
+  if(!rows.length)return[];
+  const h=rows.shift().map(x=>x.trim());
+  return rows.filter(r=>r.some(v=>v&&v.trim())).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o;});
+}
+const norm=s=>(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function findMentions(c){
+  const t=" "+norm(c).replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ")+" ";
+  const h=new Set();
+  allAliases().forEach(({a,name})=>{ if(t.includes(" "+a+" ")) h.add(name); });
+  return[...h];
+}
+function ingest(rows,fromRemote){
+  RAW=rows.map(r=>{
+    const comment=r["Social Review Comment"]||r["Customer Comment"]||"";
+    const rt=parseFloat(r["Google+ Review Rating"]||r["5-Star Rating"]||"");
+    return{branch:r["Branch Name"]||r["Branch"]||"—",comment,rating:isNaN(rt)?null:rt,agents:findMentions(comment)};
+  });
+  const sel=document.getElementById("branchFilter"),cur=sel.value;
+  const set=[...new Set(RAW.map(r=>r.branch))].sort();
+  sel.innerHTML='<option value="">🌎 Todas las sucursales</option>'+set.map(b=>`<option value="${b}">📍 ${b}</option>`).join("");
+  if(set.includes(cur))sel.value=cur;
+  const dz=document.getElementById("drop"); if(dz) dz.style.display="none";
+  render(true);
+}
+
+/* ================= RENDER ================= */
+function render(animate){
+  const f=document.getElementById("branchFilter").value;
+  const data=f?RAW.filter(r=>r.branch===f):RAW;
+  const rated=data.filter(r=>r.rating!==null);
+  const total=data.length;
+  const avg=rated.length?rated.reduce((s,r)=>s+r.rating,0)/rated.length:0;
+  const five=rated.filter(r=>r.rating===5).length;
+  const low=rated.filter(r=>r.rating<=2).length;
+  const named=data.filter(r=>r.agents.length).length;
+  const pct=total?Math.round(named/total*100):0;
+  const withText=data.filter(r=>(r.comment||"").trim()).length;
+
+  /* El pegado de Google no entrega la estrella real: todo llega como 5.
+     Si no hay variación de rating, ocultamos los KPIs de calificación
+     en vez de mostrar un 5.00 falso. */
+  const ratingsReal = rated.length>0 && five < rated.length;
+
+  const mentionTotal = data.reduce((s,r)=>s+r.agents.length,0);
+
+  document.getElementById("kpis").innerHTML=`
+   <div class="kpi"><span class="ic">📣</span><div class="n">${total}</div><div class="l">Reviews totales</div></div>
+   ${ratingsReal ? `
+   <div class="kpi g"><span class="ic">⭐</span><div class="n">${avg.toFixed(2)}</div><div class="l">Rating promedio</div></div>
+   <div class="kpi g"><span class="ic">🌟</span><div class="n">${five}</div><div class="l">Perfectas 5★</div></div>
+   <div class="kpi r"><span class="ic">💥</span><div class="n">${low}</div><div class="l">Golpes 1–2★</div></div>` : `
+   <div class="kpi g"><span class="ic">💬</span><div class="n">${withText}</div><div class="l">Con comentario</div></div>
+   <div class="kpi o"><span class="ic">🏁</span><div class="n">${mentionTotal}</div><div class="l">Menciones totales</div></div>`}
+   <div class="kpi p"><span class="ic">🎯</span><div class="n">${named}</div><div class="l">Con nombre</div></div>
+   <div class="kpi"><span class="ic">🔥</span><div class="n">${pct}%</div><div class="l">Tasa de mención</div></div>`;
+
+  const agg={};
+  data.forEach(r=>r.agents.forEach(a=>{
+    const A=agg[a]=agg[a]||{name:a,count:0,sum:0,rated:0,five:0,low:0,quotes:[],bi:false};
+    A.count++;
+    if(r.rating!==null){A.sum+=r.rating;A.rated++;if(r.rating===5)A.five++;if(r.rating<=2)A.low++;}
+    if(r.comment){A.quotes.push(r.comment);
+      if(/[áéíóúñ¿¡]|gracias|excelente|muy buena|amable|mejor/i.test(r.comment))A.bi=true;}
+  }));
+  const board=Object.values(agg).sort((a,b)=>b.count-a.count||
+    (b.rated?b.sum/b.rated:0)-(a.rated?a.sum/a.rated:0)||a.name.localeCompare(b.name));
+  const max=board.length?board[0].count:1;
+  const ini=n=>n.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  const lvl=c=>LEVELS.find(l=>c>=l[0])[1];
+
+  document.getElementById("raceNote").textContent=board.length
+    ?`👑 Líder: ${board[0].name} · ${board[0].count} menciones`:"sin menciones";
+  document.getElementById("seasonTag").textContent=
+    `TEMPORADA · ${total} REVIEWS · ${board.length} CORREDORES`;
+
+  /* Podio */
+  const order=[board[1],board[0],board[2]].filter(Boolean);
+  const cls={0:"p1",1:"p2",2:"p3"};
+  document.getElementById("podium").innerHTML=board.length?order.map(a=>{
+    const i=board.indexOf(a);
+    return `<div class="pod ${cls[i]}">
+      ${i===0?'<span class="crown">👑</span>':''}
+      <div class="ava">${ini(a.name)}</div>
+      <div class="nm">${a.name}</div>
+      <div class="sc">${a.count}</div>
+      <div class="block">${i+1}</div></div>`;
+  }).join(""):`<div class="empty">Sin corredores.</div>`;
+
+  if(typeof renderBranchState==="function") renderBranchState();
+
+  /* Ganadores de premios */
+  [0,1,2].forEach(i=>{
+    const el=document.getElementById("w"+(i+1));
+    if(board[i]){ el.textContent=board[i].name; el.classList.remove("tbd"); }
+    else{ el.textContent="Por definir"; el.classList.add("tbd"); }
+  });
+
+  /* Pista */
+  const track=document.getElementById("track");
+  track.innerHTML=board.length?board.map((a,i)=>`
+    <div class="lane">
+      <div class="rank">${i+1}</div>
+      <div class="who">${a.name}</div>
+      <div class="rail"><div class="car" data-w="${Math.max(9,a.count/max*95)}"
+        style="width:9%;background:${COLORS[i%COLORS.length]}">
+        <span>${a.count}</span><span class="em">${CARS[i%CARS.length]}</span></div></div>
+      <div class="pts">${a.count}</div>
+    </div>`).join(""):`<div class="empty">Ninguna mención detectada.</div>`;
+
+  if(animate){
+    requestAnimationFrame(()=>setTimeout(()=>{
+      track.querySelectorAll(".car").forEach(c=>c.style.width=c.dataset.w+"%");
+    },120));
+    if(board.length)setTimeout(confetti,1500);
+  } else track.querySelectorAll(".car").forEach(c=>c.style.width=c.dataset.w+"%");
+
+  /* Cartas */
+  document.getElementById("cards").innerHTML=board.map((a,i)=>{
+    const av=a.rated?a.sum/a.rated:0;
+    const b=[];
+    if(i===0)b.push('<span class="bg mvp">👑 MVP</span>');
+    if(a.count>=3)b.push('<span class="bg hot">🔥 EN RACHA</span>');
+    if(ratingsReal&&a.rated&&a.low===0&&a.five===a.rated)b.push('<span class="bg pf">💎 PERFECTO</span>');
+    if(a.bi)b.push('<span class="bg bi">🌎 BILINGÜE</span>');
+    return `<div class="card">
+      <div class="top"><div class="chip">${ini(a.name)}</div>
+        <div><div class="nm2">${a.name}</div><div class="lvl">${lvl(a.count)} · Nivel ${a.count}</div></div></div>
+      <div class="stats"><span>📣 <b>${a.count}</b> menc.</span>
+        ${ratingsReal?`<span>⭐ <b>${a.rated?av.toFixed(1):"—"}</b></span>
+        <span>🌟 <b>${a.five}</b></span>`:`<span>💬 <b>${a.quotes.length}</b> comentarios</span>`}</div>
+      <div class="xpbar"><div class="xpfill" style="width:${a.count/max*100}%"></div></div>
+      <div class="badges">${b.join("")||'<span class="bg">🚀 EN CARRERA</span>'}</div>
+    </div>`;
+  }).join("")||`<div class="empty">Sin agentes.</div>`;
+
+  /* Quotes */
+  document.getElementById("quotes").innerHTML=board.map(a=>`
+    <details><summary><span>${CARS[board.indexOf(a)%CARS.length]} ${a.name}</span>
+      <span class="pill">${a.count} mención${a.count===1?"":"es"}</span></summary>
+      ${a.quotes.map(q=>`<p>${q.replace(/</g,"&lt;")}</p>`).join("")||"<p>Sin texto.</p>"}
+    </details>`).join("")||`<div class="empty">Sin comentarios.</div>`;
+}
+
+/* ================= CONFETTI ================= */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const box=document.getElementById("confetti");
+  const cols=["#E1C130","#FACC15","#43D17C","#F4F1EC","#FF8C3A","#EF4444"];
+  for(let i=0;i<90;i++){
+    const d=document.createElement("div");
+    d.className="cf";
+    d.style.left=Math.random()*100+"vw";
+    d.style.top="-20px";
+    d.style.background=cols[i%cols.length];
+    d.style.opacity="1";
+    d.style.animation=`fall ${2.2+Math.random()*1.8}s linear ${Math.random()*.6}s forwards`;
+    box.appendChild(d);
+    setTimeout(()=>d.remove(),5200);
+  }
+}
+
+/* ================= EVENTOS ================= */
+function readFile(f){
+  if(!isAdmin){alert("Activa el modo gerente para subir datos.");return;}
+  const r=new FileReader();
+  r.onload=e=>{ const txt=e.target.result; ingest(parseCSV(txt)); pushCSV(txt); };
+  r.readAsText(f,"utf-8");
+}
+document.getElementById("csvIn").addEventListener("change",e=>{if(e.target.files[0])readFile(e.target.files[0])});
+document.getElementById("branchFilter").addEventListener("change",()=>render(true));
+document.getElementById("replayBtn").addEventListener("click",()=>render(true));
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+const drop=document.getElementById("drop");
+["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+document.body.addEventListener("dragover",e=>e.preventDefault());
+document.body.addEventListener("drop",e=>e.preventDefault());
+
+
+/* ================= FIREBASE ================= */
+const FIREBASE_CONFIG = window.HUB.firebase;
+const RACE_PATH   = "review_race/current";
+const PRIZES_PATH = "review_race/prizes";
+const ALIAS_PATH  = "review_race/aliases";
+
+let db=null, fbRef=null, fbSet=null, remoteReady=false;
+
+const dot=document.getElementById("syncDot");
+const stx=document.getElementById("syncSt");
+const meta=document.getElementById("syncMeta");
+
+function setSync(state,text,extra){
+  dot.className="dotl"+(state==="on"?" on":state==="err"?" err":"");
+  stx.textContent=text;
+  meta.innerHTML=extra||"";
+}
+
+async function initFirebase(){
+  try{
+    const {initializeApp}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+    const {getDatabase,ref,onValue,set}=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+    const app=initializeApp(FIREBASE_CONFIG);
+    db=getDatabase(app); fbRef=ref; fbSet=set;
+
+    /* --- dataset --- */
+    onValue(ref(db,RACE_PATH),snap=>{
+      const d=snap.val();
+      remoteReady=true;
+      if(d&&d.csv){
+        ingest(parseCSV(d.csv),true);
+        const when=d.ts?new Date(d.ts):null;
+        setSync("on","En vivo",
+          when?`· Actualizado <b>${when.toLocaleDateString("es-PR",{day:"2-digit",month:"short"})} ${when.toLocaleTimeString("es-PR",{hour:"2-digit",minute:"2-digit"})}</b>`:"");
+      }else{
+        setSync("on","En vivo","· Sin datos subidos todavía");
+      }
+    },err=>setSync("err","Sin conexión","· revisa tu internet"));
+
+    /* --- alias aprendidos --- */
+    onValue(ref(db,ALIAS_PATH),snap=>{
+      LEARNED = snap.val() || {};
+      if(typeof renderRosterNote==="function") renderRosterNote();
+      if(RAW.length) render(false);
+    });
+
+    /* --- premios --- */
+    onValue(ref(db,PRIZES_PATH),snap=>{
+      const p=snap.val()||{};
+      [1,2,3].forEach(i=>{
+        const el=document.getElementById("pz"+i);
+        if(document.activeElement!==el) el.textContent=p["p"+i]||"";
+      });
+    });
+  }catch(e){
+    console.error("Firebase:",e);
+    setSync("err","Sin conexión","· no cargó Firebase — <a href=\"#\" id=\"retryFb\" style=\"color:var(--orange)\">reintentar</a>");
+    const rt=document.getElementById("retryFb");
+    if(rt) rt.addEventListener("click",ev=>{ev.preventDefault();setSync("","Reconectando…","");initFirebase();});
+  }
+}
+
+function pushCSV(csv){
+  if(!db){alert("Sin conexión a Firebase.");return;}
+  setSync("","Subiendo…","");
+  fbSet(fbRef(db,RACE_PATH),{csv,ts:Date.now()})
+    .then(()=>setSync("on","En vivo","· subido ahora"))
+    .catch(e=>{setSync("err","Error al subir","· "+e.message);alert("No se pudo subir: "+e.message);});
+}
+
+function pushLearned(){
+  renderRosterNote();
+  if(!db||!isAdmin) return;
+  fbSet(fbRef(db,ALIAS_PATH),LEARNED).catch(e=>console.error(e));
+}
+
+function pushPrizes(){
+  if(!db||!isAdmin) return;
+  const o={};[1,2,3].forEach(i=>o["p"+i]=document.getElementById("pz"+i).textContent.trim());
+  fbSet(fbRef(db,PRIZES_PATH),o).catch(e=>console.error(e));
+}
+
+/* ================= MODO GERENTE (PIN) ================= */
+let isAdmin=false;
+/* SHA-256 de "IV" — mismo PIN que las demás herramientas del Hub */
+const ADMIN_HASH=window.HUB.pinHash;
+
+async function sha256(t){
+  const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+function setAdmin(on){
+  isAdmin=on;
+  document.body.classList.toggle("admin",on);
+  const ls=document.getElementById("lockState");
+  ls.textContent=on?"Modo gerente":"Solo lectura";
+  ls.classList.toggle("unlocked",on);
+  document.getElementById("lockBtn").textContent=on?"🔓 Salir de gerente":"🔒 Modo gerente";
+  [1,2,3].forEach(i=>document.getElementById("pz"+i).setAttribute("contenteditable",on?"true":"false"));
+  try{ sessionStorage.setItem("rr_admin",on?"1":"0"); }catch(e){}
+  if(typeof syncMode==="function") syncMode(on);
+}
+
+const modal=document.getElementById("pinModal");
+const pinIn=document.getElementById("pinIn");
+const pinErr=document.getElementById("pinErr");
+
+document.getElementById("lockBtn").addEventListener("click",()=>{
+  if(isAdmin){ setAdmin(false); return; }
+  pinIn.value=""; pinErr.textContent=""; modal.classList.add("on"); setTimeout(()=>pinIn.focus(),50);
+});
+document.getElementById("pinCancel").addEventListener("click",()=>modal.classList.remove("on"));
+modal.addEventListener("click",e=>{ if(e.target===modal) modal.classList.remove("on"); });
+pinIn.addEventListener("keydown",e=>{ if(e.key==="Enter") tryPin(); });
+document.getElementById("pinOk").addEventListener("click",tryPin);
+
+async function tryPin(){
+  const h=await sha256(pinIn.value.trim());
+  if(h===ADMIN_HASH){ setAdmin(true); modal.classList.remove("on"); }
+  else{ pinErr.textContent="PIN incorrecto"; pinIn.value=""; pinIn.focus(); }
+}
+
+/* ================= PREMIOS (edición) ================= */
+[1,2,3].forEach(i=>{
+  const el=document.getElementById("pz"+i);
+  el.addEventListener("input",()=>{ if(isAdmin) pushPrizes(); });
+  el.addEventListener("blur",()=>{ if(isAdmin) pushPrizes(); });
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();el.blur();} });
+  el.addEventListener("paste",e=>{
+    e.preventDefault();
+    document.execCommand("insertText",false,(e.clipboardData||window.clipboardData).getData("text"));
+  });
+});
+
+/* ================= DATA (tu export) ================= */
+const DEMO=`Branch Name,Google+ Review Rating,Social Review Comment
+U-SAVE ISLA VERDE,5,Agente Uno was very helpful and professional (ejemplo)
+U-SAVE ISLA VERDE,5,"Agente Dos fue excelente, muy amable (ejemplo)"
+U-SAVE ISLA VERDE,5,Great service from Agente Uno and Agente Tres (ejemplo)
+U-SAVE ISLA VERDE,1,Long wait at the counter (ejemplo)
+U-SAVE ISLA VERDE,5,`;
+
+
+/* ================= COINCIDENCIA APROXIMADA ================= */
+/* Distancia de edición (Levenshtein) con corte temprano */
+function editDist(a,b,max){
+  if(Math.abs(a.length-b.length)>max) return max+1;
+  let prev=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){
+    const cur=[i]; let best=i;
+    for(let j=1;j<=b.length;j++){
+      const c = a[i-1]===b[j-1] ? prev[j-1]
+              : 1+Math.min(prev[j-1],prev[j],cur[j-1]);
+      cur[j]=c; if(c<best) best=c;
+    }
+    if(best>max) return max+1;
+    prev=cur;
+  }
+  return prev[b.length];
+}
+
+/* Palabras que nunca son nombres de agente */
+const STOP=new Set(("the and for was were with this that have has had you your our their they them from very good great service car rental usave u-save green motion puerto rico san juan aguadilla staff team front desk airport shuttle return pick drop off time excellent amazing awesome nice friendly helpful professional recommend experience customer thank thanks gracias muy buen buena bueno excelente servicio carro auto todo super mejor recomiendo atencion amable rapido facil dear owner review star stars"
+).split(/\s+/));
+
+/* Umbral por largo: nombres cortos exigen match casi exacto */
+function tolFor(len){ return len<=4 ? 0 : len<=6 ? 1 : 2; }
+
+/* Busca palabras parecidas a un agente que NO estén ya cubiertas */
+function findSuggestions(rows){
+  const known=new Set(allAliases().map(x=>x.a));
+  const out={};   /* clave: "palabra|Nombre" -> {word,name,count,ctx} */
+
+  rows.forEach(r=>{
+    const raw=r["Social Review Comment"]||"";
+    const words=norm(raw).replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(Boolean);
+    words.forEach(w=>{
+      if(w.length<4||STOP.has(w)||known.has(w)||/^\d+$/.test(w)) return;
+      let best=null,bestD=99;
+      allAliases().forEach(({a,name})=>{
+        if(a.includes(" ")) return;                 /* solo alias de una palabra */
+        const tol=tolFor(Math.max(a.length,w.length));
+        if(tol===0) return;
+        const d=editDist(w,a,tol);
+        if(d<=tol && d<bestD){ bestD=d; best=name; }
+      });
+      if(!best) return;
+      const key=w+"|"+best;
+      if(REJECTED[key]) return;
+      if(!out[key]) out[key]={word:w,name:best,count:0,ctx:raw};
+      out[key].count++;
+    });
+  });
+  return Object.values(out).sort((a,b)=>b.count-a.count).slice(0,6);
+}
+
+/* ================= UI DE SUGERENCIAS ================= */
+const sgBox=document.getElementById("suggests");
+
+function renderSuggestions(rows){
+  const list=findSuggestions(rows);
+  if(!list.length){ sgBox.classList.remove("on"); sgBox.innerHTML=""; return; }
+  sgBox.classList.add("on");
+  sgBox.innerHTML='<div class="sgTitle">Nombres parecidos encontrados</div>'+
+    list.map((x,i)=>`
+      <div class="sg" data-i="${i}">
+        <span class="q">¿<b>${x.word}</b> es <i>${x.name}</i>?
+          ${x.count>1?`<span style="color:var(--dim)"> · ${x.count} veces</span>`:""}
+          <span class="ctx">${x.ctx.replace(/</g,"&lt;").slice(0,110)}</span>
+        </span>
+        <button class="yes" data-act="y" data-i="${i}">Sí</button>
+        <button class="no"  data-act="n" data-i="${i}">No</button>
+      </div>`).join("");
+  sgBox._list=list;
+}
+
+sgBox.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-act]"); if(!b) return;
+  const x=sgBox._list[+b.dataset.i]; if(!x) return;
+  if(b.dataset.act==="y"){ LEARNED[x.word]=x.name; pushLearned(); }
+  else { REJECTED[x.word+"|"+x.name]=true; }
+  updatePreview();
+});
+
+function renderRosterNote(){
+  const n=Object.keys(LEARNED).length;
+  const el=document.getElementById("rosterNote");
+  if(!n){ el.innerHTML=""; return; }
+  el.innerHTML=`<b>${n}</b> variante${n===1?"":"s"} aprendida${n===1?"":"s"}: `+
+    Object.keys(LEARNED).map(k=>`${k} → ${LEARNED[k]}`).join(" · ")+
+    ` <button id="clearLearned">Olvidar</button>`;
+  document.getElementById("clearLearned").addEventListener("click",()=>{
+    if(!confirm("¿Olvidar todas las variantes aprendidas?"))return;
+    LEARNED={}; pushLearned(); updatePreview();
+  });
+}
+
+
+/* ================= FORMATO GOOGLE ================= */
+/* Detecta el texto copiado directo del panel de Google Reviews:
+   nombre + "open_in_new", línea de conteo, línea de estrellas, comentario,
+   y luego el bloque de respuesta del dueño (que se descarta). */
+function looksGoogle(t){
+  return /open[_\s]?in[_\s]?new/i.test(t) && /star\s*star|^\s*star\b/mi.test(t);
+}
+
+function parseGoogle(txt){
+  const lines = txt.replace(/\r/g,"").split("\n");
+  const out=[]; let i=0;
+  const isReviewer = l => /open[_\s]?in[_\s]?new\s*$/i.test(l);
+  const isStars    = l => /^star(star)*(\s|$)/.test(l.trim());
+  const isMetaCnt  = l => /^\s*(Local Guide\s*[•·]\s*)?\d+\s+reviews?\s*[•·]\s*\d+\s+photos?\s*$/i.test(l);
+  const isOwnerHdr = l => /^\s*U-Save Rent A Car/i.test(l);
+  const isOwnerTag = l => /^\s*Owner\s*$/i.test(l);
+
+  while(i<lines.length){
+    if(!isReviewer(lines[i])){ i++; continue; }
+    i++;
+    if(i<lines.length && isMetaCnt(lines[i])) i++;
+
+    let rating=null;
+    if(i<lines.length && isStars(lines[i])){
+      const m=lines[i].match(/star/g);
+      rating=m?m.length:null;
+      i++;
+    }
+
+    const buf=[];
+    while(i<lines.length){
+      const l=lines[i];
+      if(isReviewer(l)||isOwnerHdr(l)||isOwnerTag(l)) break;
+      if(l.trim()) buf.push(l.trim());
+      i++;
+    }
+    while(i<lines.length && !isReviewer(lines[i])) i++;
+
+    const comment=buf.join(" ")
+      .replace(/\s*View full review\s*$/i,"")
+      .replace(/\s+/g," ").trim();
+
+    out.push({
+      "Branch Name":"—",
+      "Google+ Review Rating": rating==null?"5":String(Math.min(5,Math.max(1,rating))),
+      "Social Review Comment": comment
+    });
+  }
+  return out;
+}
+
+
+/* ================= SUCURSALES ================= */
+const BRANCHES = {
+  "IV":"U-SAVE ISLA VERDE",
+  "AG":"OTRA SUCURSAL"
+};
+let pasteBranch = "IV";
+
+function setPasteBranch(code){
+  pasteBranch = code;
+  document.getElementById("brIV").classList.toggle("sel", code==="IV");
+  document.getElementById("brAG").classList.toggle("sel", code==="AG");
+  updatePreview();
+}
+document.getElementById("brIV").addEventListener("click",()=>setPasteBranch("IV"));
+document.getElementById("brAG").addEventListener("click",()=>setPasteBranch("AG"));
+
+/* Muestra qué hay guardado por sucursal */
+function renderBranchState(){
+  const el=document.getElementById("branchState");
+  if(!el) return;
+  if(!RAW.length){ el.innerHTML=""; return; }
+  const iv=RAW.filter(r=>r.branch===BRANCHES["IV"]).length;
+  const ag=RAW.filter(r=>r.branch===BRANCHES["AG"]).length;
+  el.innerHTML = `<span class="dot"></span>En la carrera ahora: <b>${RAW.length}</b> reviews`+
+    (iv||ag ? ` (Isla Verde ${iv})` : "");
+}
+
+/* ================= PEGAR REVIEWS ================= */
+/* Convierte texto pegado a filas. Formatos aceptados:
+   "5 comentario"  |  "5★ comentario"  |  "5 | comentario"  |  "comentario" (asume 5)
+   Si detecta cabecera CSV de InMoment, usa el parser CSV normal. */
+function parsePasted(txt){
+  const t=txt.trim();
+  if(!t) return [];
+  if(/Branch Name|Social Review Comment|Google\+ Review Rating/i.test(t.split("\n")[0]))
+    return parseCSV(t);
+  if(looksGoogle(t)) return parseGoogle(t);
+  return t.split(/\n+/).map(line=>{
+    const L=line.trim();
+    if(!L) return null;
+    const m=L.match(/^\s*([1-5])\s*(?:★|\*|estrellas?|stars?)?\s*[.\-|:)]?\s+(.*)$/i);
+    const rating = m ? m[1] : "5";
+    const comment = m ? m[2].trim() : L;
+    if(!comment) return null;
+    return {"Branch Name":"—","Google+ Review Rating":rating,"Social Review Comment":comment};
+  }).filter(Boolean);
+}
+
+function toCSV(rows){
+  const esc=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+  return "Branch Name,Google+ Review Rating,Social Review Comment\n"+
+    rows.map(r=>[r["Branch Name"],r["Google+ Review Rating"],r["Social Review Comment"]].map(esc).join(",")).join("\n");
+}
+
+const pasteIn=document.getElementById("pasteIn");
+const parsePrev=document.getElementById("parsePrev");
+
+function updatePreview(){
+  const t=pasteIn.value.trim();
+  const rows=parsePasted(pasteIn.value);
+  renderRosterNote();
+  if(!rows.length){ parsePrev.textContent="—"; sgBox.classList.remove("on"); sgBox.innerHTML=""; return; }
+  renderSuggestions(rows);
+  const named=rows.filter(r=>findMentions(r["Social Review Comment"]).length).length;
+  const names=new Set();
+  rows.forEach(r=>findMentions(r["Social Review Comment"]).forEach(n=>names.add(n)));
+  const fmt = /Branch Name|Social Review Comment/i.test(t.split("\n")[0]) ? "CSV"
+            : looksGoogle(t) ? "Google" : "línea por línea";
+  const five=rows.filter(r=>r["Google+ Review Rating"]==="5").length;
+  const low=rows.filter(r=>+r["Google+ Review Rating"]<=2).length;
+  const realStars = five < rows.length;
+  const mentions = rows.reduce((s2,r)=>s2+findMentions(r["Social Review Comment"]).length,0);
+  const brShort = BRANCHES[pasteBranch].split(" - ")[1];
+  parsePrev.innerHTML=`→ <b>${brShort}</b> · formato <b>${fmt}</b> · <b>${rows.length}</b> review${rows.length===1?"":"s"} · `+
+    (realStars ? `${five} de 5★${low?` · ${low} de 1–2★`:""} · ` : ``)+
+    `<b>${named}</b> con nombre · <b>${mentions}</b> menciones`+
+    (names.size?`<br><span style="color:var(--dim)">${[...names].join(", ")}</span>`:"");
+}
+pasteIn.addEventListener("input",updatePreview);
+
+document.getElementById("pasteClear").addEventListener("click",()=>{
+  pasteIn.value=""; updatePreview(); pasteIn.focus();
+});
+
+document.getElementById("pasteGo").addEventListener("click",()=>{
+  if(!isAdmin){alert("Activa el modo gerente para publicar.");return;}
+  const fresh=parsePasted(pasteIn.value);
+  if(!fresh.length){alert("No hay reviews que publicar.");return;}
+
+  const branchName = BRANCHES[pasteBranch];
+
+  /* Etiqueta el pegado con la sucursal elegida */
+  fresh.forEach(r=>r["Branch Name"]=branchName);
+
+  /* Reemplaza TODO con este pegado — sin acumular.
+     Pega todos los reviews de una vez. */
+  const csv=toCSV(fresh);
+  ingest(parseCSV(csv));
+  pushCSV(csv);
+
+  pasteIn.value="";
+  updatePreview();
+  alert(`Publicado: ${fresh.length} reviews de ${branchName.split(" - ")[1]}.`);
+});
+
+/* Alternar Pegar / CSV */
+const mPaste=document.getElementById("mPaste"), mFile=document.getElementById("mFile");
+const pasteBox=document.getElementById("pasteBox"), fileLbl=document.getElementById("fileLbl");
+function setMode(mode){
+  const p = mode==="paste";
+  pasteBox.classList.toggle("on",p);
+  fileLbl.style.display = p ? "none" : "inline-flex";
+  document.getElementById("drop").style.display = p ? "none" : "";
+  mPaste.classList.toggle("sel",p);
+  mFile.classList.toggle("sel",!p);
+  if(p) setTimeout(()=>pasteIn.focus(),40);
+}
+mPaste.addEventListener("click",()=>setMode("paste"));
+mFile.addEventListener("click",()=>setMode("file"));
+
+/* Al entrar en modo gerente, abre el pegado por defecto */
+function syncMode(on){
+  if(on) setMode("paste");
+  else { pasteBox.classList.remove("on"); fileLbl.style.display="none"; }
+}
+
+
+/* ================= ARRANQUE ================= */
+setAdmin(sessionStorage.getItem("rr_admin")==="1");
+setSync("","Conectando…","");
+initFirebase();
+
+/* Si Firebase no responde en 6s, muestra datos de ejemplo para no dejar la pantalla vacía */
+setTimeout(()=>{
+  if(!remoteReady){
+    ingest(parseCSV(DEMO));
+    setSync("err","Sin conexión","· mostrando datos de ejemplo");
+  }
+},6000);
+</script>
+</body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR — Shuttle · Chofer</title>
+<style>
+:root{--bg:#141414;--card:#222222;--orange:#E1C130;--white:#F5F5F3;--muted:#A5A29D;--line:#3A3A3A;--good:#7DE28C;--warn:#FFD166}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:system-ui,sans-serif;padding-bottom:80px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(17,17,17,.96);z-index:10}
+.mark{background:var(--orange);color:#111;font-weight:900;padding:2px 10px;border-radius:4px;font-size:1.15rem}
+.sub{color:var(--muted);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;margin-left:8px}
+.status{font-size:.7rem;color:var(--muted)}
+.status.on{color:var(--good)}
+main{max-width:640px;margin:0 auto;padding:16px 14px}
+h2{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--orange);margin:18px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cust{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.cust.enroute{border-color:rgba(125,226,140,.5)}
+.cust.queued{opacity:.45}
+.cname{flex:1;font-size:1.05rem;font-weight:700;line-height:1.3;word-break:break-word}
+.csub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.gobtn{background:var(--orange);color:#111;border:none;font-weight:900;font-size:.95rem;padding:14px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.gobtn:active{transform:scale(.96)}
+.undo{background:none;border:1px solid var(--line);color:var(--muted);padding:10px 12px;border-radius:10px;cursor:pointer;font-size:.8rem}
+.pill{font-size:.7rem;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.g{background:rgba(125,226,140,.15);color:var(--good)}
+.pill.q{background:rgba(165,162,157,.15);color:var(--muted)}
+.pill.o{background:rgba(225,193,48,.16);color:var(--orange);font-size:.78rem;padding:3px 10px;vertical-align:middle}
+.addrow{display:flex;gap:8px;margin-bottom:8px}
+input[type=text],textarea{background:#181818;border:1px solid var(--line);color:var(--white);padding:12px;border-radius:10px;font-size:1rem;width:100%}
+textarea{min-height:90px;resize:vertical}
+.btn{background:var(--card);border:1px solid var(--line);color:var(--white);padding:11px 14px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.85rem}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#111}
+.btn.danger{border-color:#5a2b2b;color:#ff8f8f}
+.hint{color:var(--muted);font-size:.75rem;margin-top:8px;line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:26px 10px;line-height:1.6}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--orange);font-weight:700;font-size:.85rem;padding:6px 0}
+.msg{font-size:.8rem;min-height:1.1em;margin-top:6px}
+.msg.ok{color:var(--good)} .msg.err{color:#ff8f8f}
+.dropzone{border:2px dashed var(--line);border-radius:14px;padding:34px 16px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:.95rem;line-height:1.4}
+.dropzone.over,.dropzone:hover{border-color:var(--orange);color:var(--white)}
+.dropzone.busy{opacity:.6;pointer-events:none}
+.orpaste{text-align:center;color:var(--muted);font-size:.72rem;letter-spacing:.22em;margin:14px 0 8px}
+.brandimg{height:1.6em;width:auto;vertical-align:middle;display:inline-block}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<script>
+/* ===== U-Save PIN GATE — acceso solo para el equipo =====
+   PIN compartido entre las herramientas protegidas; se entra una
+   vez por dispositivo. Para cambiar el PIN, pide a Claude el hash
+   nuevo y reemplaza PIN_HASH. ===== */
+(function(){
+  var PIN_HASH=window.HUB.pinHash;
+  var KEY="usave_team_pin_ok";
+  try{ if(localStorage.getItem(KEY)===PIN_HASH) return; }catch(e){}
+  var ov=document.createElement("div");
+  ov.id="pingate";
+  ov.style.cssText="position:fixed;inset:0;background:#141414;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:system-ui,sans-serif";
+  ov.innerHTML=
+   '<img src="logo-usave.png" alt="U-Save" style="height:64px;width:auto">'+
+   '<div style="color:#A5A29D;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase">Puerto Rico &middot; Solo equipo</div>'+
+   '<input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="background:#222;border:1px solid #3A3A3A;color:#F5F5F3;font-size:1.6rem;text-align:center;letter-spacing:.4em;padding:12px;border-radius:12px;width:190px;outline:none">'+
+   '<button id="pinBtn" style="background:#E1C130;color:#141414;border:none;font-weight:900;font-size:1rem;padding:12px 34px;border-radius:12px;cursor:pointer">Entrar</button>'+
+   '<div id="pinErr" style="color:#FF6B6B;font-size:.8rem;min-height:1.1em"></div>';
+  function mount(){
+    document.body.appendChild(ov);
+    var inp=document.getElementById("pinInput");
+    function tryPin(){
+      var v=inp.value.trim();
+      if(!v)return;
+      var data=new TextEncoder().encode(v);
+      crypto.subtle.digest("SHA-256",data).then(function(buf){
+        var hex=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("");
+        if(hex===PIN_HASH){
+          try{localStorage.setItem(KEY,PIN_HASH)}catch(e){}
+          ov.remove();
+        }else{
+          document.getElementById("pinErr").textContent="PIN incorrecto";
+          inp.value="";inp.focus();
+          ov.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:200});
+        }
+      });
+    }
+    document.getElementById("pinBtn").addEventListener("click",tryPin);
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")tryPin();});
+    setTimeout(function(){inp.focus()},50);
+  }
+  if(document.body)mount();else document.addEventListener("DOMContentLoaded",mount);
+})();
+</script>
+
+<header>
+  <div><span class="mark"><img class="brandimg" src="logo-usave.png" alt="U-Save"></span><span class="sub">Shuttle · Chofer</span></div>
+  <span class="status" id="status">conectando…</span>
+</header>
+<main>
+
+  <h2 style="margin-top:14px">Cargar reservas</h2>
+  <div id="drop" class="dropzone" onclick="document.getElementById('file').click()"
+       ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+    <div style="font-size:2rem">📄</div>
+    <span id="dropLabel">Suelta el PDF del Reservation Manifest aquí, o toca para elegir</span>
+  </div>
+  <input type="file" id="file" accept=".pdf,.csv,.xls,.xlsx,.html,.htm" hidden>
+  <div class="orpaste">— O PEGA EL TEXTO —</div>
+  <div class="card">
+    <textarea id="pasteBox" placeholder="Pega aquí el texto del manifest, o simplemente un cliente por línea"></textarea>
+    <div class="toolbar">
+      <button class="btn primary" onclick="addPasted()">Añadir</button>
+      <div class="addrow" style="flex:1;margin:0">
+        <input type="text" id="oneName" placeholder="…o un nombre suelto">
+        <button class="btn" onclick="addOne()">＋</button>
+      </div>
+      <button class="btn danger" onclick="clearDay()">🗑 Limpiar día</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <h2>Clientes por recoger</h2>
+  <div id="pendingList"><div class="empty">Cargando…</div></div>
+
+  <h2 id="enrouteHead" style="display:none">🚐 De camino a la oficina</h2>
+  <div id="enrouteList"></div>
+
+  <div id="queuedWrap" style="display:none">
+    <h2>✓ Ya en la fila del counter</h2>
+    <div id="queuedList"></div>
+  </div>
+
+</main>
+<script>
+const FIREBASE_CONFIG=window.HUB.firebase;
+const MANIFEST_PATH="shuttle_manifest";
+let manifest={list:[]};
+let db=null,fbref=null,fbset=null;
+
+function setStatus(on,txt){const s=document.getElementById("status");
+ s.textContent=txt;s.className="status"+(on?" on":"");}
+
+async function initFirebase(){
+ try{
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const { getDatabase, ref, onValue, set } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  const app=initializeApp(FIREBASE_CONFIG);
+  db=getDatabase(app);fbref=ref;fbset=set;
+  onValue(ref(db,MANIFEST_PATH),snap=>{
+   manifest=snap.val()||{list:[]};
+   if(!Array.isArray(manifest.list))manifest.list=[];
+   try{localStorage.setItem("usave_manifest",JSON.stringify(manifest))}catch(e){}
+   render();
+  });
+  setStatus(true,"🟢 en línea");
+ }catch(e){
+  setStatus(false,"modo local");
+  try{manifest=JSON.parse(localStorage.getItem("usave_manifest"))||{list:[]}}catch(err){}
+  render();
+ }
+}
+
+function publish(){
+ manifest.ts=Date.now();
+ try{localStorage.setItem("usave_manifest",JSON.stringify(manifest))}catch(e){}
+ if(db&&fbset&&fbref){try{fbset(fbref(db,MANIFEST_PATH),manifest);}catch(e){console.warn(e);}}
+ render();
+}
+
+/* ── acciones del chofer ── */
+window.goEnroute=function(id){
+ const c=manifest.list.find(x=>x.id===id);if(!c)return;
+ c.status="enroute";c.enrouteAt=Date.now();publish();
+ msg(true,c.name+" marcado 🚐 — el counter ya lo ve");};
+window.undoEnroute=function(id){
+ const c=manifest.list.find(x=>x.id===id);if(!c)return;
+ c.status="pending";delete c.enrouteAt;publish();};
+window.removeCust=function(id){
+ manifest.list=manifest.list.filter(x=>x.id!==id);publish();};
+
+/* ── carga de reservas ── */
+/* Parser portado del Reservation Forecast (probado con el manifest real de TSD).
+   Filas como: 1000000001 DOE, JANE ECAR 07/05/2026 02:00 AM...
+   El nombre del cliente son los tokens antes del código de clase (ECAR). */
+function parseManifestNames(text){
+ var lines=text.split(/\r?\n/), out=[];
+ for(var i=0;i<lines.length;i++){
+  var line=lines[i].trim();
+  var m=line.match(/^([A-Z0-9]{6,})\s+(.*)$/i);
+  if(!m)continue;
+  var rest=m[2];
+  var dm=rest.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2})\s*([AP]M)/i);
+  if(!dm)continue;
+  var before=rest.slice(0,dm.index).trim();
+  var toks=before.split(/\s+/);
+  // el último token ALL-CAPS de 3–5 letras es la clase de vehículo — capturarla
+  var cls="";
+  for(var t=toks.length-1;t>=0;t--){
+   if(/^[A-Z]{3,5}$/.test(toks[t])){cls=toks[t];toks.splice(t,1);break;}}
+  var name=toks.join(" ").replace(/^\+/,"").trim();
+  if(!name||name.length<3)continue;
+  var parts=dm[1].split('/');
+  out.push({name:name,group:cls,date:parts[2]+'-'+parts[0]+'-'+parts[1],time:dm[2]+' '+dm[3].toUpperCase(),res:m[1]});
+ }
+ // dedupe por res#
+ var seen={},res=[];
+ out.forEach(function(r){if(!seen[r.res]){seen[r.res]=1;res.push(r);}});
+ return res;
+}
+
+function addNames(entries){
+ let added=0;
+ entries.forEach(e=>{
+  const n=(typeof e==="string"?e:e.name||"").trim();
+  if(!n)return;
+  if(manifest.list.some(c=>c.name.toLowerCase()===n.toLowerCase()&&c.status!=="queued"))return;
+  manifest.list.push({id:Date.now()+Math.floor(Math.random()*100000),name:n,
+   group:(typeof e==="object"&&e.group)||"",
+   time:(typeof e==="object"&&e.time)||"",date:(typeof e==="object"&&e.date)||"",
+   status:"pending",ts:Date.now()});
+  added++;});
+ if(added)publish();
+ return added;}
+
+window.addOne=function(){
+ const i=document.getElementById("oneName");
+ const n=addNames([i.value]);i.value="";
+ msg(n>0,n>0?"Cliente añadido":"Ya estaba en la lista");};
+
+window.addPasted=function(){
+ const t=document.getElementById("pasteBox");
+ // primero intentar el formato del manifest; si no, un nombre por línea
+ let found=parseManifestNames(t.value);
+ const n=found.length?addNames(found):addNames(t.value.split(/\n/));
+ t.value="";
+ msg(n>0,n>0?`${n} cliente(s) añadidos${found.length?" del manifest":""}`:"Nada nuevo que añadir");};
+
+/* ── PDF (mismo flujo que el Reservation Forecast) ── */
+if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}
+window.dragOver=function(e){e.preventDefault();document.getElementById('drop').classList.add('over');};
+window.dragLeave=function(e){e.preventDefault();document.getElementById('drop').classList.remove('over');};
+window.dropFile=function(e){e.preventDefault();document.getElementById('drop').classList.remove('over');
+ var f=e.dataTransfer.files[0];if(f)routeFile(f);};
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>e.preventDefault());
+document.getElementById("file").addEventListener("change",e=>{
+ const f=e.target.files[0];if(f)routeFile(f);e.target.value="";});
+
+function routeFile(f){
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))return handlePdf(f);
+ handleTableFile(f);}
+
+function handlePdf(file){
+ var drop=document.getElementById('drop'),label=document.getElementById('dropLabel');
+ if(!window.pdfjsLib){label.textContent="La librería de PDF no cargó — revisa la conexión y recarga";return;}
+ drop.classList.add('busy');label.textContent="Leyendo el PDF…";
+ var reader=new FileReader();
+ reader.onload=function(){
+  var data=new Uint8Array(reader.result);
+  pdfjsLib.getDocument({data:data}).promise.then(function(pdf){
+   var pages=[];for(var p=1;p<=pdf.numPages;p++)pages.push(p);
+   return Promise.all(pages.map(function(p){
+    return pdf.getPage(p).then(function(page){
+     return page.getTextContent().then(function(tc){
+      var lines={},order=[];
+      tc.items.forEach(function(it){
+       var y=Math.round(it.transform[5]);
+       if(!lines[y]){lines[y]=[];order.push(y);}
+       lines[y].push(it.str);});
+      order.sort(function(a,b){return b-a;});
+      return order.map(function(y){return lines[y].join(' ');}).join('\n');
+     });});
+   }));
+  }).then(function(pageTexts){
+   var found=parseManifestNames(pageTexts.join('\n'));
+   drop.classList.remove('busy');
+   if(!found.length){label.textContent="No encontré reservas en ese PDF — prueba pegando el texto abajo";return;}
+   var n=addNames(found);
+   label.textContent="✓ "+found.length+" reservas leídas · "+n+" clientes nuevos añadidos";
+   setTimeout(function(){label.textContent="Suelta el PDF del Reservation Manifest aquí, o toca para elegir";},5000);
+  }).catch(function(err){
+   drop.classList.remove('busy');
+   label.textContent="No pude leer ese PDF ("+err.message+")";});
+ };
+ reader.readAsArrayBuffer(file);}
+
+function handleTableFile(f){
+ const r=new FileReader();
+ r.onload=ev=>{
+  const text=ev.target.result;
+  let found=parseManifestNames(text);
+  if(found.length){msg(true,addNames(found)+" cliente(s) del manifest");return;}
+  let rows=null;
+  try{const doc=new DOMParser().parseFromString(text,"text/html");
+   const tb=doc.querySelector("table");
+   if(tb)rows=[...tb.querySelectorAll("tr")].map(tr=>[...tr.querySelectorAll("th,td")].map(td=>td.textContent.trim()));}catch(err){}
+  if(!rows){const lines=text.split(/\n/).map(l=>l.split(","));if(lines.length>1)rows=lines;}
+  if(!rows||rows.length<2){msg(false,"No pude leer ese archivo — usa el PDF o pega el texto");return;}
+  const header=rows[0].map(h=>String(h).toLowerCase());
+  let col=header.findIndex(h=>/name|nombre|cliente|customer|renter|driver/.test(h));
+  if(col===-1){let best=0,len=0;
+   for(let i=0;i<rows[0].length;i++){
+    const L=rows.slice(1).reduce((s,r2)=>s+((r2[i]&&isNaN(parseFloat(r2[i])))?String(r2[i]).length:0),0);
+    if(L>len){len=L;best=i;}}col=best;}
+  const names=rows.slice(1).map(r2=>String(r2[col]||"")).filter(n=>n&&n.length>2&&!/total/i.test(n));
+  const n=addNames(names);
+  msg(n>0,n>0?`${n} cliente(s) cargados del archivo`:"No encontré nombres nuevos");};
+ r.readAsText(f);}
+
+window.clearDay=function(){
+ if(!manifest.list.length)return;
+ if(confirm(`¿Borrar los ${manifest.list.length} clientes del día? (hazlo al inicio de cada día)`)){
+  manifest.list=[];publish();}};
+
+function msg(ok,t){const m=document.getElementById("msg");m.className="msg "+(ok?"ok":"err");m.textContent=t;
+ setTimeout(()=>{if(m.textContent===t)m.textContent=""},4000);}
+
+/* ── render ── */
+function mins(ts){return Math.max(0,Math.round((Date.now()-ts)/60000));}
+function render(){
+ const pend=manifest.list.filter(c=>c.status==="pending");
+ const enr=manifest.list.filter(c=>c.status==="enroute").sort((a,b)=>(a.enrouteAt||0)-(b.enrouteAt||0));
+ const qd=manifest.list.filter(c=>c.status==="queued");
+
+ const gtag=c=>c.group?`<span class="pill o">${c.group}</span>`:"";
+ document.getElementById("pendingList").innerHTML=pend.length?pend.map(c=>
+  `<div class="cust">
+    <div style="flex:1">
+     <div class="cname">${c.name} ${gtag(c)}</div>
+     ${c.time?`<div class="csub">📅 ${c.date||""} · ${c.time}</div>`:""}
+    </div>
+    <button class="undo" onclick="removeCust(${c.id})" title="Quitar">✕</button>
+    <button class="gobtn" onclick="goEnroute(${c.id})">🚐 De camino</button>
+   </div>`).join("")
+  :`<div class="empty">No hay clientes pendientes.<br>Arrastra el PDF del manifest arriba para cargar el día.</div>`;
+
+ document.getElementById("enrouteHead").style.display=enr.length?"block":"none";
+ document.getElementById("enrouteList").innerHTML=enr.map(c=>
+  `<div class="cust enroute">
+    <div style="flex:1">
+     <div class="cname">${c.name} ${gtag(c)}</div>
+     <div class="csub">🚐 hace ${mins(c.enrouteAt)} min — visible en el counter</div>
+    </div>
+    <span class="pill g">DE CAMINO</span>
+    <button class="undo" onclick="undoEnroute(${c.id})">↩</button>
+   </div>`).join("");
+
+ document.getElementById("queuedWrap").style.display=qd.length?"block":"none";
+ document.getElementById("queuedList").innerHTML=qd.map(c=>
+  `<div class="cust queued">
+    <div class="cname">${c.name} ${gtag(c)}</div>
+    <span class="pill q">✓ EN FILA</span>
+   </div>`).join("");
+}
+setInterval(render,30000);
+initFirebase();
+</script>
+</body>
+</html>

@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="config.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>U-Save PR · TOM Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --bg:#0A0A0A; --panel:#141414; --panel-2:#1C1C1C; --line:#2A2A2A;
+    --orange:#E1C130; --orange-dim:#7a2e00;
+    --txt:#F5F5F5; --muted:#8A8A8A; --dim:#5A5A5A;
+    --green:#22C55E; --yellow:#EAB308; --red:#EF4444; --blue:#3B82F6;
+    --mono:'SF Mono',ui-monospace,'Roboto Mono',monospace;
+    --sans:'Archivo',system-ui,-apple-system,sans-serif;
+    --black:'Archivo Black','Archivo',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:var(--sans);line-height:1.45;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1250px;margin:0 auto;padding:20px 16px 80px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font-family:var(--black);font-size:22px;letter-spacing:-.4px}
+  .brand .accent{color:var(--orange)}
+  .brand .sub{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  .lang{display:flex;gap:2px;background:var(--panel-2);border-radius:8px;padding:3px}
+  .lang button{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:5px 12px;border-radius:6px;cursor:pointer}
+  .lang button.on{background:var(--orange);color:#000}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2 .n{background:var(--orange);color:#000;width:18px;height:18px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--black);font-size:10px}
+
+  .drops{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:1000px){.drops{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.drops{grid-template-columns:1fr}}
+  .dz{border:1.5px dashed var(--line);border-radius:12px;padding:18px 12px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s;font-size:12px;position:relative}
+  .dz:hover{border-color:var(--orange);color:var(--txt)}
+  .dz.over{border-color:var(--orange);background:rgba(225,193,48,.08);color:var(--txt)}
+  .dz.ok{border-color:var(--green);border-style:solid;color:var(--txt)}
+  .dz .t{font-weight:700;font-size:12px;display:block;margin-bottom:4px;color:var(--txt)}
+  .dz .s{font-size:11px;line-height:1.4}
+  .dz.ok .s{color:var(--green)}
+
+  .btn{background:var(--orange);color:#000;border:none;border-radius:9px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer}
+  .btn:disabled{background:var(--panel-2);color:var(--dim);cursor:not-allowed}
+  .btn.ghost{background:var(--panel-2);color:var(--txt);border:1px solid var(--line)}
+  .btn.sm{padding:6px 12px;font-size:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:7px 8px;border-bottom:1px solid var(--line);font-weight:700;white-space:nowrap}
+  td{padding:7px 8px;border-bottom:1px solid #1F1F1F;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .mono{font-family:var(--mono)}
+  .num{text-align:right;font-family:var(--mono)}
+
+  .pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .p-g{background:rgba(34,197,94,.15);color:var(--green)}
+  .p-y{background:rgba(234,179,8,.15);color:var(--yellow)}
+  .p-r{background:rgba(239,68,68,.15);color:var(--red)}
+  .p-b{background:rgba(59,130,246,.15);color:var(--blue)}
+  .p-o{background:rgba(225,193,48,.15);color:var(--orange)}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:11px;padding:12px}
+  .kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .kpi .v{font-family:var(--black);font-size:26px;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
+  .kpi .d{font-size:11px;color:var(--dim);margin-top:2px}
+  .kpi.warn .v{color:var(--red)}
+  .kpi.good .v{color:var(--green)}
+
+  /* roster */
+  .rost{width:100%;font-size:12px}
+  .rost td{padding:5px 6px}
+  .rost input[type=text],.rost input[type=number],.rost select{
+    background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:7px;
+    padding:5px 7px;font-size:12px;font-family:var(--mono);width:100%}
+  .rost input:focus,.rost select:focus{outline:none;border-color:var(--orange)}
+  .rost input[type=text]{font-family:var(--sans);font-weight:600}
+  .rost .tm{max-width:74px}
+  .rost tr.off{opacity:.38}
+  .sw{position:relative;display:inline-block;width:38px;height:21px;flex:none}
+  .sw input{opacity:0;width:0;height:0}
+  .sw span{position:absolute;inset:0;background:#333;border-radius:21px;cursor:pointer;transition:.15s}
+  .sw span:before{content:"";position:absolute;height:15px;width:15px;left:3px;top:3px;background:#888;border-radius:50%;transition:.15s}
+  .sw input:checked+span{background:var(--orange)}
+  .sw input:checked+span:before{transform:translateX(17px);background:#000}
+  .delrow{background:none;border:none;color:var(--dim);cursor:pointer;font-size:15px;padding:2px 5px;line-height:1}
+  .delrow:hover{color:var(--red)}
+
+  .legend{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .legend b{color:var(--txt)}
+
+  .bar{height:9px;border-radius:5px;background:var(--panel-2);overflow:hidden;min-width:52px;position:relative}
+  .bar i{display:block;height:100%;border-radius:5px}
+  .hbar{display:inline-block;background:var(--orange);height:12px;border-radius:3px;vertical-align:middle;min-width:2px}
+  .hbar.dev{background:var(--blue)}
+
+  .tabs{display:flex;gap:3px;background:var(--panel-2);border-radius:9px;padding:3px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;padding:7px 13px;border-radius:7px;cursor:pointer;white-space:nowrap}
+  .tabs button.on{background:var(--orange);color:#000}
+
+  .empty{text-align:center;color:var(--dim);padding:34px 16px;font-size:13px}
+  .note{background:var(--panel-2);border-left:3px solid var(--orange);border-radius:0 9px 9px 0;padding:11px 13px;font-size:12.5px;margin-top:10px;line-height:1.55}
+  .note.r{border-left-color:var(--red)}
+  .note.g{border-left-color:var(--green)}
+  .note b{color:var(--orange)}
+  .note.r b{color:var(--red)}
+
+  .talk{counter-reset:tk;list-style:none}
+  .talk li{position:relative;padding:12px 12px 12px 44px;background:var(--panel-2);border-radius:11px;margin-bottom:9px;font-size:13px;line-height:1.55}
+  .talk li:before{counter-increment:tk;content:counter(tk);position:absolute;left:12px;top:12px;width:22px;height:22px;background:var(--orange);color:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--black);font-size:12px}
+
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .stamp{font-family:var(--mono);font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+  .hide{display:none!important}
+
+  /* ── acceso ── */
+  #gate{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;
+        align-items:center;justify-content:center;padding:24px}
+  #gate .box{width:100%;max-width:330px;text-align:center}
+  #gate .mark{font-family:var(--black);font-size:28px;letter-spacing:-.5px;margin-bottom:6px}
+  #gate .mark .accent{color:var(--orange)}
+  #gate .sub{font-family:var(--mono);font-size:11px;color:var(--muted);
+             text-transform:uppercase;letter-spacing:1.4px;margin-bottom:30px}
+  #gate .lock{width:38px;height:38px;margin:0 auto 18px;border:1.5px solid var(--line);
+              border-radius:11px;display:flex;align-items:center;justify-content:center}
+  #gate .lock svg{width:17px;height:17px;stroke:var(--orange);fill:none;stroke-width:2}
+  #pin{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--txt);
+       border-radius:11px;padding:14px;font-family:var(--mono);font-size:22px;
+       text-align:center;letter-spacing:9px;transition:.15s}
+  #pin:focus{outline:none;border-color:var(--orange)}
+  #pin::placeholder{letter-spacing:5px;font-size:14px;color:var(--dim)}
+  #gate .btn{width:100%;margin-top:11px;padding:13px}
+  #gate .err{color:var(--red);font-size:12px;margin-top:12px;min-height:17px;font-weight:600}
+  #gate.shake .box{animation:sh .38s}
+  @keyframes sh{0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-9px)}40%{transform:translateX(9px)}
+    60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  #gate .foot{font-size:11px;color:var(--dim);margin-top:26px;line-height:1.5}
+  body.locked{overflow:hidden}
+  .lockbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;
+           padding:6px 10px;font-size:11px;cursor:pointer;font-weight:600}
+  .lockbtn:hover{border-color:var(--orange);color:var(--orange)}
+
+  /* ── modo presentación ── */
+  body.present .noprint{display:none!important}
+  body.present header{display:none!important}
+  body.present .wrap{max-width:100%;padding:28px 34px}
+  body.present #presentBar{display:flex}
+  body.present .card{padding:24px;margin-bottom:20px;border-radius:18px}
+  body.present .card h2{font-size:15px;letter-spacing:1.4px;margin-bottom:16px}
+  body.present .card h2 .n{width:22px;height:22px;font-size:12px}
+  body.present .kpis{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+  body.present .kpi{padding:20px}
+  body.present .kpi .l{font-size:13px;letter-spacing:1px}
+  body.present .kpi .v{font-size:46px;letter-spacing:-1.5px}
+  body.present .kpi .d{font-size:14px;margin-top:5px}
+  body.present table{font-size:17px}
+  body.present th{font-size:13px;padding:11px 12px;letter-spacing:1px}
+  body.present td{padding:11px 12px}
+  body.present .pill{font-size:13px;padding:4px 12px}
+  body.present .talk li{font-size:21px;padding:20px 20px 20px 62px;line-height:1.5;margin-bottom:14px}
+  body.present .talk li:before{width:34px;height:34px;font-size:18px;left:18px;top:17px;border-radius:9px}
+  body.present .note{font-size:18px;padding:16px 20px;line-height:1.55}
+  body.present .legend{font-size:14px}
+  body.present .bar{height:13px}
+  body.present .hbar{height:16px}
+  body.present .stamp{font-size:14px}
+
+  #presentBar{display:none;position:fixed;top:0;left:0;right:0;z-index:900;
+    background:rgba(10,10,10,.94);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding:12px 22px;
+    align-items:center;justify-content:space-between;gap:16px}
+  #presentBar .pt{font-family:var(--black);font-size:19px;letter-spacing:-.3px}
+  #presentBar .pt .accent{color:var(--orange)}
+  #presentBar .pd{font-family:var(--mono);font-size:13px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:1.2px}
+  body.present #app{padding-top:62px}
+  #presentBar button{background:var(--orange);border:none;color:#000;border-radius:9px;
+    padding:8px 16px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer}
+  @media print{#presentBar{display:none!important}}
+  @media print{
+    body{background:#fff;color:#000}
+    .card{border-color:#ccc;background:#fff;break-inside:avoid}
+    .noprint{display:none!important}
+    .kpi{background:#f5f5f5}
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="gate">
+  <div class="box">
+    <div class="lock">
+      <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <div class="mark">U-Save<span class="accent">·</span>TOM</div>
+    <div class="sub" id="gateSub">Acceso de gerencia</div>
+    <input type="password" id="pin" inputmode="numeric" autocomplete="off"
+           maxlength="12" placeholder="PIN" onkeydown="if(event.key==='Enter')tryPin()">
+    <button class="btn" onclick="tryPin()" id="gateBtn">Entrar</button>
+    <div class="err" id="gateErr"></div>
+    <div class="foot" id="gateFoot">Herramienta interna · U-Save · Green Motion</div>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+
+<div id="presentBar">
+  <div>
+    <div class="pt">U-Save<span class="accent">·</span>TOM</div>
+  </div>
+  <div class="pd" id="presentDate"></div>
+  <button onclick="togglePresent()" data-t="exitPresent">Salir</button>
+</div>
+
+
+<header>
+  <div class="brand">
+    <h1>U-Save<span class="accent">·</span>TOM</h1>
+    <span class="sub" data-t="tag">Brief de Operaciones</span>
+  </div>
+  <div class="row noprint">
+    <div class="lang">
+      <button id="es" class="on" onclick="setLang('es')">ES</button>
+      <button id="en" onclick="setLang('en')">EN</button>
+    </div>
+    <button class="btn ghost sm" onclick="window.print()" data-t="print">Imprimir</button>
+    <button class="btn ghost sm" onclick="togglePresent()" id="btnPresent" data-t="present">Presentar</button>
+    <button class="lockbtn" onclick="lock()" data-t="lockBtn">Bloquear</button>
+  </div>
+</header>
+
+<!-- ============ 1. ARCHIVOS ============ -->
+<div class="card noprint">
+  <h2><span class="n">1</span><span data-t="s1">Archivos del día</span></h2>
+  <div class="drops">
+    <div class="dz" id="dzRes" onclick="document.getElementById('fRes').click()"
+         ondragover="dOver(event,'dzRes')" ondragleave="dLeave(event,'dzRes')" ondrop="dDrop(event,'res')">
+      <span class="t" data-t="d1t">Reservation Manifest</span>
+      <span class="s" id="sRes" data-t="d1s">PDF · salidas del día</span>
+    </div>
+    <div class="dz" id="dzUnits" onclick="document.getElementById('fUnits').click()"
+         ondragover="dOver(event,'dzUnits')" ondragleave="dLeave(event,'dzUnits')" ondrop="dDrop(event,'units')">
+      <span class="t" data-t="d2t">Units Due In</span>
+      <span class="s" id="sUnits" data-t="d2s">PDF · devoluciones esperadas</span>
+    </div>
+    <div class="dz" id="dzAvail" onclick="document.getElementById('fAvail').click()"
+         ondragover="dOver(event,'dzAvail')" ondragleave="dLeave(event,'dzAvail')" ondrop="dDrop(event,'avail')">
+      <span class="t" data-t="d3t">Forecast Availability</span>
+      <span class="s" id="sAvail" data-t="d3s">Excel · disponible por clase</span>
+    </div>
+    <div class="dz" id="dzOnLot" onclick="document.getElementById('fOnLot').click()"
+         ondragover="dOver(event,'dzOnLot')" ondragleave="dLeave(event,'dzOnLot')" ondrop="dDrop(event,'onlot')">
+      <span class="t" data-t="d4t">Units Available</span>
+      <span class="s" id="sOnLot" data-t="d4s">PDF · lo que hay en el lote ahora</span>
+    </div>
+  </div>
+  <input type="file" id="fRes" accept=".pdf" class="hide" onchange="pick(event,'res')">
+  <input type="file" id="fUnits" accept=".pdf" class="hide" onchange="pick(event,'units')">
+  <input type="file" id="fAvail" accept=".xlsx,.xls" class="hide" onchange="pick(event,'avail')">
+  <input type="file" id="fOnLot" accept=".pdf" class="hide" onchange="pick(event,'onlot')">
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="btnRun" onclick="build()" disabled data-t="build">Generar brief</button>
+    <button class="btn ghost sm" onclick="clearAll()" data-t="clear">Borrar</button>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</div>
+
+<!-- ============ 2. PERSONAL ============ -->
+<div class="card noprint">
+  <h2><span class="n">2</span><span data-t="s2">Personal del turno</span>
+    <span style="margin-left:auto;font-weight:600;text-transform:none;letter-spacing:0;font-size:11px" id="rosterSum"></span>
+  </h2>
+  <div class="scroll">
+    <table class="rost">
+      <thead><tr>
+        <th data-t="hName">Agente</th>
+        <th data-t="hIn">Entra</th>
+        <th data-t="hOut">Sale</th>
+        <th data-t="hRole">Rol</th>
+        <th data-t="hBrk">Break</th>
+        <th style="text-align:center" data-t="hHere">Vino</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn ghost sm" onclick="addRow()" data-t="addAgent">+ Agente</button>
+    <button class="btn ghost sm" onclick="loadDefault()" data-t="loadDef">Cargar horario base</button>
+    <button class="btn ghost sm" onclick="saveRoster()" data-t="saveRost">Guardar como base</button>
+  </div>
+  <div class="legend" id="legendTxt"></div>
+</div>
+
+<!-- ============ MODELO ============ -->
+<div class="card noprint">
+  <h2><span class="n">3</span><span data-t="s3">Modelo de servicio</span></h2>
+  <div class="row" style="gap:18px">
+    <label style="font-size:12px;color:var(--muted)">
+      <span data-t="mMin">Minutos por cliente</span><br>
+      <input type="number" id="mpc" value="8.5" step="0.5" min="3" max="30" oninput="render()"
+             style="background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 9px;font-family:var(--mono);width:80px;margin-top:4px">
+    </label>
+    <label style="font-size:12px;color:var(--muted)">
+      <span data-t="mHyb">Peso del híbrido</span><br>
+      <input type="number" id="hybw" value="0.5" step="0.1" min="0" max="1" oninput="render()"
+             style="background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 9px;font-family:var(--mono);width:80px;margin-top:4px">
+    </label>
+    <label style="font-size:12px;color:var(--muted)">
+      <span data-t="mSup">Peso del supervisor</span><br>
+      <input type="number" id="supw" value="0.5" step="0.1" min="0" max="1" oninput="render()"
+             style="background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 9px;font-family:var(--mono);width:80px;margin-top:4px">
+    </label>
+    <label style="font-size:12px;color:var(--muted)">
+      <span data-t="mNoShow">Horas para no-show</span><br>
+      <input type="number" id="noshowH" value="2" step="0.5" min="0.5" max="12" oninput="render()"
+             style="background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:7px;padding:6px 9px;font-family:var(--mono);width:80px;margin-top:4px">
+    </label>
+  </div>
+  <div class="legend" data-t="mHint">El híbrido y el supervisor cuentan como fracción de agente porque atienden clientes solo parte del tiempo. Ajusta según cómo corra el día.</div>
+  <div class="legend" data-t="mNoShowHint">El aviso de no-show solo aparece cuando el manifest cargado es el de hoy en tu reloj — no se activa revisando archivos de otro día.</div>
+</div>
+
+<!-- ============ RESULTADO ============ -->
+<div id="out"></div>
+
+</div>
+
+<script>
+/* ══════════════ ACCESO ══════════════ */
+var PIN_HASH=window.HUB.pinHashGerencia;
+var GATE_TXT={
+ es:{sub:"Acceso de gerencia",btn:"Entrar",ph:"PIN",
+     foot:"Herramienta interna · U-Save · Green Motion",
+     bad:"PIN incorrecto",wait:"Espera ",waitS:"s para volver a intentar",
+     noCrypto:"Abre esta página desde un archivo local o por HTTPS."},
+ en:{sub:"Manager access",btn:"Enter",ph:"PIN",
+     foot:"Internal tool · U-Save · Green Motion",
+     bad:"Wrong PIN",wait:"Wait ",waitS:"s before trying again",
+     noCrypto:"Open this page from a local file or over HTTPS."}
+};
+var tries=0, lockUntil=0;
+
+async function sha256(s){
+  if(!(window.crypto&&window.crypto.subtle))return null;
+  var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(function(b){
+    return b.toString(16).padStart(2,'0');}).join('');
+}
+async function tryPin(){
+  var now=Date.now();
+  if(now<lockUntil){
+    var s=Math.ceil((lockUntil-now)/1000);
+    showErr(GT().wait+s+GT().waitS); return;
+  }
+  var v=document.getElementById('pin').value.trim();
+  if(!v)return;
+  var h=await sha256(v);
+  if(h===null){showErr(GT().noCrypto);return;}
+  if(h===PIN_HASH){
+    tries=0;
+    try{sessionStorage.setItem('tom_ok','1');}catch(e){}
+    unlock();
+  }else{
+    tries++;
+    if(tries>=4){lockUntil=Date.now()+15000;tries=0;
+      showErr(GT().wait+'15'+GT().waitS);}
+    else showErr(GT().bad);
+    var g=document.getElementById('gate');
+    g.classList.add('shake');setTimeout(function(){g.classList.remove('shake');},400);
+    var p=document.getElementById('pin');p.value='';p.focus();
+  }
+}
+function showErr(m){
+  document.getElementById('gateErr').textContent=m;
+  setTimeout(function(){
+    var e=document.getElementById('gateErr');
+    if(e.textContent===m)e.textContent='';},4000);
+}
+function GT(){return GATE_TXT[LANG]||GATE_TXT.es;}
+function unlock(){
+  document.getElementById('gate').style.display='none';
+  document.getElementById('app').style.display='';
+  document.body.classList.remove('locked');
+  document.getElementById('gateErr').textContent='';
+}
+function lock(){
+  try{sessionStorage.removeItem('tom_ok');}catch(e){}
+  document.getElementById('gate').style.display='';
+  document.getElementById('app').style.display='none';
+  document.body.classList.add('locked');
+  var p=document.getElementById('pin');p.value='';p.focus();
+}
+function paintGate(){
+  var g=GT();
+  document.getElementById('gateSub').textContent=g.sub;
+  document.getElementById('gateBtn').textContent=g.btn;
+  document.getElementById('pin').placeholder=g.ph;
+  document.getElementById('gateFoot').textContent=g.foot;
+}
+
+/* ══════════════ TEXTOS ══════════════ */
+var T={
+ es:{tag:"Brief de Operaciones",print:"Imprimir",s1:"Archivos del día",s2:"Personal del turno",s3:"Modelo de servicio",
+  d1t:"Reservation Manifest",d1s:"PDF · salidas del día",d2t:"Units Due In",d2s:"PDF · devoluciones esperadas",
+  d3t:"Forecast Availability",d3s:"Excel · disponible por clase",
+  d4t:"Units Available",d4s:"PDF · lo que hay en el lote ahora",
+  kReady:"En el lote",inLot:"disponibles ahora",
+  hLot:"El lote en este momento",runAt:"al correr el reporte",
+  unitsAvail:"unidades disponibles",outBy:"salen antes de",inBy:"entran antes de",
+  cLot:"En lote",cOutTo:"Salen a",cInTo:"Entran a",cWindow:"Ventana",cNowGap:"Con lo que hay",
+  short:"corto",needsReturns:"Depende de devoluciones",
+  nowGapNote:"Balance contando solo lo que ya está en el lote, sin devoluciones. Negativo significa que esa ventana depende de que las devoluciones entren a tiempo.",
+  lotUnits:"Inventario en el lote",lowFuel:"Combustible bajo",
+  idleUnits:"Paradas 3+ días",daysIdle:"d",
+  idleNote:"Unidades que llevan días sin moverse. Vale revisarlas antes de asignarlas.",
+  vsOut:"contra",beforeH:"salidas antes de",
+  lockBtn:"Bloquear",present:"Presentar",exitPresent:"Salir",build:"Generar brief",clear:"Borrar",addAgent:"+ Agente",loadDef:"Cargar horario base",saveRost:"Guardar como base",
+  hName:"Agente",hIn:"Entra",hOut:"Sale",hRole:"Rol",hBrk:"Break",hHere:"Vino",
+  mMin:"Minutos por cliente",mHyb:"Peso del híbrido",mSup:"Peso del supervisor",mNoShow:"Horas para no-show",
+  mHint:"El híbrido y el supervisor cuentan como fracción de agente porque atienden clientes solo parte del tiempo. Ajusta según cómo corra el día.",
+  mNoShowHint:"El aviso de no-show solo aparece cuando el manifest cargado es el de hoy en tu reloj — no se activa revisando archivos de otro día.",
+  rCounter:"Counter",rHybrid:"Híbrido",rCall:"Call Center",rReturn:"Return",rRunner:"Runner",rSup:"Supervisor",rOff:"Libre",
+  legend:"<b>Counter</b> atiende clientes a tiempo completo · <b>Híbrido</b> combina su área con atender clientes · <b>Call Center</b> y <b>Return</b> son dedicados y no cuentan en counter · <b>Supervisor</b> apoya cuando hace falta · Apaga <b>Vino</b> si alguien se reportó enfermo y el brief se recalcula solo.",
+  kSal:"Salidas",kDev:"Devoluciones",kNeto:"Balance neto",kClose:"Cierre proyectado",lotPlus:"lote + flujo",flow:"del día",kRev:"Ingreso est.",kPeak:"Hora pico",kStaff:"Horas apretadas",
+  units:"unidades",res:"reservas",
+  hCover:"Cobertura hora por hora",hFleet:"Cobertura de flota por clase",hPrep:"Prioridad de preparación",
+  hRisk:"Riesgos del día",hTalk:"Puntos para el TOM",hSub:"Plan de sustituciones",
+  hUpg:"Potenciales upgrades",
+  upgNote:"Unidades que sobran <b>después</b> de apartar las que hacen falta para cubrir los déficits. Estas sí se pueden ofrecer sin arriesgar el día.",
+  cUpTo:"Subir a",cFree:"Libres",cFrom:"Candidatos",cDelta:"Δ tarifa",upgFree:"unidades libres",noSub:"Sin sustituto — llamar",cAffected:"Reservas",tNoFix:"Sin sustituto en flota, hay que llamar al cliente:",subLegend:"El número entre paréntesis es cuántas hay disponibles de esa clase a la hora del hueco, no en todo el día.",
+  upgLegend:"Δ tarifa es la diferencia contra lo que el cliente ya paga, por día — el techo de la oportunidad, no lo que hay que cobrar. Solo cuenta reservas que todavía no han llegado. La escalera de clases sale de las tarifas de hoy.",
+  tUpg:"unidades libres para upgrade en",resOne:"reserva",hNoShow:"Reservas atrasadas",
+  cHora:"Hora",cSal:"Salidas",cDev:"Devol.",cWho:"En counter",cEff:"Efectivo",cLoad:"Carga",cSt:"Estado",
+  cClass:"Clase",cOut:"Salidas",cIn:"Devol.",cAvail:"Disp. inicio",cWorst:"Peor momento",
+  noLotWarn:"Sin <b>Units Available</b> estos números salen del arranque del día. Units Due In solo lista lo que <i>falta</i> por entrar, así que a media tarde ya no cuadra con lo que hay en el lote — sube Units Available para ver la posición real.",
+  cUnit:"Unidad",cModel:"Modelo",cEta:"Llega",cDays:"Días fuera",
+  cResNum:"Reserva",cName:"Cliente",cHoursLate:"Horas tarde",
+  noShowNote:"Sin señal de haberse recogido. Libera la unidad reservada para el siguiente cliente de la misma clase — si el cliente llega luego, se le asigna la siguiente disponible.",
+  stOk:"OK",stTight:"Apretado",stOver:"Desborda",
+  noStaff:"Sin personal en counter",
+  emptyMsg:"Suelta los tres archivos del día y presiona Generar brief.",
+  needRes:"Falta el Reservation Manifest.",
+  reading:"Leyendo...",errPdf:"No se pudo leer ese PDF.",errXls:"No se reconoció el formato del Excel.",
+  ok:"cargado",found:"detectadas",
+  noDev:"sin devoluciones hoy",atHour:"a las",
+  subFor:"Cubrir con",colchon:"Colchón",deficit:"Déficit",
+  prepNote:"Estas unidades entran temprano y alimentan el primer pico. Prepararlas primero es lo que sostiene la mañana.",
+  longRent:"Rentas de 10+ días",prefRent:"Preferred renters",topRate:"Tarifas más altas",lateUnits:"Unidades con 10+ días fuera",
+  lateNote:"Rentas largas suelen volver sucias o con daño. Inspeccionar antes de reasignar.",
+  perDay:"/día",days:"días",noRisk:"Sin riesgos marcados.",
+  tPeak:"El pico del día es a las",tPeakB:"con",tPeakC:"salidas.",
+  tShort:"Falta personal en",tShortB:"— la carga pasa del 100%.",
+  tFleet:"es el cuello de botella: ",tFleetB:"salidas contra",tFleetC:"devoluciones y",tFleetLot:"en el lote.",tFleetCEnd:"devoluciones.",
+  tPrep:"unidades entran antes del primer pico. Son la prioridad del turno de la mañana.",
+  tOk:"El personal cubre todas las horas del día.",
+  tNegative:"El balance neto es",tNegativeB:"— la flota no se repone hoy.",
+  tClose:"Cierras el día en",tFlowNeg:"Salen más de las que entran:",
+  tNoShow:"reservas llevan más de",tNoShowB:"horas tarde sin recogerse.",tNoShowC:"Libera esas unidades para el siguiente cliente.",probNoShow:"probable no-show",
+  sick:"reportado enfermo",
+  agentsOn:"en turno"},
+ en:{tag:"Operations Brief",print:"Print",s1:"Today's files",s2:"Shift staffing",s3:"Service model",
+  d1t:"Reservation Manifest",d1s:"PDF · today's pickups",d2t:"Units Due In",d2s:"PDF · expected returns",
+  d3t:"Forecast Availability",d3s:"Excel · availability by class",
+  d4t:"Units Available",d4s:"PDF · what's on the lot right now",
+  kReady:"On the lot",inLot:"available now",
+  hLot:"The lot right now",runAt:"when report was run",
+  unitsAvail:"units available",outBy:"out before",inBy:"in before",
+  cLot:"On lot",cOutTo:"Out by",cInTo:"In by",cWindow:"Window",cNowGap:"With what's here",
+  short:"short",needsReturns:"Returns dependent",
+  nowGapNote:"Balance counting only what's already on the lot, no returns. Negative means that window depends on returns landing on time.",
+  lotUnits:"Lot inventory",lowFuel:"Low fuel",
+  idleUnits:"Idle 3+ days",daysIdle:"d",
+  idleNote:"Units sitting for days. Worth checking before assigning.",
+  vsOut:"against",beforeH:"pickups before",
+  lockBtn:"Lock",present:"Present",exitPresent:"Exit",build:"Build brief",clear:"Clear",addAgent:"+ Agent",loadDef:"Load base schedule",saveRost:"Save as base",
+  hName:"Agent",hIn:"In",hOut:"Out",hRole:"Role",hBrk:"Break",hHere:"Here",
+  mMin:"Minutes per customer",mHyb:"Hybrid weight",mSup:"Supervisor weight",mNoShow:"Hours for no-show",
+  mHint:"Hybrid and supervisor count as a fraction of an agent because they only serve customers part of the time. Tune to how the day runs.",
+  mNoShowHint:"The no-show flag only shows up when the loaded manifest is today's on your clock — it won't trigger when reviewing another day's files.",
+  rCounter:"Counter",rHybrid:"Hybrid",rCall:"Call Center",rReturn:"Return",rRunner:"Runner",rSup:"Supervisor",rOff:"Off",
+  legend:"<b>Counter</b> serves customers full time · <b>Hybrid</b> splits their area with serving customers · <b>Call Center</b> and <b>Return</b> are dedicated and don't count at counter · <b>Supervisor</b> helps when needed · Switch off <b>Here</b> if someone called in sick and the brief recalculates itself.",
+  kSal:"Pickups",kDev:"Returns",kNeto:"Net balance",kClose:"Projected close",lotPlus:"lot + flow",flow:"today",kRev:"Est. revenue",kPeak:"Peak hour",kStaff:"Tight hours",
+  units:"units",res:"reservations",
+  hCover:"Hour-by-hour coverage",hFleet:"Fleet coverage by class",hPrep:"Prep priority",
+  hRisk:"Today's risks",hTalk:"TOM talking points",hSub:"Substitution plan",
+  hUpg:"Upgrade opportunities",
+  upgNote:"Units left over <b>after</b> setting aside what's needed to cover deficits. These can be offered without putting the day at risk.",
+  cUpTo:"Up to",cFree:"Free",cFrom:"Candidates",cDelta:"Rate Δ",upgFree:"free units",noSub:"No substitute — call",cAffected:"Reservations",tNoFix:"No substitute in fleet, customer needs a call:",subLegend:"The number in parentheses is how many of that class are available at the hour of the gap, not across the whole day.",
+  upgLegend:"Rate Δ is the gap against what the customer already pays, per day — the ceiling of the opportunity, not what to charge. Only counts reservations that haven't arrived yet. The class ladder comes from today's rates.",
+  tUpg:"units free for upgrade in",resOne:"reservation",hNoShow:"Late pickups",
+  cHora:"Hour",cSal:"Pickups",cDev:"Returns",cWho:"At counter",cEff:"Effective",cLoad:"Load",cSt:"Status",
+  cClass:"Class",cOut:"Pickups",cIn:"Returns",cAvail:"Start avail.",cWorst:"Lowest point",
+  noLotWarn:"Without <b>Units Available</b> these numbers come from the start of the day. Units Due In only lists what's <i>still</i> coming, so by mid-afternoon it no longer matches what's on the lot — upload Units Available for the real position.",
+  cUnit:"Unit",cModel:"Model",cEta:"Arrives",cDays:"Days out",
+  cResNum:"Res #",cName:"Customer",cHoursLate:"Hours late",
+  noShowNote:"No sign of being picked up. Release the reserved unit for the next customer in the same class — if the customer shows up later, they get the next available one.",
+  stOk:"OK",stTight:"Tight",stOver:"Over",
+  noStaff:"No counter staff",
+  emptyMsg:"Drop today's three files and press Build brief.",
+  needRes:"Reservation Manifest missing.",
+  reading:"Reading...",errPdf:"Couldn't read that PDF.",errXls:"Excel format not recognized.",
+  ok:"loaded",found:"detected",
+  noDev:"no returns today",atHour:"at",
+  subFor:"Cover with",colchon:"Cushion",deficit:"Gap",
+  prepNote:"These units arrive early and feed the first peak. Prepping them first is what holds the morning.",
+  longRent:"Rentals 10+ days",prefRent:"Preferred renters",topRate:"Highest rates",lateUnits:"Units 10+ days out",
+  lateNote:"Long rentals often come back dirty or damaged. Inspect before reassigning.",
+  perDay:"/day",days:"days",noRisk:"No flagged risks.",
+  tPeak:"Day peaks at",tPeakB:"with",tPeakC:"pickups.",
+  tShort:"Short staffed at",tShortB:"— load goes over 100%.",
+  tFleet:"is the bottleneck: ",tFleetB:"pickups against",tFleetC:"returns and",tFleetLot:"on the lot.",tFleetCEnd:"returns.",
+  tPrep:"units arrive before the first peak. They're the morning shift's priority.",
+  tOk:"Staffing covers every hour today.",
+  tNegative:"Net balance is",tNegativeB:"— fleet doesn't recover today.",
+  tClose:"You close the day at",tFlowNeg:"More go out than come in:",
+  tNoShow:"reservations are more than",tNoShowB:"hours late with no pickup.",tNoShowC:"Free those units for the next customer.",probNoShow:"likely no-show",
+  sick:"called in sick",
+  agentsOn:"on shift"}
+};
+var LANG='es';
+function t(k){return T[LANG][k]||k;}
+function setLang(l){
+  LANG=l;
+  document.getElementById('es').classList.toggle('on',l==='es');
+  document.getElementById('en').classList.toggle('on',l==='en');
+  document.querySelectorAll('[data-t]').forEach(function(e){
+    var k=e.getAttribute('data-t'); if(T[l][k])e.textContent=T[l][k];});
+  document.getElementById('legendTxt').innerHTML=t('legend');
+  paintGate();
+  drawRoster(); render();
+  try{localStorage.setItem('tom_lang',l)}catch(e){}
+}
+
+/* ══════════════ ESTADO ══════════════ */
+var RES=[], UNITS=[], AVAIL=null, ONLOT=[], ROSTER=[], TARGET_DATE='';
+var RES_ACTIVE=[]; // RES sin los probables no-show — la recalcula render() en cada pasada
+var ROLES=['counter','hybrid','call','return','runner','sup','off'];
+function roleLabel(r){return t({counter:'rCounter',hybrid:'rHybrid',call:'rCall',
+  'return':'rReturn',runner:'rRunner',sup:'rSup',off:'rOff'}[r]);}
+
+/* horario base — editable y guardable */
+var DEFAULT_ROSTER=[
+ {n:'MARIELENA', i:6,  o:15, r:'counter', b:10, here:true},
+ {n:'SURY',      i:9,  o:18, r:'sup',     b:null,here:true},
+ {n:'GINA',      i:10, o:19, r:'counter', b:14, here:true},
+ {n:'GIOVANI',   i:9,  o:18, r:'return',  b:null,here:true},
+ {n:'KARINA',    i:8,  o:17, r:'call',    b:null,here:true},
+ {n:'ABNER',     i:10, o:19, r:'hybrid',  b:null,here:true},
+ {n:'GTE OPS',   i:8,  o:17, r:'sup',     b:null,here:true},
+ {n:'KRISTIAN',  i:15, o:24, r:'counter', b:18, here:true},
+ {n:'MADELINE',  i:15, o:24, r:'counter', b:20, here:true},
+ {n:'LUIS C.',   i:15, o:24, r:'counter', b:19, here:true}
+];
+
+/* ══════════════ ROSTER UI ══════════════ */
+function loadRoster(){
+  try{var s=JSON.parse(localStorage.getItem('tom_roster_v1'));
+      if(s&&s.length){ROSTER=s;return;}}catch(e){}
+  ROSTER=JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+}
+function saveRoster(){
+  try{localStorage.setItem('tom_roster_v1',JSON.stringify(ROSTER));
+      flash(t('saveRost')+' ✓');}catch(e){}
+}
+function loadDefault(){ROSTER=JSON.parse(JSON.stringify(DEFAULT_ROSTER));drawRoster();render();}
+function addRow(){ROSTER.push({n:'',i:9,o:18,r:'counter',b:null,here:true});drawRoster();render();}
+function delRow(i){ROSTER.splice(i,1);drawRoster();render();}
+function hhmm(h){if(h===null||h===''||isNaN(h))return'';var n=parseInt(h,10);return (n<10?'0':'')+n+':00';}
+function drawRoster(){
+  var b=document.getElementById('rosterBody');
+  b.innerHTML=ROSTER.map(function(a,i){
+    var opts=ROLES.map(function(r){return '<option value="'+r+'"'+(a.r===r?' selected':'')+'>'+roleLabel(r)+'</option>';}).join('');
+    return '<tr class="'+(a.here?'':'off')+'">'
+      +'<td><input type="text" value="'+esc(a.n)+'" oninput="upd('+i+',\'n\',this.value)" placeholder="—"></td>'
+      +'<td><input class="tm" type="number" min="0" max="24" value="'+(a.i===null?'':a.i)+'" oninput="upd('+i+',\'i\',this.value)"></td>'
+      +'<td><input class="tm" type="number" min="0" max="24" value="'+(a.o===null?'':a.o)+'" oninput="upd('+i+',\'o\',this.value)"></td>'
+      +'<td><select onchange="upd('+i+',\'r\',this.value)">'+opts+'</select></td>'
+      +'<td><input class="tm" type="number" min="0" max="24" value="'+(a.b===null?'':a.b)+'" placeholder="—" oninput="upd('+i+',\'b\',this.value)"></td>'
+      +'<td style="text-align:center"><label class="sw"><input type="checkbox"'+(a.here?' checked':'')
+        +' onchange="upd('+i+',\'here\',this.checked)"><span></span></label></td>'
+      +'<td style="text-align:right"><button class="delrow" onclick="delRow('+i+')" title="×">×</button></td>'
+      +'</tr>';
+  }).join('');
+  var on=ROSTER.filter(function(a){return a.here&&a.r!=='off';}).length;
+  var out=ROSTER.filter(function(a){return !a.here;}).length;
+  document.getElementById('rosterSum').innerHTML=
+    '<span class="pill p-g">'+on+' '+t('agentsOn')+'</span>'
+    +(out?' <span class="pill p-r">'+out+' '+t('sick')+'</span>':'');
+}
+function upd(i,k,v){
+  if(k==='here'){ROSTER[i].here=v;}
+  else if(k==='n'||k==='r'){ROSTER[i][k]=v;}
+  else{ROSTER[i][k]=(v===''?null:parseInt(v,10));}
+  drawRoster(); render();
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ══════════════ COBERTURA ══════════════ */
+function onShift(a,h){
+  if(!a.here||a.r==='off')return false;
+  if(a.i===null||a.o===null)return false;
+  var s=a.i,e=a.o;
+  if(e<=s)e+=24;                       // turno que cruza medianoche
+  var hh=h; if(hh<s)hh+=24;
+  return hh>=s&&hh<e;
+}
+function onBreak(a,h){return a.b!==null&&a.b===h;}
+function coverage(h){
+  var hybw=parseFloat(document.getElementById('hybw').value)||0;
+  var supw=parseFloat(document.getElementById('supw').value)||0;
+  var full=[],part=[],eff=0;
+  ROSTER.forEach(function(a){
+    if(!onShift(a,h)||onBreak(a,h))return;
+    if(a.r==='counter'){full.push(a.n);eff+=1;}
+    else if(a.r==='hybrid'||a.r==='runner'){part.push(a.n+'*');eff+=hybw;}
+    else if(a.r==='sup'){part.push(a.n+'*');eff+=supw;}
+  });
+  return {full:full,part:part,eff:eff};
+}
+
+/* ══════════════ PARSERS ══════════════ */
+function to24(hm,ap){
+  var p=hm.split(':'),h=parseInt(p[0],10);
+  ap=(ap||'').toUpperCase();
+  if(ap==='PM'&&h!==12)h+=12;
+  if(ap==='AM'&&h===12)h=0;
+  return h;
+}
+function iso(d){var p=d.split('/');return p[2]+'-'+p[0]+'-'+p[1];}
+function dayDiff(a,b){return Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/86400000);}
+function todayISO(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function nowDecHours(){var d=new Date();return d.getHours()+d.getMinutes()/60;}
+
+function parseManifest(text){
+  var out=[],lines=text.split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var l=lines[i].trim();
+    var m=l.match(/^([A-Z0-9]{6,})\s+(.*)$/i); if(!m)continue;
+    var num=m[1],rest=m[2];
+    var dm=rest.match(/(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2})\s*([AP]M)/i); if(!dm)continue;
+    var before=rest.slice(0,dm.index).trim(),toks=before.split(/\s+/),cls='';
+    for(var k=toks.length-1;k>=0;k--){if(/^[A-Z]{3,5}$/.test(toks[k])){cls=toks[k];break;}}
+    var after=rest.slice(dm.index);
+    var rm=after.match(/(?:^|[^\d\/])(\d{1,3}\.\d{2})(?!\d)/);
+    var rate=rm?parseFloat(rm[1]):0;
+    var all=rest.match(/\d{2}\/\d{2}\/\d{4}/g)||[],dys=1;
+    if(all.length>=2){dys=Math.max(dayDiff(iso(all[0]),iso(all[1])),1);}
+    var mnParts=dm[2].split(':'); var mn=parseInt(mnParts[1],10)||0;
+    out.push({num:num,cls:cls||'??',date:iso(dm[1]),h:to24(dm[2],dm[3]),mn:mn,
+      rate:rate,days:dys,pref:/\+/.test(before),
+      name:before.replace(/^\+/,'').replace(/\s+[A-Z]{3,5}$/,'').trim(),
+      cust:/\bCUST\b/.test(after)});
+  }
+  var seen={},r=[];
+  out.forEach(function(o){if(!seen[o.num]){seen[o.num]=1;r.push(o);}});
+  return r;
+}
+function parseUnits(text){
+  var out=[],lines=text.split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i].trim();
+    // el # de unidad va de 5 a 9 dígitos — las unidades nuevas (Santa Fe,
+    // Wrangler) usan 8 y se descartaban con un rango más corto
+    var m=s.match(/^(\d{5,9})\s+(\d{4})\s+(.+?)\s+([A-Z]{4})\s+([A-Z0-9]+-\d+)\s+(\d{2}\/\d{2}\/\d{4})\s+(\d{1,2}:\d{2})\s*([AP]M)\s+(-?\d+)\s+(-?\d+)/);
+    if(!m)continue;
+    out.push({unit:m[1],yr:m[2],model:m[3].trim(),cls:m[4],
+      date:iso(m[6]),h:to24(m[7],m[8]),dout:parseInt(m[9],10)});
+  }
+  var seen={},r=[];
+  out.forEach(function(o){if(!seen[o.unit]){seen[o.unit]=1;r.push(o);}});
+  return r;
+}
+function parseOnLot(text){
+  var out=[],lines=text.split(/\r?\n/);
+  for(var i=0;i<lines.length;i++){
+    var s=lines[i].replace(/\s+$/,'');
+    if(!s)continue;
+    // Unit# Class Year Model... Status Miles Fuel CurrLoc [Idle] OwnLoc
+    // 5 a 9 dígitos: las unidades nuevas usan 8 y se perdían
+    var m=s.match(/^\s*(\d{5,9})\s+([A-Z]{4})\s+(\d{4})\s+(.+?)\s+(\d)\s+([\d,]+)\s+(\S+)\s+(\w+)\s+(?:(\d+)\s+)?(\w+)/);
+    if(!m)continue;
+    var full=(m[7]||'').toUpperCase()==='F';
+    // El bloque m[4] es: Modelo [Body] [Color] TABLILLA VIN
+    // El VIN es el último token (15-18 alfanuméricos) y la tablilla el anterior.
+    // Se ancla al VIN en vez de a un patrón fijo de placa porque el modelo
+    // puede traer una o varias palabras y el color a veces no viene.
+    var mid=m[4].replace(/\s{2,}/g,' ').trim(), parts=mid.split(/\s+/), plate='';
+    if(parts.length>=2&&/^[A-Z0-9]{15,18}$/i.test(parts[parts.length-1])){
+      var p=parts[parts.length-2]||'';
+      if(/^[A-Z0-9]{2,4}-?[A-Z0-9]{2,4}$/i.test(p))plate=p;
+    }
+    out.push({unit:m[1],cls:m[2],yr:m[3],plate:plate,
+      model:m[4].replace(/\s{2,}/g,' ').replace(/\s+(4-DR|2-DR|LUXURY|SUV|4DR)\b.*$/i,'').trim(),
+      miles:parseInt(m[6].replace(/,/g,''),10)||0,
+      fuel:m[7],fullTank:full,
+      idle:m[9]?parseInt(m[9],10):0});
+      // el flag "!" (needs cleaning) de TSD no es confiable — no se usa
+  }
+  var seen={},r=[];
+  out.forEach(function(o){if(!seen[o.unit]){seen[o.unit]=1;r.push(o);}});
+  return r;
+}
+function parseAvail(aoa){
+  var classes={},dates=[],cur=null;
+  for(var i=0;i<aoa.length;i++){
+    var row=aoa[i]; if(!row||!row.length)continue;
+    var a=String(row[0]==null?'':row[0]).trim(); if(!a)continue;
+    var b=String(row[1]==null?'':row[1]).trim();
+    if(/^[A-Za-z]{3}\s+\d{2}\/\d{2}/.test(b)){
+      cur=a; classes[cur]={};
+      if(!dates.length){for(var c=1;c<row.length;c++){var v=String(row[c]||'').trim();if(v)dates.push(v);}}
+      continue;
+    }
+    if(!cur)continue;
+    var key=null;
+    if(/^Begin Avail/i.test(a))key='begin';
+    else if(/^Ending Avail/i.test(a))key='end';
+    else if(/^Reservations Out/i.test(a))key='out';
+    else if(/^R\/A Returns/i.test(a))key='ra';
+    else if(/^Total Fleet/i.test(a))key='fleet';
+    if(key){classes[cur][key]=row.slice(1).map(function(x){var n=parseFloat(x);return isNaN(n)?0:n;});}
+  }
+  var n=Object.keys(classes).length;
+  return n?{classes:classes,dates:dates}:null;
+}
+
+/* ══════════════ ARCHIVOS ══════════════ */
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+var XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+function ensureXLSX(cb){
+  if(window.XLSX)return cb();
+  var s=document.createElement('script');s.src=XLSX_URL;s.onload=cb;
+  s.onerror=function(){alert(t('errXls'));};document.head.appendChild(s);
+}
+function dOver(e,id){e.preventDefault();document.getElementById(id).classList.add('over');}
+function dLeave(e,id){e.preventDefault();document.getElementById(id).classList.remove('over');}
+function dDrop(e,kind){
+  e.preventDefault();
+  var ids={res:'dzRes',units:'dzUnits',avail:'dzAvail',onlot:'dzOnLot'};
+  document.getElementById(ids[kind]).classList.remove('over');
+  var f=e.dataTransfer.files[0]; if(f)handle(f,kind);
+}
+function pick(e,kind){var f=e.target.files[0];if(f)handle(f,kind);e.target.value='';}
+
+function handle(file,kind){
+  var lblIds={res:'sRes',units:'sUnits',avail:'sAvail',onlot:'sOnLot'};
+  var dzIds={res:'dzRes',units:'dzUnits',avail:'dzAvail',onlot:'dzOnLot'};
+  var lbl=document.getElementById(lblIds[kind]), dz=document.getElementById(dzIds[kind]);
+  lbl.textContent=t('reading');
+  if(kind==='avail'){
+    ensureXLSX(function(){
+      var fr=new FileReader();
+      fr.onload=function(ev){
+        try{
+          var wb=XLSX.read(ev.target.result,{type:'array'});
+          var aoa=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''});
+          var p=parseAvail(aoa);
+          if(p){AVAIL=p;dz.classList.add('ok');
+            lbl.textContent=Object.keys(p.classes).length+' '+t('found');}
+          else{dz.classList.remove('ok');lbl.textContent=t('errXls');}
+        }catch(err){dz.classList.remove('ok');lbl.textContent=t('errXls');}
+        checkReady();
+      };
+      fr.readAsArrayBuffer(file);
+    });
+    return;
+  }
+  var fr=new FileReader();
+  fr.onload=function(ev){
+    pdfjsLib.getDocument({data:new Uint8Array(ev.target.result)}).promise.then(function(pdf){
+      var jobs=[];
+      for(var p=1;p<=pdf.numPages;p++)jobs.push(pdf.getPage(p).then(function(pg){return pg.getTextContent();}));
+      return Promise.all(jobs);
+    }).then(function(pages){
+      var text=pages.map(function(tc){
+        var rows={},last=null;
+        tc.items.forEach(function(it){
+          var y=Math.round(it.transform[5]);
+          if(!rows[y])rows[y]=[];
+          rows[y].push(it.str);
+        });
+        return Object.keys(rows).sort(function(a,b){return b-a;})
+          .map(function(y){return rows[y].join(' ').replace(/\s+/g,' ');}).join('\n');
+      }).join('\n');
+      if(kind==='onlot'){
+        ONLOT=parseOnLot(text);
+        if(ONLOT.length){
+          dz.classList.add('ok');
+          lbl.textContent=ONLOT.length+' '+t('found');
+        }else{dz.classList.remove('ok');lbl.textContent=t('errPdf');}
+      }else if(kind==='res'){
+        RES=parseManifest(text);
+        if(RES.length){
+          var cnt={};RES.forEach(function(r){cnt[r.date]=(cnt[r.date]||0)+1;});
+          TARGET_DATE=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];})[0];
+          RES=RES.filter(function(r){return r.date===TARGET_DATE;});
+          dz.classList.add('ok');lbl.textContent=RES.length+' '+t('found');
+        }else{dz.classList.remove('ok');lbl.textContent=t('errPdf');}
+      }else{
+        UNITS=parseUnits(text);
+        if(UNITS.length){dz.classList.add('ok');lbl.textContent=UNITS.length+' '+t('found');}
+        else{dz.classList.remove('ok');lbl.textContent=t('errPdf');}
+      }
+      checkReady();
+    }).catch(function(){dz.classList.remove('ok');lbl.textContent=t('errPdf');checkReady();});
+  };
+  fr.readAsArrayBuffer(file);
+}
+function checkReady(){document.getElementById('btnRun').disabled=!RES.length;}
+function clearAll(){
+  RES=[];UNITS=[];AVAIL=null;ONLOT=[];TARGET_DATE='';
+  ['dzRes','dzUnits','dzAvail','dzOnLot'].forEach(function(i){document.getElementById(i).classList.remove('ok');});
+  document.getElementById('sRes').textContent=t('d1s');
+  document.getElementById('sUnits').textContent=t('d2s');
+  document.getElementById('sAvail').textContent=t('d3s');
+  document.getElementById('sOnLot').textContent=t('d4s');
+  document.getElementById('out').innerHTML='';
+  document.getElementById('stamp').textContent='';
+  checkReady();
+}
+function flash(msg){
+  var s=document.getElementById('stamp');s.textContent=msg;
+  setTimeout(function(){s.textContent='';},2500);
+}
+
+/* ══════════════ PRESENTACIÓN ══════════════ */
+function togglePresent(){
+  var on=document.body.classList.toggle('present');
+  if(on){
+    var d=document.getElementById('stamp').textContent
+        ||(TARGET_DATE||new Date().toISOString().slice(0,10));
+    document.getElementById('presentDate').textContent=d;
+    window.scrollTo(0,0);
+  }
+}
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&document.body.classList.contains('present'))togglePresent();
+});
+
+/* ══════════════ ANÁLISIS ══════════════ */
+function byHour(arr){var m={};arr.forEach(function(x){m[x.h]=(m[x.h]||0)+1;});return m;}
+function byClass(arr){var m={};arr.forEach(function(x){m[x.cls]=(m[x.cls]||0)+1;});return m;}
+/* Reservas probablemente no-show: pickup programado hace más de X horas.
+   Solo aplica si el manifest cargado es el de HOY en el reloj real del
+   dispositivo — si se sube un manifest de otro día (pruebas, revisión
+   posterior), no tiene sentido marcar nada como tarde. */
+function probableNoShows(thresholdH){
+  if(!RES.length||TARGET_DATE!==todayISO())return [];
+  var now=nowDecHours();
+  return RES.filter(function(r){
+    return (now-(r.h+(r.mn||0)/60))>=thresholdH;
+  }).sort(function(a,b){return (a.h+(a.mn||0)/60)-(b.h+(b.mn||0)/60);});
+}
+
+/* ── lote real ── */
+/* La tablilla es lo que el equipo lee en el carro. Si un reporte viniera sin
+   ella, cae al número de unidad para no dejar la etiqueta vacía. */
+function plateOf(u){return u.plate||u.unit;}
+function lotBy(cls){
+  return ONLOT.filter(function(u){return u.cls===cls;}).length;
+}
+/* Proyección de la primera ventana: lo que hay listo AHORA + lo que entra
+   antes de esa hora, contra las salidas hasta esa hora. Es lo que decide
+   si la mañana corre o no. */
+function firstWindow(cls,untilH){
+  var lot=lotBy(cls);
+  var inBefore=UNITS.filter(function(u){return u.cls===cls&&u.h<untilH;}).length;
+  var outBefore=RES_ACTIVE.filter(function(r){return r.cls===cls&&r.h<untilH;}).length;
+  return {lot:lot,inBefore:inBefore,outBefore:outBefore,
+          gap:lot+inBefore-outBefore,   // con las devoluciones que entran
+          gapNow:lot-outBefore};        // solo con lo que ya está en el lote
+}
+/* Posición inicial de una clase para simular el día. El lote es la fuente
+   más fiel porque es un snapshot de ahora; si no se subió Units Available,
+   cae al "Ending Available" del día anterior del Excel. Sin ninguno de los
+   dos solo se puede medir flujo, no posición. */
+function startPos(cls){
+  if(ONLOT.length)return lotBy(cls);
+  var a=availStart(cls);
+  return a===null?0:a;
+}
+function hasPos(){return ONLOT.length>0||AVAIL!==null;}
+/* Simula la clase hora por hora desde su posición inicial y devuelve el
+   punto más bajo del día. Con lote cargado esto es posición real: si nunca
+   baja de 0, hay unidades para cubrir todas las salidas. */
+/* ══════════════ FLOTA: ASIENTOS Y CARROCERÍA ══════════════
+   La tarifa NO sirve para decidir sustituciones: el QX50 (LFAR) cuesta más
+   que una minivan pero tiene 5 asientos, y el Wrangler (JFAR) cuesta más que
+   un Santa Fe sin ser reemplazo de uno. Lo que manda es asientos y tipo.
+   Editar aquí si entra o cambia una categoría. */
+var CLASS_SPEC={
+  ECAR:{seats:5,body:'car',tier:0,ex:'Mirage G4'},
+  CCAR:{seats:5,body:'car',tier:0,ex:'Kia Rio'},
+  ICAR:{seats:5,body:'car',tier:0,ex:'Versa'},
+  SCAR:{seats:5,body:'car',tier:0,ex:'Elantra, Forte, Sentra, Soul'},
+  FCAR:{seats:5,body:'car',tier:0,ex:'Sonata'},
+  CFAR:{seats:5,body:'suv',tier:0,ex:'Kona, Venue, Kicks, Trax, Outlander Sport'},
+  IFAR:{seats:5,body:'suv',tier:0,ex:'Rogue, Eclipse Cross, Tucson'},
+  JFAR:{seats:5,body:'suv',tier:0,ex:'Wrangler'},
+  FFAR:{seats:7,body:'suv',tier:0,ex:'Santa Fe, Pathfinder, Outlander 7'},
+  GFAR:{seats:7,body:'suv',tier:0,ex:'Durango'},
+  MVAR:{seats:7,body:'van',tier:0,ex:'Carnival, Pacifica, Voyager'},
+  LFAR:{seats:5,body:'suv',tier:1,ex:'QX 50'},
+  LFAN:{seats:7,body:'suv',tier:1,ex:'QX 60'},
+  PFAR:{seats:7,body:'suv',tier:2,ex:'Tahoe'}
+};
+/* tier: 0 estándar · 1 lujo (Infiniti) · 2 tope (Tahoe).
+   El Tahoe cubre cualquier cosa; a un Tahoe solo lo cubre otro Tahoe.
+   Quien pagó Infiniti no acepta un Venue aunque le cuadren los asientos.
+   El Wrangler entra y sale como una SUV normal de 5 plazas: se ofrece de
+   upgrade y también se usa de sustituto. */
+/* ¿Puede la clase B cubrir una reserva de la clase A?
+   - Nunca menos asientos: quien reservó 7 plazas necesita 7.
+   - De SUV o minivan no se baja a carro.
+   - El Wrangler es su propia categoría: ni se cubre con otra cosa ni se
+     manda a alguien ahí sin hablarlo. */
+function canSubstitute(from,to){
+  var a=CLASS_SPEC[from],b=CLASS_SPEC[to];
+  if(!a||!b||from===to)return false;
+  if(b.seats<a.seats)return false;                // nunca menos plazas
+  if(b.tier<a.tier)return false;                  // nunca bajar de gama
+  if(a.body!=='car'&&b.body==='car')return false; // de SUV/van no se baja a carro
+  return true;
+}
+/* Escalera de clases derivada de las tarifas del propio manifest: la tarifa
+   promedio dice cuál clase está arriba de cuál sin codificar ACRISS a mano,
+   y se ajusta sola si cambia el pricing. Se usa para ordenar y para calcular
+   la diferencia, nunca para decidir si un sustituto sirve. */
+function rateLadder(){
+  var sum={},n={},m={};
+  RES.forEach(function(r){
+    if(!r.rate)return;
+    sum[r.cls]=(sum[r.cls]||0)+r.rate; n[r.cls]=(n[r.cls]||0)+1;
+  });
+  Object.keys(sum).forEach(function(c){m[c]=sum[c]/n[c];});
+  return m;
+}
+/* Todas las clases vistas hoy, vengan de donde vengan. */
+function allClasses(){
+  var out=[];
+  Object.keys(byClass(RES_ACTIVE)).forEach(function(c){if(out.indexOf(c)<0)out.push(c);});
+  Object.keys(byClass(UNITS)).forEach(function(c){if(out.indexOf(c)<0)out.push(c);});
+  ONLOT.forEach(function(u){if(out.indexOf(u.cls)<0)out.push(u.cls);});
+  return out;
+}
+/* Reparte las unidades sobrantes: primero se aparta lo que hace falta para
+   cubrir déficits (tapar un hueco es obligatorio), y lo que quede es lo que
+   de verdad está libre para subir de categoría. Para cubrir prefiere la clase
+   inmediatamente superior, no la más grande — así no se regala categoría. */
+function freeAfterSubs(){
+  var ladder=rateLadder(), cap={}, cls=allClasses();
+  cls.forEach(function(c){var w=worstIntraday(c).v; if(w>0)cap[c]=w;});
+  var deficits=cls.map(function(c){return {cls:c,need:-worstIntraday(c).v};})
+                  .filter(function(d){return d.need>0;})
+                  .sort(function(a,b){return b.need-a.need;});
+  deficits.forEach(function(d){
+    var need=d.need, base=ladder[d.cls];
+    // solo sirve de sustituta una clase igual o superior. Bajar de categoría
+    // no es un plan: eso se resuelve llamando al cliente, no en el lote.
+    // válida = misma capacidad o más y sin bajar de carrocería.
+    // Entre válidas se toma la más barata: no regalar categoría de más.
+    var donors=Object.keys(cap).filter(function(c){
+      return cap[c]>0&&canSubstitute(d.cls,c);
+    }).sort(function(a,b){
+      var ra=ladder[a]!=null?ladder[a]:1e9, rb=ladder[b]!=null?ladder[b]:1e9;
+      return ra-rb;
+    });
+    donors.forEach(function(c){
+      if(need<=0||!cap[c])return;
+      var take=Math.min(cap[c],need);
+      cap[c]-=take; need-=take;
+      if(cap[c]<=0)delete cap[c];
+    });
+  });
+  return cap;
+}
+/* Reservas que todavía no han llegado: solo esas se pueden subir de categoría.
+   Si el manifest no es el de hoy, se toman todas (modo planificación). */
+function pendingRes(){
+  if(TARGET_DATE!==todayISO())return RES_ACTIVE.slice();
+  var now=nowDecHours();
+  return RES_ACTIVE.filter(function(r){return (r.h+(r.mn||0)/60)>=now-0.25;});
+}
+/* Potenciales upgrades: por cada clase con unidades libres, qué reservas
+   pendientes de clase inferior podrían subir y cuánto sube la tarifa. */
+function upgradePlan(){
+  var ladder=rateLadder(), free=freeAfterSubs(), pend=pendingRes(), out=[];
+  Object.keys(free).forEach(function(tgt){
+    if(ladder[tgt]==null)return;
+    // un upgrade válido tiene que servirle al cliente (asientos/carrocería)
+    // y además costar más — si no, no es upgrade
+    var cands=pend.filter(function(r){
+      return canSubstitute(r.cls,tgt)&&ladder[r.cls]!=null&&ladder[r.cls]<ladder[tgt];
+    }).sort(function(a,b){return (ladder[tgt]-b.rate)-(ladder[tgt]-a.rate);});
+    if(!cands.length)return;
+    // por clase de origen, rankeadas por captura real: de nada sirve la
+    // diferencia más grande si solo hay un candidato, ni un candidato barato
+    // si hay unidades de sobra. El tope lo pone lo que menos haya de los dos.
+    var byFrom={};
+    cands.forEach(function(r){
+      if(!byFrom[r.cls])byFrom[r.cls]={cls:r.cls,n:0,delta:0};
+      byFrom[r.cls].n++; byFrom[r.cls].delta+=(ladder[tgt]-r.rate);
+    });
+    var froms=Object.keys(byFrom).map(function(c){
+      var f=byFrom[c];
+      f.delta=f.delta/f.n;
+      f.capture=Math.min(free[tgt],f.n)*f.delta;   // $/día si llenas lo libre
+      return f;
+    }).sort(function(a,b){return b.capture-a.capture;});
+    out.push({cls:tgt,free:free[tgt],cands:cands.length,froms:froms,
+              rate:ladder[tgt],capture:froms[0].capture});
+  });
+  return out.sort(function(a,b){return b.capture-a.capture;});
+}
+/* Cuántas unidades de una clase se pueden prestar A LA HORA H sin dejar el
+   resto del día en negativo. Una unidad que sale a las 20:00 ya no vuelve
+   hoy, así que lo que limita no es el mínimo de todo el día sino el mínimo
+   de H en adelante: un hueco de la noche sí puede usar las devoluciones
+   que entraron por la tarde. */
+/* Qué reservas concretas se quedan sin unidad. Saber que una clase está en
+   -1 no sirve de nada si no se sabe a quién hay que llamar. Se simula el día
+   en orden y se marca la reserva que empuja el balance bajo cero. */
+function uncoveredRes(cls){
+  var ev=[];
+  RES_ACTIVE.filter(function(r){return r.cls===cls;}).forEach(function(r){
+    ev.push({h:r.h,d:-1,res:r});});
+  UNITS.filter(function(u){return u.cls===cls;}).forEach(function(u){
+    ev.push({h:u.h,d:1,res:null});});
+  // misma regla que worstIntraday: la devolución de esa hora entra primero
+  ev.sort(function(a,b){return a.h-b.h||b.d-a.d;});
+  var bal=lotBy(cls),out=[];
+  ev.forEach(function(e){
+    bal+=e.d;
+    if(e.d<0&&bal<0)out.push(e.res);
+  });
+  return out;
+}
+function minFrom(cls,H){
+  var ev=[];
+  RES_ACTIVE.filter(function(r){return r.cls===cls;}).forEach(function(r){ev.push([r.h,-1]);});
+  UNITS.filter(function(u){return u.cls===cls;}).forEach(function(u){ev.push([u.h,1]);});
+  ev.sort(function(a,b){return a[0]-b[0]||b[1]-a[1];});
+  var bal=lotBy(cls),low=null;
+  ev.forEach(function(e){
+    bal+=e[1];
+    if(e[0]>=H&&(low===null||bal<low))low=bal;
+  });
+  if(low===null)low=bal;   // no hay eventos desde H: queda lo que haya
+  return low;
+}
+function worstIntraday(cls){
+  var ev=[];
+  RES_ACTIVE.filter(function(r){return r.cls===cls;}).forEach(function(r){ev.push([r.h,-1]);});
+  UNITS.filter(function(u){return u.cls===cls;}).forEach(function(u){ev.push([u.h,1]);});
+  // dentro de la misma hora la devolución entra primero: la unidad que llega
+  // a las 10 está disponible para la salida de las 10
+  ev.sort(function(a,b){return a[0]-b[0]||b[1]-a[1];});
+  var bal=startPos(cls),low=bal,lh=null;
+  ev.forEach(function(e){bal+=e[1];if(bal<low){low=bal;lh=e[0];}});
+  return {v:low,h:lh,start:startPos(cls),end:bal};
+}
+/* Posición al ABRIR el día según TSD. "Begin Available" es el campo correcto
+   para sembrar la simulación; "Ending Available" es el cierre proyectado y
+   sembrar con él contaría el día dos veces. */
+function availStart(cls){
+  if(!AVAIL||!AVAIL.classes[cls]||!AVAIL.classes[cls].begin)return null;
+  return AVAIL.classes[cls].begin[0];
+}
+function surplusClasses(){
+  var out=[];
+  Object.keys(byClass(RES_ACTIVE)).concat(Object.keys(byClass(UNITS))).forEach(function(c){
+    if(out.indexOf(c)<0)out.push(c);});
+  ONLOT.forEach(function(u){if(out.indexOf(u.cls)<0)out.push(u.cls);});
+  return out.map(function(c){
+    var o=(byClass(RES_ACTIVE)[c]||0),i=(byClass(UNITS)[c]||0),w=worstIntraday(c);
+    // colchón real = con lo que hay puesto, cuántas sobran en el peor momento
+    return {cls:c,net:w.v,out:o,in:i,worst:w.v};
+  // sirve de colchón la clase que nunca baja de 1 en el día
+  }).filter(function(x){return x.net>0;}).sort(function(a,b){return b.net-a.net;});
+}
+
+function build(){
+  if(!RES.length){alert(t('needRes'));return;}
+  document.getElementById('stamp').textContent=
+    (TARGET_DATE||'')+' · '+new Date().toLocaleTimeString(LANG==='es'?'es-PR':'en-US',{hour:'2-digit',minute:'2-digit'});
+  render();
+}
+
+function render(){
+  if(!RES.length){
+    document.getElementById('out').innerHTML='<div class="card"><div class="empty">'+t('emptyMsg')+'</div></div>';
+    return;
+  }
+  var mpc=parseFloat(document.getElementById('mpc').value)||8.5;
+
+  /* no-shows probables — se calculan primero: todo el análisis de
+     cobertura de aquí en adelante trabaja sobre RES_ACTIVE, no sobre
+     RES completo. Una reserva con 2+ horas de tarde ya no compite por
+     unidad ni cuenta en el déficit — se resolvió o no va a llegar. */
+  var noshowH=parseFloat(document.getElementById('noshowH').value)||2;
+  var noshows=probableNoShows(noshowH);
+  var noshowNums={};
+  noshows.forEach(function(r){noshowNums[r.num]=1;});
+  RES_ACTIVE=RES.filter(function(r){return !noshowNums[r.num];});
+
+  var so=byHour(RES_ACTIVE), di=byHour(UNITS);
+  var totalRev=RES.reduce(function(a,r){return a+r.rate*r.days;},0);
+  var flow=UNITS.length-RES_ACTIVE.length;              // flujo del día (entran - salen)
+  var closing=ONLOT.length+UNITS.length-RES_ACTIVE.length; // posición al cierre si todo llega
+
+  /* pico */
+  var peakH=null,peakN=0;
+  Object.keys(so).forEach(function(h){if(so[h]>peakN){peakN=so[h];peakH=+h;}});
+
+  /* horas */
+  var hours=[];
+  for(var h=0;h<24;h++){
+    var s=so[h]||0,d=di[h]||0;
+    if(!s&&!d)continue;
+    var cov=coverage(h);
+    var need=s*mpc, have=cov.eff*60;
+    var load=have>0?(need/have*100):(s>0?999:0);
+    hours.push({h:h,s:s,d:d,cov:cov,load:load,need:need,have:have});
+  }
+  var tight=hours.filter(function(x){return x.s>0&&x.load>=70;});
+  var over=hours.filter(function(x){return x.s>0&&x.load>=100;});
+
+  /* clases */
+  var allCls=[];
+  Object.keys(byClass(RES_ACTIVE)).forEach(function(c){allCls.push(c);});
+  Object.keys(byClass(UNITS)).forEach(function(c){if(allCls.indexOf(c)<0)allCls.push(c);});
+  var clsRows=allCls.map(function(c){
+    var o=byClass(RES_ACTIVE)[c]||0,i=byClass(UNITS)[c]||0,w=worstIntraday(c);
+    return {cls:c,out:o,in:i,avail:availStart(c),worst:w};
+  }).sort(function(a,b){return b.out-a.out||a.worst.v-b.worst.v;});
+  var deficits=clsRows.filter(function(r){return r.out>0&&r.worst.v<0;})
+                      .sort(function(a,b){return a.worst.v-b.worst.v;});
+  var cushions=surplusClasses();
+
+  /* prep */
+  var firstPeak=peakH===null?10:peakH;
+  var prep=UNITS.filter(function(u){return u.h<firstPeak;}).sort(function(a,b){return a.h-b.h;});
+
+  /* riesgos */
+  var longR=RES.filter(function(r){return r.days>=10;}).sort(function(a,b){return b.days-a.days;});
+  var prefR=RES.filter(function(r){return r.pref;});
+  var topRate=RES.slice().sort(function(a,b){return b.rate-a.rate;}).slice(0,3);
+  var lateU=UNITS.filter(function(u){return u.dout>=10;}).sort(function(a,b){return b.dout-a.dout;});
+
+  var lotNow=ONLOT.length;
+  var lotByCls={};
+  ONLOT.forEach(function(u){lotByCls[u.cls]=(lotByCls[u.cls]||0)+1;});
+
+  var H='';
+
+  /* ── KPIs ── */
+  H+='<div class="card"><div class="kpis">'
+   +kpi(t('kSal'),RES.length,noshows.length?noshows.length+' '+t('probNoShow'):t('res'))
+   +kpi(t('kDev'),UNITS.length,t('units'))
+   +(ONLOT.length
+      ? kpi(t('kClose'),(closing>0?'+':'')+closing,
+            t('lotPlus')+' '+(flow>0?'+':'')+flow+' '+t('flow'),
+            closing<0?'warn':(closing>0?'good':''))
+      : kpi(t('kNeto'),(flow>0?'+':'')+flow,t('units'),flow<0?'warn':(flow>0?'good':'')))
+   +kpi(t('kRev'),'$'+Math.round(totalRev).toLocaleString(),'')
+   +kpi(t('kPeak'),hhmm(peakH),peakN+' '+t('cSal').toLowerCase())
+   +kpi(t('kStaff'),tight.length,over.length?over.length+' >100%':'',over.length?'warn':(tight.length?'':'good'))
+   +(ONLOT.length?kpi(t('kReady'),lotNow,t('inLot'),lotNow<RES_ACTIVE.length/3?'warn':''):'')
+   +'</div></div>';
+
+  /* ── PUNTOS PARA EL TOM ── primero: es lo que se dice en la reunión,
+     todo lo demás abajo es detalle de respaldo por si hace falta */
+  var pts=[];
+  if(noshows.length){
+    pts.push('<b>'+noshows.length+'</b> '+t('tNoShow')+' '+noshowH+' '+t('tNoShowB')+' '+t('tNoShowC'));
+  }
+  if(ONLOT.length){
+    var wH=peakH!==null&&peakH<=13?peakH:12;
+    var oW=RES_ACTIVE.filter(function(r){return r.h<wH;}).length;
+    var iW=UNITS.filter(function(u){return u.h<wH;}).length;
+    if(lotNow<oW){
+      pts.push('<b>'+lotNow+' '+t('unitsAvail')+'</b> '+t('vsOut')+' <b>'+oW+'</b> '
+        +t('beforeH')+' '+hhmm(wH)+'. '
+        +(LANG==='es'
+          ?'La mañana depende de que entren las '+iW+' devoluciones y salgan rápido a la línea.'
+          :'The morning depends on those '+iW+' returns landing and moving fast to the line.'));
+    }
+  }
+  if(over.length){
+    pts.push('<b>'+over.map(function(x){return hhmm(x.h);}).join(', ')+'</b> — '+t('tShort').toLowerCase()
+      +' '+t('tShortB').replace('— ','')+' '+(LANG==='es'
+      ?'Mover un break o adelantar una entrada resuelve la hora.'
+      :'Moving a break or pulling an arrival earlier fixes the hour.'));
+  }else if(tight.length){
+    pts.push((LANG==='es'?'La hora más apretada es ':'Tightest hour is ')
+      +'<b>'+hhmm(tight[0].h)+'</b> ('+Math.round(tight[0].load)+'% '
+      +(LANG==='es'?'de carga con':'load with')+' '+tight[0].cov.eff.toFixed(1)+' '
+      +(LANG==='es'?'agentes efectivos':'effective agents')+'). '
+      +(LANG==='es'?'Aguanta, pero sin margen.':'It holds, but with no slack.'));
+  }else{
+    pts.push(t('tOk')+' '+(LANG==='es'?'El pico de ':'Peak at ')+'<b>'+hhmm(peakH)+'</b> '
+      +(LANG==='es'?'con '+peakN+' salidas está cubierto.':'with '+peakN+' pickups is covered.'));
+  }
+  if(deficits.length){
+    var d=deficits[0], ladderD=rateLadder();
+    // misma regla que la tabla: capacidad y carrocería mandan, tarifa desempata
+    var subD=allClasses().filter(function(c){
+        return canSubstitute(d.cls,c)&&minFrom(c,d.worst.h)>0;
+      }).sort(function(a,b){
+        var ra=ladderD[a]!=null?ladderD[a]:1e9, rb=ladderD[b]!=null?ladderD[b]:1e9;
+        return ra-rb;
+      })[0];
+    // con lote: "5 salidas contra 1 devoluciones y 1 en el lote."
+    // sin lote: "5 salidas contra 1 devoluciones."
+    pts.push('<b>'+d.cls+'</b> '+t('tFleet')+d.out+' '+t('tFleetB')+' '+d.in+' '
+      +(ONLOT.length
+        ? t('tFleetC')+' '+(lotByCls[d.cls]||0)+' '+t('tFleetLot')
+        : t('tFleetCEnd'))
+      +' '+(LANG==='es'?'Se queda corto en':'Falls short by')+' <b>'+Math.abs(d.worst.v)+'</b> '
+      +t('atHour')+' <b>'+hhmm(d.worst.h)+'</b>.'
+      +(subD?' '+t('subFor')+' <b>'+subD+'</b> ('+minFrom(subD,d.worst.h)+' '
+             +t('atHour')+' '+hhmm(d.worst.h)+').'
+            :' <b>'+t('noSub')+'</b>: '
+             +uncoveredRes(d.cls).map(function(r){return r.num;}).join(', ')+'.'));
+  }else if(hasPos()){
+    var tightest=clsRows.filter(function(r){return r.out>0;})
+      .sort(function(a,b){return a.worst.v-b.worst.v;})[0];
+    if(tightest){
+      pts.push(t('tFleetOk')+' '+(LANG==='es'?'La clase más justa es':'Tightest class is')
+        +' <b>'+tightest.cls+'</b>: '+(LANG==='es'?'baja hasta':'drops to')
+        +' <b>+'+tightest.worst.v+'</b>'+(tightest.worst.h!==null?' '+t('atHour')+' '+hhmm(tightest.worst.h):'')
+        +'. '+(LANG==='es'
+          ?'Hay unidades para todas las salidas del día.'
+          :'There are units for every pickup today.'));
+    }
+  }
+  // reservas que se quedan sin nada y que no salieron ya en el punto anterior
+  var noFix=deficits.filter(function(x){
+    return !allClasses().some(function(c){
+      return canSubstitute(x.cls,c)&&minFrom(c,x.worst.h)>0;});
+  }).filter(function(x){return !deficits[0]||x.cls!==deficits[0].cls;});
+  if(noFix.length){
+    pts.push('<b>'+t('tNoFix')+'</b> '+noFix.map(function(x){
+      return x.cls+' — '+uncoveredRes(x.cls).map(function(r){
+        return r.num+' ('+hhmm(r.h)+')';}).join(', ');}).join(' · ')+'.');
+  }
+  var upgPts=upgradePlan();
+  if(upgPts.length){
+    var totFree=upgPts.reduce(function(a,u){return a+u.free;},0);
+    var totCap=upgPts.reduce(function(a,u){return a+u.capture;},0);
+    var topU=upgPts[0], topF=topU.froms[0];
+    pts.push('<b>'+totFree+'</b> '+t('tUpg')+' '
+      +upgPts.slice(0,3).map(function(u){return u.cls;}).join(', ')
+      +'. '+(LANG==='es'?'La mayor: ':'Biggest: ')
+      +'<b>'+topF.cls+' → '+topU.cls+'</b> ('+topF.n+' '
+      +(topF.n===1?t('resOne'):t('res'))+', +$'+topF.delta.toFixed(0)+t('perDay')
+      +'). '+(LANG==='es'?'Potencial total ':'Total potential ')
+      +'<b>+$'+Math.round(totCap)+t('perDay')+'</b>.');
+  }
+  if(prep.length){
+    var critPrep=prep.filter(function(u){return deficits.some(function(d){return d.cls===u.cls;});});
+    pts.push('<b>'+prep.length+'</b> '+t('tPrep')
+      +(critPrep.length?' '+(LANG==='es'?'De esas, ':'Of those, ')+'<b>'+critPrep.length+'</b> '
+        +(LANG==='es'
+          ?(critPrep.length===1?'es de una clase en déficit.':'son de clases en déficit.')
+          :(critPrep.length===1?'is from a class in deficit.':'are from classes in deficit.')):''));
+  }
+  if(ONLOT.length){
+    if(closing<0)pts.push(t('tClose')+' <b>'+closing+' '+t('units')+'</b> — '
+      +(LANG==='es'?'no alcanza ni contando lo que hay en el lote.'
+                   :"that's short even counting what's on the lot."));
+    else if(flow<0)pts.push(t('tFlowNeg')+' <b>'+flow+'</b> '+t('units')+', '
+      +(LANG==='es'
+        ?'pero con las '+ONLOT.length+' del lote cierras en '+(closing>0?'+':'')+closing+'. El apretón es de ritmo, no de inventario.'
+        :'but with the '+ONLOT.length+' on the lot you close at '+(closing>0?'+':'')+closing+'. The squeeze is pace, not inventory.'));
+  }else if(flow<0){
+    pts.push(t('tNegative')+' <b>'+flow+' '+t('units')+'</b> '+t('tNegativeB').replace('— ',''));
+  }
+  H+='<div class="card"><h2>'+t('hTalk')+'</h2><ol class="talk">'
+   +pts.map(function(p){return '<li>'+p+'</li>';}).join('')+'</ol></div>';
+
+  /* ── DETALLE DE NO-SHOWS ── */
+  if(noshows.length){
+    H+='<div class="card"><h2>'+t('hNoShow')+' · '+noshows.length+'</h2>';
+    H+='<div class="note r">'+t('noShowNote')+'</div>';
+    H+='<div class="scroll" style="margin-top:10px"><table><thead><tr>'
+     +'<th>'+t('cHora')+'</th><th>'+t('cClass')+'</th><th>'+t('cResNum')+'</th>'
+     +'<th>'+t('cName')+'</th><th class="num">'+t('cHoursLate')+'</th></tr></thead><tbody>';
+    var nowDec=nowDecHours();
+    noshows.forEach(function(r){
+      var lateMin=Math.round((nowDec-(r.h+(r.mn||0)/60))*60);
+      var lh=Math.floor(lateMin/60),lm=lateMin%60;
+      H+='<tr>'
+        +'<td class="mono">'+String(r.h).padStart(2,'0')+':'+String(r.mn||0).padStart(2,'0')+'</td>'
+        +'<td class="mono" style="font-weight:700">'+r.cls+'</td>'
+        +'<td class="mono">'+r.num+'</td>'
+        +'<td style="font-size:11.5px">'+esc(r.name.split(',')[0])+'</td>'
+        +'<td class="num mono" style="color:var(--red)">'+lh+'h'+(lm?' '+lm+'m':'')+'</td>'
+        +'</tr>';
+    });
+    H+='</tbody></table></div></div>';
+  }
+
+  /* ── LOTE REAL ── */
+  if(ONLOT.length){
+    // hora del primer pico: donde se concentra la primera presión
+    var winH=peakH!==null&&peakH<=13?peakH:12;
+    var outWin=RES_ACTIVE.filter(function(r){return r.h<winH;}).length;
+    var inWin=UNITS.filter(function(u){return u.h<winH;}).length;
+    H+='<div class="card"><h2>'+t('hLot')+' · '+t('runAt')+'</h2>';
+    H+='<div class="note'+(lotNow+inWin<outWin?' r':'')+'"><b>'+lotNow+'</b> '+t('unitsAvail')
+      +' · <b>'+outWin+'</b> '+t('outBy')+' '+hhmm(winH)
+      +' · <b>'+inWin+'</b> '+t('inBy')+' '+hhmm(winH)
+      +(lotNow+inWin<outWin
+        ?'. '+(LANG==='es'
+          ?'No alcanza: hay que apoyarse en devoluciones que aún no han llegado.'
+          :"Not enough: you're leaning on returns that haven't arrived yet.")
+        :'')+'</div>';
+    H+='<div class="scroll" style="margin-top:12px"><table><thead><tr>'
+     +'<th>'+t('cClass')+'</th><th class="num">'+t('cLot')+'</th>'
+     +'<th class="num">'+t('cOutTo')+' '+hhmm(winH)+'</th>'
+     +'<th class="num">'+t('cInTo')+' '+hhmm(winH)+'</th>'
+     +'<th class="num">'+t('cNowGap')+'</th><th>'+t('cWindow')+'</th></tr></thead><tbody>';
+    var lotCls=[];
+    Object.keys(lotByCls).forEach(function(c){lotCls.push(c);});
+    Object.keys(byClass(RES_ACTIVE)).forEach(function(c){if(lotCls.indexOf(c)<0)lotCls.push(c);});
+    lotCls.sort(function(a,b){return (byClass(RES_ACTIVE)[b]||0)-(byClass(RES_ACTIVE)[a]||0);});
+    lotCls.forEach(function(c){
+      var w=firstWindow(c,winH);
+      if(!w.outBefore&&!lotByCls[c])return;
+      // rojo: ni con las devoluciones alcanza · amarillo: alcanza solo si entran a tiempo
+      var cl=w.gap<0?'p-r':(w.gapNow<0?'p-y':'p-g');
+      var lbl=w.gap<0?(w.gap+' '+t('short')):(w.gapNow<0?t('needsReturns'):t('stOk'));
+      H+='<tr>'
+        +'<td class="mono" style="font-weight:700">'+c+'</td>'
+        +'<td class="num" style="color:var(--green);font-weight:700">'+(lotByCls[c]||'')+'</td>'
+        +'<td class="num" style="font-weight:700">'+(w.outBefore||'')+'</td>'
+        +'<td class="num" style="color:var(--blue)">'+(w.inBefore||'')+'</td>'
+        +'<td class="num mono" style="color:'+(w.gapNow<0?'var(--yellow)':'var(--green)')+'">'
+          +(w.gapNow>0?'+':'')+w.gapNow+'</td>'
+        +'<td><span class="pill '+cl+'">'+lbl+'</span></td>'
+        +'</tr>';
+    });
+    H+='</tbody></table></div>';
+    H+='<div class="legend"><b>'+t('cNowGap')+'</b>: '+t('nowGapNote')+'</div>';
+
+    /* inventario del lote por clase, identificado por tablilla — es lo que
+       el equipo ve en el carro, no el número de unidad */
+    H+='<div style="margin-top:12px"><b style="font-size:12px">'+t('lotUnits')+'</b><br>'
+     +ONLOT.slice().sort(function(a,b){return a.cls<b.cls?-1:(a.cls>b.cls?1:0);})
+       .map(function(u){
+         return '<span class="pill p-g" style="margin:3px 3px 0 0">'+plateOf(u)+' · '+u.cls
+              +(u.fullTank?'':' · <span style="color:var(--yellow)">'+u.fuel+'</span>')+'</span>';
+       }).join('')+'</div>';
+
+    /* combustible bajo: hay que tanquear antes de entregar */
+    var lowFuel=ONLOT.filter(function(u){return !u.fullTank;});
+    if(lowFuel.length){
+      H+='<div style="margin-top:10px"><b style="font-size:12px">'+t('lowFuel')+' · '+lowFuel.length+'</b><br>'
+       +lowFuel.map(function(u){return '<span class="pill p-y" style="margin:3px 3px 0 0">'
+         +plateOf(u)+' · '+u.cls+' · '+u.fuel+'</span>';}).join('')+'</div>';
+    }
+    /* idle alto: unidades paradas que nadie está moviendo */
+    var idleU=ONLOT.filter(function(u){return u.idle>=3;}).sort(function(a,b){return b.idle-a.idle;});
+    if(idleU.length){
+      H+='<div style="margin-top:10px"><b style="font-size:12px">'+t('idleUnits')+'</b><br>'
+       +idleU.map(function(u){return '<span class="pill p-b" style="margin:3px 3px 0 0">'
+         +plateOf(u)+' · '+u.cls+' · '+u.idle+t('daysIdle')+'</span>';}).join('')
+       +'<div class="legend" style="border:none;padding-top:6px">'+t('idleNote')+'</div></div>';
+    }
+    H+='</div>';
+  }
+
+  /* ── COBERTURA ── */
+  var maxBar=Math.max.apply(null,hours.map(function(x){return Math.max(x.s,x.d);}).concat([1]));
+  H+='<div class="card"><h2>'+t('hCover')+'</h2><div class="scroll"><table><thead><tr>'
+   +'<th>'+t('cHora')+'</th><th class="num">'+t('cSal')+'</th><th class="num">'+t('cDev')+'</th>'
+   +'<th style="width:110px"></th><th>'+t('cWho')+'</th><th class="num">'+t('cEff')+'</th>'
+   +'<th style="width:80px">'+t('cLoad')+'</th><th>'+t('cSt')+'</th></tr></thead><tbody>';
+  hours.forEach(function(x){
+    var st,cl;
+    if(x.s===0){st='—';cl='';}
+    else if(x.cov.eff===0){st=t('noStaff');cl='p-r';}
+    else if(x.load>=100){st=t('stOver');cl='p-r';}
+    else if(x.load>=70){st=t('stTight');cl='p-y';}
+    else{st=t('stOk');cl='p-g';}
+    var who=x.cov.full.concat(x.cov.part).join(', ')||'<span style="color:var(--dim)">—</span>';
+    var barc=x.load>=100?'var(--red)':(x.load>=70?'var(--yellow)':'var(--green)');
+    var lw=Math.min(x.load,100);
+    H+='<tr>'
+      +'<td class="mono" style="font-weight:700">'+hhmm(x.h)+'</td>'
+      +'<td class="num" style="font-weight:700">'+(x.s||'')+'</td>'
+      +'<td class="num" style="color:var(--blue)">'+(x.d||'')+'</td>'
+      +'<td><span class="hbar" style="width:'+Math.round(x.s/maxBar*52)+'px"></span>'
+        +'<span class="hbar dev" style="width:'+Math.round(x.d/maxBar*52)+'px;margin-left:2px"></span></td>'
+      +'<td style="font-size:11.5px">'+who+'</td>'
+      +'<td class="num">'+x.cov.eff.toFixed(1)+'</td>'
+      +'<td>'+(x.s?'<div class="bar"><i style="width:'+lw+'%;background:'+barc+'"></i></div>'
+        +'<span class="mono" style="font-size:10px;color:var(--muted)">'+Math.round(x.load)+'%</span>':'')+'</td>'
+      +'<td>'+(cl?'<span class="pill '+cl+'">'+st+'</span>':'<span style="color:var(--dim)">'+st+'</span>')+'</td>'
+      +'</tr>';
+  });
+  H+='</tbody></table></div>';
+  if(over.length){
+    H+='<div class="note r"><b>'+over.map(function(x){return hhmm(x.h);}).join(', ')+'</b> — '
+      +(LANG==='es'?'la carga pasa del 100%. Mueve un break o adelanta una entrada a esa hora.'
+                  :'load goes over 100%. Move a break or pull an arrival earlier.')+'</div>';
+  }
+  H+='<div class="legend">* '+(LANG==='es'
+    ?'cuenta como fracción de agente (híbrido, runner o supervisor).'
+    :'counts as a fraction of an agent (hybrid, runner or supervisor).')+'</div></div>';
+
+  /* ── FLOTA ── */
+  H+='<div class="card"><h2>'+t('hFleet')+'</h2>';
+  if(!ONLOT.length){
+    H+='<div class="note'+(hasPos()?'':' r')+'">'+t('noLotWarn')+'</div>';
+  }
+  H+='<div class="scroll"'+(ONLOT.length?'':' style="margin-top:12px"')+'><table><thead><tr>'
+   +'<th>'+t('cClass')+'</th><th class="num">'+t('cOut')+'</th><th class="num">'+t('cIn')+'</th>'
+   +(ONLOT.length?'<th class="num">'+t('cLot')+'</th>':'')
+   +'<th class="num">'+t('cAvail')+'</th><th>'+t('cWorst')+'</th><th>'+t('cSt')+'</th></tr></thead><tbody>';
+  clsRows.forEach(function(r){
+    // con posición real solo importa si baja de 0; la severidad se escala
+    // al volumen de la clase (faltar 2 en una clase de 2 duele más que en 24)
+    var st,cl,sev=r.out>0?Math.abs(r.worst.v)/r.out:0;
+    if(r.worst.v<0&&(sev>=.5||r.worst.v<=-4)){st='🔴';cl='p-r';}
+    else if(r.worst.v<0){st='🟡';cl='p-y';}
+    else{st='🟢';cl='p-g';}
+    var wtxt;
+    if(r.worst.v<0){
+      wtxt='<span style="color:var(--red)">'+r.worst.v+'</span> '+t('atHour')+' '+hhmm(r.worst.h);
+      if(r.out>0&&r.in===0)wtxt+=' · <span style="color:var(--dim)">'+t('noDev')+'</span>';
+    }else if(r.in===0&&r.out===0&&!lotByCls[r.cls]){
+      wtxt='—';
+    }else{
+      wtxt='<span style="color:var(--green)">+'+r.worst.v+'</span>'
+          +(r.worst.h!==null?' '+t('atHour')+' '+hhmm(r.worst.h):'');
+    }
+    H+='<tr>'
+      +'<td class="mono" style="font-weight:700">'+r.cls+'</td>'
+      +'<td class="num" style="font-weight:700">'+(r.out||'')+'</td>'
+      +'<td class="num" style="color:var(--blue)">'+(r.in||'')+'</td>'
+      +(ONLOT.length?'<td class="num" style="color:var(--green);font-weight:700">'+(lotByCls[r.cls]||'')+'</td>':'')
+      +'<td class="num">'+(r.avail===null?'<span style="color:var(--dim)">—</span>':(r.avail>0?'+':'')+r.avail)+'</td>'
+      +'<td style="font-size:11.5px" class="mono">'+wtxt+'</td>'
+      +'<td><span class="pill '+cl+'">'+st+'</span></td>'
+      +'</tr>';
+  });
+  H+='</tbody></table></div>';
+
+  /* sustituciones */
+  if(deficits.length&&cushions.length){
+    var ladderS=rateLadder();
+    H+='<h2 style="margin-top:18px">'+t('hSub')+'</h2><div class="scroll"><table><thead><tr>'
+     +'<th>'+t('cClass')+'</th><th>'+t('deficit')+'</th><th>'+t('cAffected')+'</th>'
+     +'<th>'+t('subFor')+'</th></tr></thead><tbody>';
+    deficits.slice(0,8).forEach(function(d){
+      // Se mide la disponibilidad de la donante A LA HORA DEL HUECO: un hueco
+      // de las 20:00 puede usar las devoluciones que entraron por la tarde.
+      var opts=allClasses().filter(function(c){
+          return canSubstitute(d.cls,c)&&minFrom(c,d.worst.h)>0;
+        }).sort(function(a,b){
+          var ra=ladderS[a]!=null?ladderS[a]:1e9, rb=ladderS[b]!=null?ladderS[b]:1e9;
+          return ra-rb;
+        }).slice(0,2)
+        .map(function(c){return '<span class="pill p-g">'+c+' ('+minFrom(c,d.worst.h)+')</span>';}).join(' ');
+      var unc=uncoveredRes(d.cls).map(function(r){
+        return '<span class="pill '+(opts?'p-y':'p-r')+'" style="margin:2px 3px 0 0">'
+          +r.num+' · '+String(r.h).padStart(2,'0')+':'+String(r.mn||0).padStart(2,'0')
+          +'</span>';}).join('');
+      H+='<tr><td class="mono" style="font-weight:700">'+d.cls+'</td>'
+        +'<td class="mono" style="color:var(--red)">'+d.worst.v+' '+t('atHour')+' '+hhmm(d.worst.h)+'</td>'
+        +'<td style="font-size:11px">'+(unc||'<span style="color:var(--dim)">—</span>')+'</td>'
+        +'<td>'+(opts||'<span class="pill p-r">'+t('noSub')+'</span>')+'</td></tr>';
+    });
+    H+='</tbody></table></div>';
+    H+='<div class="legend">'+t('subLegend')+'</div>';
+  }
+  H+='</div>';
+
+  /* ── POTENCIALES UPGRADES ── lo que sobra después de tapar los huecos */
+  var upg=upgradePlan();
+  if(upg.length){
+    var totFree=upg.reduce(function(a,u){return a+u.free;},0);
+    H+='<div class="card"><h2>'+t('hUpg')+'</h2>';
+    var totCapP=upg.reduce(function(a,u){return a+u.capture;},0);
+    H+='<div class="note g"><b>'+totFree+'</b> '+t('upgFree')+' · '
+      +(LANG==='es'?'potencial ':'potential ')+'<b>+$'+Math.round(totCapP)+t('perDay')+'</b><br>'
+      +t('upgNote')+'</div>';
+    H+='<div class="scroll" style="margin-top:12px"><table><thead><tr>'
+     +'<th>'+t('cUpTo')+'</th><th class="num">'+t('cFree')+'</th>'
+     +'<th>'+t('cFrom')+'</th><th class="num">'+t('cDelta')+'</th></tr></thead><tbody>';
+    upg.forEach(function(u){
+      var froms=u.froms.slice(0,3).map(function(f){
+        return '<span class="pill p-b" style="margin:2px 3px 0 0">'+f.cls+' ×'+f.n+'</span>';}).join('');
+      var best=u.froms[0];
+      H+='<tr>'
+        +'<td class="mono" style="font-weight:700">'+u.cls+'</td>'
+        +'<td class="num" style="color:var(--green);font-weight:700">'+u.free+'</td>'
+        +'<td>'+froms+'</td>'
+        +'<td class="num mono" style="color:var(--orange);font-weight:700">+$'
+          +(best?best.delta.toFixed(0):'0')+'</td>'
+        +'</tr>';
+    });
+    H+='</tbody></table></div>';
+    H+='<div class="legend">'+t('upgLegend')+'</div></div>';
+  }
+
+  /* ── PREP ── */
+  if(prep.length){
+    H+='<div class="card"><h2>'+t('hPrep')+' · '+prep.length+' '+t('units')+'</h2><div class="scroll"><table><thead><tr>'
+     +'<th>'+t('cUnit')+'</th><th>'+t('cModel')+'</th><th>'+t('cClass')+'</th>'
+     +'<th>'+t('cEta')+'</th><th class="num">'+t('cDays')+'</th></tr></thead><tbody>';
+    prep.forEach(function(u){
+      var crit=deficits.some(function(d){return d.cls===u.cls;});
+      H+='<tr><td class="mono">'+u.unit+'</td>'
+        +'<td style="font-size:11.5px">'+esc(u.model)+'</td>'
+        +'<td class="mono" style="font-weight:700'+(crit?';color:var(--orange)':'')+'">'+u.cls+'</td>'
+        +'<td class="mono">'+hhmm(u.h)+'</td>'
+        +'<td class="num'+(u.dout>=10?'" style="color:var(--yellow);font-weight:700':'')+'">'+u.dout+'</td></tr>';
+    });
+    H+='</tbody></table></div><div class="note">'+t('prepNote')+'</div></div>';
+  }
+
+  /* ── RIESGOS ── */
+  H+='<div class="card"><h2>'+t('hRisk')+'</h2>';
+  var any=false;
+  if(longR.length){any=true;
+    H+='<div style="margin-bottom:12px"><b style="font-size:12px">'+t('longRent')+' · '+longR.length+'</b><br>'
+     +longR.slice(0,8).map(function(r){return '<span class="pill p-o" style="margin:3px 3px 0 0">'
+       +r.cls+' '+r.days+t('days').charAt(0)+' · '+r.num+'</span>';}).join('')+'</div>';}
+  if(prefR.length){any=true;
+    H+='<div style="margin-bottom:12px"><b style="font-size:12px">'+t('prefRent')+' · '+prefR.length+'</b><br>'
+     +prefR.slice(0,10).map(function(r){return '<span class="pill p-b" style="margin:3px 3px 0 0">'
+       +esc(r.name.split(',')[0])+' · '+r.cls+'</span>';}).join('')+'</div>';}
+  if(lateU.length){any=true;
+    H+='<div style="margin-bottom:12px"><b style="font-size:12px">'+t('lateUnits')+' · '+lateU.length+'</b><br>'
+     +lateU.slice(0,8).map(function(u){return '<span class="pill p-y" style="margin:3px 3px 0 0">'
+       +u.unit+' · '+u.cls+' · '+u.dout+t('days').charAt(0)+'</span>';}).join('')
+     +'<div class="note" style="margin-top:8px">'+t('lateNote')+'</div></div>';}
+  if(topRate.length&&topRate[0].rate>0){any=true;
+    H+='<div><b style="font-size:12px">'+t('topRate')+'</b><br>'
+     +topRate.map(function(r){return '<span class="pill p-o" style="margin:3px 3px 0 0">'
+       +esc(r.name.split(',')[0])+' · '+r.cls+' · $'+r.rate.toFixed(2)+t('perDay')+'</span>';}).join('')+'</div>';}
+  if(!any)H+='<div class="empty">'+t('noRisk')+'</div>';
+  H+='</div>';
+
+  document.getElementById('out').innerHTML=H;
+}
+function kpi(l,v,d,cls){
+  return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="l">'+l+'</div>'
+    +'<div class="v">'+v+'</div>'+(d?'<div class="d">'+d+'</div>':'')+'</div>';
+}
+
+/* ══════════════ INIT ══════════════ */
+try{var l=localStorage.getItem('tom_lang');if(l)LANG=l;}catch(e){}
+loadRoster();
+setLang(LANG);
+render();
+
+/* sesión abierta: no volver a pedir el PIN al recargar */
+try{if(sessionStorage.getItem('tom_ok')==='1')unlock();else document.getElementById('pin').focus();}
+catch(e){document.getElementById('pin').focus();}
+</script>
+</body>
+</html>
