@@ -175,6 +175,7 @@ h3{font-size:14px;margin:12px 0 6px}
   <div class="mi" data-v="admin"><span>Admin</span></div>
   <div class="mi"><span>Reports</span><div class="dd">
     <a onclick="exportCSV()">Agreements (CSV)</a><a onclick="exportCheckinsCSV()">TSD Check-ins (CSV)</a><a onclick="printOpenList()">Open Agreements (print)</a>
+    <a onclick="dispOpen()">Unidades disponibles por categoría</a>
     <a onclick="go('list');$('l-st').value='tsd';renderList()">Pendientes de pasar a TSD</a></div></div>
   <div class="mi"><span onclick="toggleAB()">Activity Bar</span></div>
   <div class="mi dim" data-na="1"><span>Screens</span></div>
@@ -674,6 +675,7 @@ function abRow(key,label,items){
   return `<div class="abr ${has?'':'lbl'}" ${has?`onclick="abOpen['${key}']=!abOpen['${key}'];renderAB()"`:''}><span>${label}: ${n}</span>${has?`<span style="font-size:11px">${abOpen[key]?'▲':'▼'}</span>`:''}</div>`+
     (has&&abOpen[key]?`<div class="abx">${items.join('')}</div>`:'');
 }
+setInterval(()=>{if(document.activeElement!==$('ab-loc'))renderAB()},6e4); // al pasar la hora, de Due In a Overdue
 function renderAB(){
   if(!S||!S.cfg.abOpen)return;
   const L=S.cfg.loc,now=new Date();$('ab-loc').innerHTML=locOptions(L);$('ab-t').textContent=fmtT(now);
@@ -688,7 +690,7 @@ function renderAB(){
   $('ab-rows').innerHTML=
     abRow('open','Open R/As',open.sort((a,b)=>new Date(a.due.dt)-new Date(b.due.dt)).map(cI))+
     abRow('over','Overdue',open.filter(isOver).map(cI))+
-    abRow('due','Due In',open.filter(c=>sameDay(c.due.dt,now)).map(cI))+
+    abRow('due','Due In',open.filter(c=>sameDay(c.due.dt,now)&&!isOver(c)).map(cI))+
     abRow('ret','Returned R/As',[...ret.map(c=>`<div onclick="openRA('${esc(c.ra)}')">${esc(c.ra)} / ${fmtT(c.in.dt)} / ${esc(c.unit.plate||c.unit.unit)} / ${esc(c.m.last)}</div>`),...ci.map(x=>`<div>${esc(x.tsdRA||'TSD')} / ${fmtT(x.dt)} / ${esc(x.plate||x.unit)} / TSD</div>`)])+
     abRow('pend','Pendientes de pasar a TSD',pend)+
     abRow('notas','Notas pendientes',S.notes.filter(n=>!n.done&&n.loc===L).map(n=>`<div class="lk" onclick="go('notas')">${esc(n.name)} / ${esc(n.kind)}</div>`))+
@@ -1520,6 +1522,22 @@ function notasList(){const L=notasSel();$('n-count').textContent=L.length+' de '
 function notasPrint(){const L=notasSel();doPrint(`<div class="pc" style="font-size:12px"><h2 style="margin:0 0 4px">TSD Contingencia — Notas (${esc($('n-f').selectedOptions[0].text)})</h2><p>${fmtDT(new Date())} · ${L.length} notas</p>${L.map(n=>`<div style="border-top:1px solid #999;padding:7px 0;break-inside:avoid"><b>☐ ${esc(n.name)}</b> — ${esc(n.kind)}${n.urg?' — URGENTE':''}<br>${[n.phone,n.ra&&'# '+n.ra,n.plate,n.due&&'Nueva devolución '+fmtDT(n.due)].filter(Boolean).map(esc).join(' · ')}<div style="white-space:pre-wrap;margin:3px 0">${esc(n.text)}</div>${n.log.map(x=>`<div style="font-size:10.5px">↳ ${fmtDT(x.t)} ${esc(x.a)}: ${esc(x.m)}</div>`).join('')}<small>${fmtDT(n.createdAt)} · ${esc(n.agent)} · ${esc(br(n.loc).name)}</small></div>`).join('')}</div>`)}
 function notasCSV(){const H=['Fecha','Localidad','Tomada_por','Tipo','Cliente','Telefono','Contrato_Reserva','Tablilla','Nueva_devolucion','Nota','Cambio_TSD','Llamar','Urgente','Resuelta','Seguimiento'];const y=v=>v?'SI':'NO';dl(`contingencia_notas_${stamp()}.csv`,'\ufeff'+[H.join(','),...notasSel().map(n=>[fmtDT(n.createdAt),n.loc,n.agent,n.kind,n.name,n.phone,n.ra,n.plate,fmtDT(n.due),n.text,y(n.tsd),y(n.call),y(n.urg),y(n.done),n.log.map(x=>fmtDT(x.t)+' '+x.a+': '+x.m).join(' | ')].map(csvQ).join(','))].join('\n'),'text/csv')}
 const goHash=()=>{if(location.hash==='#notas')go('notas')};window.addEventListener('hashchange',goHash);
+
+/* Categoría según el modelo */
+const FC_C=[['ECAR','Mirage'],['CCAR','Rio'],['EDAR',''],['ICAR','Versa, Corolla'],['SCAR','Elantra, Sentra, Soul, Forte'],['FCAR','K4, Sonata'],['CFAR','Venue, Outlander Sport, Kicks, Kona, Trax'],['IFAR','Tucson, Eclipse Cross, Rogue'],['FFAR','Santa Fe, Outlander 7, Pathfinder, Palisade'],['GFAR','Durango'],['JFAR','Wrangler'],['MVAR','Carnival, Pacifica, Voyager'],['LFAR','QX50'],['LFAN','QX60, MDX'],['PFAR','Tahoe, Yukon, Expedition'],['FVAR','Transit'],['PPAR','Ram 1500'],['SPAR','Tacoma']];
+const FC_RX=[[/OUTLANDERSPORT|OUTLANDERSP$|OUTLANDERS$/,'CFAR'],[/OUTLANDER7|OUTLANDERSEVEN/,'FFAR'],[/VENUE|KICKS|KONA|TRAX/,'CFAR'],[/ELANTRA|SENTRA|SOUL|FORTE/,'SCAR'],[/VERSA/,'ICAR'],[/COROLLA(?!CROSS)/,'ICAR'],[/K4|SONATA/,'FCAR'],[/TUCSON|ECLIPSE|ROGUE/,'IFAR'],[/SANTAFE|PATHFINDER|PALISADE/,'FFAR'],[/DURANGO/,'GFAR'],[/WRANGLER/,'JFAR'],[/CARNIVAL|PACIFICA|VOYAGER/,'MVAR'],[/QX50/,'LFAR'],[/QX60|MDX/,'LFAN'],[/TAHOE|YUKON|EXPEDITION/,'PFAR'],[/TRANSIT/,'FVAR'],[/TACOMA/,'SPAR'],[/MIRAGE/,'ECAR'],[/RAM.*1500|^1500/,'PPAR'],[/(^|KIA)RIO$/,'CCAR']];
+const clsOf=(m,c)=>c||(FC_RX.find(r=>r[0].test(normP(m)))||[])[1]||'';
+/* ===================== REPORTE: UNIDADES DISPONIBLES AHORA ===================== */
+function dispSel(L){const on=new Set(S.contracts.filter(c=>c.status==='open').map(c=>normP(c.unit.plate)));const o=FC_C.map(c=>c[0]),ix=k=>{const i=o.indexOf(k);return k?(i<0?98:i):99};
+  return S.fleet.filter(u=>(!L||u.loc===L)&&(u.status==='disp'||u.status==='lavado')&&!on.has(normP(u.plate))).map(u=>({u,k:clsOf([u.make,u.model||u.desc].filter(Boolean).join(' '),String(u.cls||'').toUpperCase())})).sort((a,b)=>ix(a.k)-ix(b.k)||a.k.localeCompare(b.k)||(a.u.status==='disp'?0:1)-(b.u.status==='disp'?0:1)||uName(a.u).localeCompare(uName(b.u))||String(a.u.plate).localeCompare(String(b.u.plate)))}
+function dispHTML(L){const R=dispSel(L),K=[...new Set(R.map(r=>r.k))],n=(k,s)=>R.filter(r=>(k===null||r.k===k)&&r.u.status===s).length,nm=k=>k||'SIN CATEGORÍA';
+  if(!R.length)return '<p>No hay unidades disponibles guardadas en Fleet para esta localidad.</p>';
+  return `<table class="grid"><tr><th>Categoría</th><th>Listas</th><th>Sucias</th><th>Total</th></tr>${K.map(k=>`<tr><td><b>${esc(nm(k))}</b></td><td>${n(k,'disp')}</td><td>${n(k,'lavado')}</td><td><b>${n(k,'disp')+n(k,'lavado')}</b></td></tr>`).join('')}<tr><td><b>TOTAL</b></td><td><b>${n(null,'disp')}</b></td><td><b>${n(null,'lavado')}</b></td><td><b>${R.length}</b></td></tr></table><br><table class="grid"><tr><th>Categoría</th><th>Tablilla</th><th>Modelo</th><th>Color</th><th>Status</th>${L?'':'<th>Localidad</th>'}</tr>${R.map(({u,k})=>`<tr><td><b>${esc(nm(k))}</b></td><td>${esc(u.plate||u.unit)}</td><td>${esc(uName(u))}</td><td>${esc(u.color||'')}</td><td>${u.status==='disp'?'Lista':'Sucia'}</td>${L?'':`<td>${esc(br(u.loc).name)}</td>`}</tr>`).join('')}</table>`}
+const dispLoc=()=>$('dp-loc').value;
+function dispDraw(){$('dp-t').innerHTML=dispHTML(dispLoc());$('dp-at').textContent=fmtDT(new Date())}
+function dispOpen(){gen('Unidades disponibles por categoría',`<div class="tools"><select id="dp-loc" onchange="dispDraw()">${locOptions(S.cfg.loc)}${Object.keys(S.cfg.branches).length>1?'<option value="">Todas las localidades</option>':''}</select><button class="gb" onclick="dispDraw()">Refresh</button><button class="gb" onclick="dispPrint()">Imprimir / PDF</button><button class="gb" onclick="dispCSV()">Exportar CSV</button></div><p class="note-s" style="margin:0 0 8px">Al momento: <b id="dp-at"></b>. Solo cuenta las unidades guardadas en Fleet; no incluye alquiladas, en mantenimiento ni en hold.</p><div id="dp-t" style="max-height:60vh;overflow:auto"></div>`);dispDraw()}
+function dispPrint(){const L=dispLoc();doPrint(`<div class="pc"><div class="ph"><img src="${logo()}"><div class="ra"><small>UNIDADES DISPONIBLES POR CATEGORÍA — ${esc(L?br(L).name:'TODAS LAS LOCALIDADES')}</small>${fmtDT(new Date())}</div></div>${dispHTML(L)}<p>Solo unidades guardadas en Fleet de Contingencia.</p></div>`)}
+function dispCSV(){dl(`contingencia_disponibles_${dispLoc()||'todas'}_${stamp()}.csv`,'\ufeff'+[['Categoria','Tablilla','Marca','Modelo','Color','Status','Localidad'].join(','),...dispSel(dispLoc()).map(({u,k})=>[k||'SIN CATEGORIA',u.plate||u.unit,u.make,u.model||u.desc,u.color,u.status==='disp'?'Lista':'Sucia',u.loc].map(csvQ).join(','))].join('\n'),'text/csv')}
 
 /* ===================== NUBE =====================
    Primero se guarda en la computadora y después se sube. Sin internet se sigue trabajando y sube al volver.
