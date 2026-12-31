@@ -263,6 +263,7 @@ h3{font-size:14px;margin:12px 0 6px}
         <div class="taxes" id="m-taxes"></div>
         <table class="chg" id="m-chg"></table>
         <table class="chg" id="m-bp" style="margin-top:6px"></table>
+        <div id="m-vx"></div>
         <div id="m-warn" style="margin-top:6px"></div>
       </div>
     </div></div>
@@ -280,6 +281,7 @@ h3{font-size:14px;margin:12px 0 6px}
     <button class="bb" onclick="openSig('out')">Signature</button>
     <button class="bb" onclick="openDamage()">Damage</button>
     <button class="bb" id="b-print" onclick="printCur()" disabled>Print</button>
+    <button class="bb o" id="b-vx" onclick="openVx()" disabled>Vehicle Exchange</button>
     <button class="bb" id="b-ret" onclick="openReturn(cur&&cur.ra)" disabled>Return</button>
     <button class="bb" id="b-void" onclick="voidToggle()" disabled>Void</button>
   </div>
@@ -293,7 +295,7 @@ h3{font-size:14px;margin:12px 0 6px}
     <div class="cols" style="grid-template-columns:minmax(380px,1fr) minmax(520px,1.4fr)">
       <div>
         <div class="fr"><label><a class="lk" onclick="lookup('ret')">R/A Number</a></label><span></span><div class="in"><input id="r-ra" class="w130" style="width:175px" placeholder="RA o tablilla"><span class="ico" onclick="lookup('ret')">📗</span></div></div>
-        <div class="fr"><label>Customer Name</label><span></span><div class="in"><input id="r-name" class="grow" readonly></div></div>
+        <div id="r-vx"></div><div class="fr"><label>Customer Name</label><span></span><div class="in"><input id="r-name" class="grow" readonly></div></div>
         <div class="fr"><label><a class="lk">Unit Number</a></label><span></span><div class="in"><input id="r-unit" class="w130" readonly></div></div>
         <div class="fr"><label>VIN</label><span></span><div class="in"><input id="r-vin" class="w130" style="width:200px" readonly></div></div>
         <div class="fr"><label>Plate</label><span id="r-ast0" class="ast"></span><div class="in"><input id="r-plate" class="w130" readonly></div></div>
@@ -457,6 +459,28 @@ h3{font-size:14px;margin:12px 0 6px}
   <div class="mb"><canvas class="sig" id="sigc"></canvas><p class="note-s">Firme con el dedo, lápiz o mouse.</p></div>
   <div class="mf" id="sig-f"></div></div></div>
 
+<div class="modal" id="m-vxq"><div class="mbox" style="max-width:620px"><div class="mh"><span onclick="closeM('m-vxq')">✕</span></div><div class="mt">Cambiaste la tablilla</div>
+  <div class="mb"><p id="vq-t" style="margin:0 0 10px;font-size:15px"></p><p><b>Vehicle Exchange:</b> el cliente entregó un carro y se llevó otro. El anterior vuelve al inventario.</p><p><b>Corregir tablilla:</b> el carro es el mismo y la tablilla se escribió mal. Si la tablilla equivocada solo existía por este contrato, se quita del sistema.</p></div>
+  <div class="mf"><button class="gb" style="margin-right:auto" onclick="vxFix()">Corregir tablilla</button><button class="bb" onclick="closeM('m-vxq')">Cancelar</button><button class="bb o" onclick="vxFromEdit()">Vehicle Exchange</button></div></div></div>
+<div class="modal" id="m-vxm"><div class="mbox" style="max-width:900px"><div class="mh"><span onclick="closeM('m-vxm')">✕</span></div><div class="mt" id="vx-t">Vehicle Exchange</div>
+  <div class="mb"><div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(330px,1fr))">
+    <div><h3 style="margin:0 0 6px">Vehículo que entrega</h3><div id="vx-old" style="margin-bottom:8px"></div>
+      <div class="fr"><label>Miles In</label><span class="ast">*</span><div class="in"><input id="vx-omi" class="w130 num" type="number" min="0"></div></div>
+      <div class="fr"><label>Fuel In</label><span></span><div class="in"><select id="vx-ofu" class="w130"></select></div></div>
+      <div class="fr"><label>Status</label><span></span><div class="in"><select id="vx-ost" class="grow"><option value="disp">AVAILABLE</option><option value="lavado">DIRTY</option><option value="taller">IN MAINTENANCE</option></select></div></div>
+      <div class="fr"><label>Localidad</label><span></span><div class="in"><select id="vx-olo" class="grow"></select></div></div></div>
+    <div><h3 style="margin:0 0 6px">Vehículo que recibe</h3>
+      <div class="fr"><label>Tablilla</label><span class="ast">*</span><div class="in"><input id="vx-plate" class="w130" list="dl-vx" autocomplete="off" placeholder="ABC-123" maxlength="10"><span id="vx-inf" class="note-s"></span></div></div>
+      <div class="fr"><label>Marca</label><span class="ast">*</span><div class="in"><input id="vx-make" class="grow" list="dl-make" autocomplete="off"></div></div>
+      <div class="fr"><label>Modelo</label><span class="ast">*</span><div class="in"><input id="vx-model" class="grow" list="dl-model" autocomplete="off"></div></div>
+      <div class="fr"><label>Color</label><span></span><div class="in"><input id="vx-color" class="w130" placeholder="opcional"></div></div>
+      <div class="fr"><label>Miles Out</label><span class="ast">*</span><div class="in"><input id="vx-nmi" class="w130 num" type="number" min="0"></div></div>
+      <div class="fr"><label>Fuel Out</label><span></span><div class="in"><select id="vx-nfu" class="w130"></select></div></div></div></div>
+    <div class="fr" style="margin-top:10px"><label>Fecha del cambio</label><span class="ast">*</span><div class="in"><input id="vx-dt" type="datetime-local" class="grow"></div></div>
+    <div class="fr"><label>Motivo</label><span class="ast">*</span><div class="in"><input id="vx-why" class="grow" maxlength="140" placeholder="ej. goma vacía, luz del motor, upgrade"></div></div>
+    <p class="note-s">La tarifa y los cargos del contrato no cambian. Si falta gasolina del primer carro o el cambio lleva un cargo, ponlo en Adjustments.</p></div>
+  <div class="mf"><button class="bb" onclick="closeM('m-vxm')">Cancelar</button><button class="bb o" id="vx-ok" onclick="vxSave()">Hacer el cambio</button></div></div></div>
+<datalist id="dl-vx"></datalist>
 <div class="modal" id="m-uedit"><div class="mbox" style="max-width:720px"><div class="mh"><span onclick="closeM('m-uedit')">✕</span></div><div class="mt" id="ue-t">Unidad</div>
   <div class="mb" id="ue-b"></div><div class="mf"><button class="gb" id="ue-del" style="color:#a00;margin-right:auto" onclick="delUnit()">Eliminar</button><button class="bb" onclick="saveUnit()">Guardar</button></div></div></div>
 
@@ -859,7 +883,7 @@ function fillForm(){
   const bal=c.final?r2(c.final.renter-txSum(c,'r').paid):0;
   $('ra-status').innerHTML={pending:'Status: Pending',open:'Status: Open',closed:'Status: Closed'+(bal>0.004?' (A/R Balance)':''),void:'Status: Void — '+esc(c.voidReason||'')}[c.status];
   $('ra-status').classList.toggle('open',c.status==='open');
-  $('b-save').textContent=c.status==='open'&&!c._edit?'Edit':'Save';$('b-save').disabled=c.status==='closed'||c.status==='void';$('b-print').disabled=!c.ra;$('b-ret').disabled=c.status!=='open';
+  $('b-save').textContent=c.status==='open'&&!c._edit?'Edit':'Save';$('b-save').disabled=c.status==='closed'||c.status==='void';$('b-print').disabled=!c.ra;$('b-ret').disabled=c.status!=='open';$('b-vx').disabled=c.status!=='open';$('m-vx').innerHTML=vxBox(c);
   $('b-void').disabled=!(c.status==='open'||c.status==='void');$('b-void').textContent=c.status==='void'?'Un-Void':'Void';$('b-adj').disabled=c.status==='void';btnFlags();
   document.querySelector('#v-ra .subtabs button[data-t=main]').click();
   recalc();
@@ -1133,10 +1157,65 @@ function sigOK(){const d=sigDirty?$('sigc').toDataURL('image/png'):'';
   if(sigMode==='out'){cur.sig=d;cur._dirty=true}else retC.sigIn=d;closeM('m-sig');toast(d?'Firma capturada':'Firma borrada')}
 function sigPrintNoSign(){closeM('m-sig');const s=S.contracts.find(x=>x.ra===cur.ra);evt(s,'Print Agreement (sin firma)');save();printContract(s)}
 
+/* --- VEHICLE EXCHANGE ---
+   c.vx=[{at,dt,agent,why,from:{…unidad,miOut,fuOut,miIn,fuIn,st,loc},to:{…unidad,miOut,fuOut}}] · c.unit y c.out.miles/fuel son siempre los del carro que el cliente tiene ahora */
+const vxHold=u=>!!u&&['taller','inactiva'].includes(u.status);
+const vxN=c=>((c&&c.vx)||[]).length;
+function vxPut(c,u,mi,fu,cls){c.unit={...u};c.cls=cls||'';Object.assign(c.m,{plate:u.plate,make:u.make||'',model:u.model||'',color:u.color||'',vin:u.vin||'',unit:unitNo(u),cls:c.cls,miout:String(mi),fuelout:String(fu),curmi:String(mi),curfuel:fuelTxt(fu)});c.out.miles=+mi;c.out.fuel=+fu}
+function vxCopy(to,from){to.vx=JSON.parse(JSON.stringify(from.vx||[]));vxPut(to,from.unit,from.out.miles,from.out.fuel,from.cls)}
+function vxBox(c){if(!vxN(c))return '';const L=c.vx,v=L[L.length-1];
+  return `<div class="warn" style="margin:6px 0"><b>${c.status==='open'?'Tiene ahora':'Último vehículo'}:</b> ${esc(uLab(c.unit))} · ${esc(uName(c.unit))}<br><b>Tenía antes:</b> ${esc(uLab(v.from))} · ${esc(uName(v.from))}`+
+    L.map(x=>`<div class="note-s">${fmtDT(x.dt)}: ${esc(x.from.plate)} (${x.from.miOut}–${x.from.miIn} mi, fuel ${fuelTxt(x.from.fuIn)}) → ${esc(x.to.plate)} · ${esc(x.why)} · ${esc(x.agent)}</div>`).join('')+'</div>'}
+let vxRA='';
+function openVx(pre){if(!cur||!cur.ra)return;const c=S.contracts.find(x=>x.ra===cur.ra);if(!c||c.status!=='open'){toast('El contrato no está abierto');return}
+  if(cur._edit&&!pre){toast('Dale Save a los cambios del contrato antes de hacer el Vehicle Exchange');return}
+  if(!S.cfg.agent){toast('Escribe tu nombre en Current User (Home)');return}
+  vxRA=c.ra;$('vx-t').textContent='Vehicle Exchange — '+c.ra+' · '+renterName(c);
+  $('vx-old').innerHTML=`<b>${esc(uLab(c.unit))}</b> · ${esc(uName(c.unit))}<div class="note-s">Salió con ${c.out.miles} mi y fuel ${fuelTxt(c.out.fuel)}</div>`;
+  ['vx-omi','vx-plate','vx-make','vx-model','vx-color','vx-nmi','vx-why'].forEach(i=>{$(i).value='';$(i).classList.remove('err-in')});$('vx-inf').textContent='';
+  $('vx-ofu').innerHTML=fuelOpts(c.out.fuel);$('vx-nfu').innerHTML=fuelOpts(8);$('vx-ost').value='disp';$('vx-olo').innerHTML=locOptions(S.cfg.loc);$('vx-dt').value=iso(new Date());
+  $('dl-vx').innerHTML=S.fleet.filter(u=>u.status==='disp'&&u.loc===S.cfg.loc).sort((a,b)=>String(a.plate).localeCompare(String(b.plate))).map(u=>`<option value="${esc(u.plate)}">${esc(uName(u))}</option>`).join('');modelList('');
+  if(pre){$('vx-plate').value=pre.plate;vxPlate();['make','model','color'].forEach(k=>{if(!findUnit(pre.plate)&&pre[k])$('vx-'+k).value=pre[k]})}
+  openM('m-vxm');setTimeout(()=>$('vx-omi').focus(),60)}
+function vxPlate(){const v=fmtPlate($('vx-plate').value);$('vx-plate').value=v;const u=findUnit(v);const b=v&&S.contracts.find(x=>x.status==='open'&&normP(x.unit.plate)===normP(v));
+  if(u){['make','model','color'].forEach(k=>$('vx-'+k).value=u[k]||'');$('vx-nmi').value=u.miles||'';$('vx-nfu').value=u.fuel??8}
+  $('vx-inf').innerHTML=b?`<b style="color:#c00">está en ${esc(b.ra)}</b>`:u&&['taller','inactiva'].includes(u.status)?`<b style="color:#c00">${FLEET_STAT[u.status]}</b>`:plateOdd(v)?'<b style="color:#c00">verifica la tablilla</b>':u?'guardada aquí':v?'nueva, se va a guardar':''}
+$('vx-plate').addEventListener('change',vxPlate);
+$('vx-model').addEventListener('change',()=>{if(!$('vx-make').value.trim())$('vx-make').value=makeOf($('vx-model').value)});
+$('vx-make').addEventListener('input',()=>modelList($('vx-make').value));
+function vxSave(){const c=S.contracts.find(x=>x.ra===vxRA);if(!c||c.status!=='open'){toast('El contrato ya no está abierto');closeM('m-vxm');return}
+  const g=k=>$('vx-'+k).value.trim(),up=k=>g(k).toUpperCase(),miss=[];const bad=(k,t)=>{miss.push(t);$('vx-'+k).classList.add('err-in')};
+  ['omi','plate','make','model','nmi','dt','why'].forEach(k=>$('vx-'+k).classList.remove('err-in'));
+  const plate=fmtPlate(g('plate')),omi=+g('omi'),nmi=+g('nmi'),dt=g('dt'),u=findUnit(plate);
+  if(!g('omi'))bad('omi','Miles In');else if(omi<c.out.miles)bad('omi','Miles In es menor que Miles Out ('+c.out.miles+')');
+  if(!plate)bad('plate','Tablilla');else if(normP(plate)===normP(c.unit.plate))bad('plate','Es el mismo carro que ya tiene');
+  else{const b=S.contracts.find(x=>x.status==='open'&&normP(x.unit.plate)===normP(plate));if(b)bad('plate',plate+' ya está en '+b.ra);else if(vxHold(u))bad('plate',plate+' está '+FLEET_STAT[u.status])}
+  if(!g('make'))bad('make','Marca');if(!g('model'))bad('model','Modelo');
+  if(!g('nmi'))bad('nmi','Miles Out');else if(u&&nmi<+u.miles-5)bad('nmi','Miles Out es menor que las millas guardadas ('+u.miles+')');
+  const last=vxN(c)?c.vx[c.vx.length-1].dt:c.out.dt;
+  if(!dt)bad('dt','Fecha del cambio');else if(new Date(dt)<new Date(last))bad('dt','El cambio es antes de la salida');else if(new Date(dt)>new Date(Date.now()+6e5))bad('dt','La fecha del cambio está en el futuro');
+  if(!g('why'))bad('why','Motivo');
+  if(miss.length){toast('Falta / revisar: '+miss.join(', '));return}
+  const now=Date.now(),old=c.unit,ofu=+g('ofu'),nfu=+g('nfu');
+  const from={...old,cls:old.cls||c.cls||'',miOut:c.out.miles,fuOut:c.out.fuel,miIn:omi,fuIn:ofu,st:g('ost'),loc:g('olo')};
+  const w=upsertUnit({...old,unit:unitNo(old)},{status:g('ost'),ra:'',tsdRA:'',miles:omi,fuel:ofu,loc:g('olo')});delete w.born;
+  const nu=upsertUnit({plate,make:up('make'),model:up('model'),color:up('color')},{status:'renta',ra:c.ra,tsdRA:'',miles:nmi,fuel:nfu,loc:c.loc});if(!u)nu.born=c.ra;
+  const cls=nu.cls||clsOf(uName(nu),'');const n={unit:nu.unit||plate,plate,make:nu.make,model:nu.model,color:nu.color||'',vin:nu.vin||'',cls,year:'',desc:[nu.make,nu.model,nu.color].filter(Boolean).join(' ')};
+  c.vx=[...(c.vx||[]),{at:now,dt,agent:S.cfg.agent,why:g('why'),from,to:{...n,miOut:nmi,fuOut:nfu}}];c.pay.depAuto=0;vxPut(c,n,nmi,nfu,cls);
+  evt(c,`Vehicle Exchange: ${uLab(old)} ${uName(old)} (entró con ${omi} mi, fuel ${fuelTxt(ofu)}) → ${uLab(n)} ${uName(n)} (salió con ${nmi} mi, fuel ${fuelTxt(nfu)}). Motivo: ${g('why')}`);
+  c.updatedAt=now;save();closeM('m-vxm');backupJSON('cambio_'+c.ra);openRA(c.ra);toast('Cambio registrado: '+old.plate+' → '+plate+'. '+old.plate+' quedó '+FLEET_STAT[g('ost')])}
+let vxFixOK=false;
+function vxAsk(){$('vq-t').innerHTML=`El contrato ${esc(cur.ra)} tiene <b>${esc(cur.unit.plate)}</b> y escribiste <b>${esc(cur.m.plate)}</b>. ¿Qué pasó?`;openM('m-vxq')}
+function vxFix(){closeM('m-vxq');vxFixOK=true;try{saveRA()}finally{vxFixOK=false}}
+function vxFromEdit(){closeM('m-vxq');const p={plate:cur.m.plate,make:cur.m.make,model:cur.m.model,color:cur.m.color},u=cur.unit;
+  const V={plate:u.plate,make:u.make||'',model:u.model||'',color:u.color||'',vin:u.vin||'',unit:unitNo(u)};for(const k in V)$('m-'+k).value=V[k];
+  saveRA();if(!cur._edit)openVx(p)}
+
 /* --- SAVE --- */
 function nextRA(loc){const pre=loc+'-E'+S.cfg.station;let max=S.seq[pre]||0;S.contracts.forEach(c=>{if(c.ra.startsWith(pre)){const n=parseInt(c.ra.slice(pre.length));if(n>max)max=n}});S.seq[pre]=max+1;return pre+String(max+1).padStart(4,'0')}
 function saveRA(){
   if(!cur||cur.status==='closed'||cur.status==='void')return;recalc();const c=cur;
+  {const s=c.ra&&S.contracts.find(x=>x.ra===c.ra);if(s&&vxN(s)>vxN(c)){vxCopy(c,s);fillForm();toast('A este contrato le hicieron un Vehicle Exchange en otra pantalla. Revisa y dale Save otra vez.');return}}
   document.querySelectorAll('#v-ra .err-in').forEach(e=>e.classList.remove('err-in'));
   const miss=[];const need=(id,lab,ok)=>{const el=$(id);const v=String(el.value).trim();if(ok===undefined?!v:!ok){miss.push(lab);el.classList.add('err-in')}};
   need('m-last','Last Name');need('m-first','First Name');need('m-st1','Street 1');need('m-city','City');need('m-country','Country');
@@ -1152,11 +1231,13 @@ function saveRA(){
   c.m.plate=fmtPlate(c.m.plate);const busy=S.contracts.find(x=>x.status==='open'&&x.ra!==c.ra&&normP(x.unit.plate)===normP(c.m.plate));if(busy)miss.push('La tablilla '+c.m.plate+' ya está en '+busy.ra);
   const u0=findUnit(c.m.plate);if(c.status==='pending'&&u0&&+c.m.miout<+u0.miles-5)miss.push('Miles Out menor que Current Miles ('+u0.miles+')');
   if(miss.length){toast('Falta / revisar: '+miss.join(', '));return}
+  if(c.status==='open'&&c.unit&&normP(c.unit.plate)!==normP(c.m.plate)&&!vxFixOK){vxAsk();return}
   const now=Date.now();
   const old=c.unit;c.unit={unit:c.m.unit||c.m.plate,plate:c.m.plate,make:c.m.make,model:c.m.model,color:c.m.color,vin:c.m.vin,cls:c.cls||'',year:'',desc:[c.m.make,c.m.model,c.m.color].filter(Boolean).join(' ')};
   if(c.status==='pending'){c.out.miles=+c.m.miout;c.out.fuel=+c.m.fuelout}
   else if(old&&normP(old.plate)!==normP(c.unit.plate)){evt(c,'Unidad corregida: '+uLab(old)+' → '+uLab(c.unit)); // tablilla mal escrita
-    const w=S.fleet.find(x=>x.ra===c.ra);if(w){if(w.born===c.ra)S.fleet=S.fleet.filter(x=>x!==w);else Object.assign(w,{status:'disp',ra:'',updatedAt:now})}}
+    const w=S.fleet.find(x=>x.ra===c.ra);if(w){if(w.born===c.ra)S.fleet=S.fleet.filter(x=>x!==w);else Object.assign(w,{status:'disp',ra:'',updatedAt:now})}
+    if(vxN(c))Object.assign(c.vx[c.vx.length-1].to,c.unit)}
   c.est=compute(c,c.out.dt,c.due.dt);c.updatedAt=now;
   const isNew=c.status==='pending';delete c._dirty;delete c._edit;
   if(isNew){c.ra=nextRA(c.loc);c.status='open';c.createdAt=now;c.agent=S.cfg.agent;c.station=S.cfg.station;evt(c,'Contrato abierto');S.contracts.push(JSON.parse(JSON.stringify(c)));
@@ -1198,7 +1279,7 @@ function retReset(){
   retC=null;retU=null;retKind=null;
   ['r-name','r-unit','r-vin','r-plate','r-make','r-model','r-po','r-oloc','r-odt','r-omi','r-imi','r-mdrv','r-ofuel','r-due','r-early','r-dur','r-note'].forEach(id=>$(id).value='');
   R_ED.forEach(id=>{$(id).readOnly=true;$(id).placeholder='';$(id).classList.remove('err-in')});[0,1,2].forEach(i=>$('r-ast'+i).textContent='');$('r-ra').placeholder='RA o tablilla';
-  $('r-ra').value='';$('r-ra').readOnly=false;$('r-iloc').innerHTML=locOptions(S.cfg.loc,true);$('r-uloc').innerHTML=locOptions(S.cfg.loc);$('r-ifuel').innerHTML=fuelOpts(8);
+  $('r-vx').innerHTML='';$('r-ra').value='';$('r-ra').readOnly=false;$('r-iloc').innerHTML=locOptions(S.cfg.loc,true);$('r-uloc').innerHTML=locOptions(S.cfg.loc);$('r-ifuel').innerHTML=fuelOpts(8);
   $('r-taxes').innerHTML='';$('r-chg').innerHTML='';$('r-bp').innerHTML='';$('r-warn').innerHTML='';$('r-status').textContent='';
   setDT('in',iso(new Date()));document.querySelectorAll('#v-ret .rb-c,#v-ret .rb-a,#rb-save').forEach(b=>b.disabled=true);
 }
@@ -1218,7 +1299,7 @@ function loadRet(ra){
   if(curView!=='ret')go('ret');
   const c=retC;
   $('r-ra').value=c.ra;$('r-ra').readOnly=true;$('r-name').value=c.m.first+' '+c.m.last;$('r-unit').value=unitNo(c.unit);$('r-vin').value=c.unit.vin;$('r-plate').value=c.unit.plate;
-  $('r-make').value=c.unit.make||'';$('r-model').value=c.unit.model||c.unit.desc;$('r-po').value=c.m.po||'';$('r-ppfuel').value=c.m.ppfuel||'None';
+  $('r-vx').innerHTML=vxBox(c);$('r-make').value=c.unit.make||'';$('r-model').value=c.unit.model||c.unit.desc;$('r-po').value=c.m.po||'';$('r-ppfuel').value=c.m.ppfuel||'None';
   $('r-oloc').value=brLabel(c.loc);$('r-odt').value=fmtDT(c.out.dt);$('r-omi').value=c.out.miles;$('r-ofuel').value=fuelTxt(c.out.fuel);
   $('r-iloc').innerHTML=locOptions('',true);$('r-uloc').innerHTML=locOptions(S.cfg.loc);$('r-ifuel').innerHTML=fuelOpts(8);
   $('r-due').value=fmtDT(c.due.dt);$('r-note').value=c.m.bnote||'';
@@ -1266,6 +1347,7 @@ function saveReturn(){
   if(!dt){toast('Falta la fecha de devolución');return}
   const iloc=$('r-iloc').value;
   if(retKind==='c'){
+    {const s=S.contracts.find(x=>x.ra===retC.ra);if(s&&vxN(s)>vxN(retC)){toast('A este contrato le hicieron un Vehicle Exchange. Verifica el carro y las millas.');retReset();loadRet(s.ra);return}}
     const c=retC;if(mi<c.out.miles){toast('Miles In es menor que Miles Out ('+c.out.miles+')');return}
     if(new Date(dt)<new Date(c.out.dt)){toast('La devolución es antes de la salida');return}
     calcRet();const ch=c._fin;delete c._fin;
@@ -1298,11 +1380,11 @@ function renderList(){
     $('l-tbl').innerHTML=`<tr><th>R/A TSD</th><th>Plate</th><th>Vehículo</th><th>Date In</th><th class="num">Miles</th><th>Fuel</th><th>Renter</th><th>Notes</th><th>Agent</th><th>¿Cerrado en TSD?</th></tr>`+
      (L.map(x=>`<tr><td>${x.tsdRA?`<b>${esc(x.tsdRA)}</b>`:'<span style="color:#c00">buscar por tablilla</span>'}</td><td>${esc(x.plate)}</td><td>${esc(x.model)}</td><td>${fmtDT(x.dt)}</td><td class="num">${x.miles}</td><td>${fuelTxt(x.fuel)}</td><td>${esc(x.name)}</td><td>${esc(x.notes)}</td><td>${esc(x.agent)}</td><td><input type="checkbox" ${x.tsdDone?'checked':''} onchange="ciDone('${x.id}',this.checked)" style="width:18px;height:18px"></td></tr>`).join('')||'<tr><td colspan="10">Sin check-ins.</td></tr>');return}
   let L=S.contracts.slice().sort((a,b)=>b.createdAt-a.createdAt);
-  if(loc)L=L.filter(c=>c.loc===loc);if(q)L=L.filter(c=>[c.ra,c.m.last,c.m.first,c.unit.unit,c.unit.plate,c.m.conf,c.tsd].join(' ').toLowerCase().includes(q));
+  if(loc)L=L.filter(c=>c.loc===loc);if(q)L=L.filter(c=>[c.ra,c.m.last,c.m.first,c.unit.unit,c.unit.plate,c.m.conf,c.tsd,...(c.vx||[]).map(v=>v.from.plate)].join(' ').toLowerCase().includes(q));
   if(st==='over')L=L.filter(isOver);else if(st==='tsd')L=L.filter(c=>c.status!=='void'&&!c.tsd);else if(st)L=L.filter(c=>c.status===st);
   const pill=c=>c.status==='void'?'<span class="st st-void">VOID</span>':c.status==='closed'?'<span class="st st-closed">CLOSED</span>':isOver(c)?'<span class="st st-over">OVERDUE</span>':'<span class="st st-open">OPEN</span>';
   $('l-tbl').innerHTML=`<tr><th>R/A #</th><th>Status</th><th>Renter</th><th>Confirmation</th><th>Direct Bill</th><th>Unit</th><th>Out</th><th>Due / In</th><th class="num">Total</th><th class="num">Renter</th><th># TSD (al pasarlo)</th><th></th></tr>`+
-   (L.length?L.map(c=>{const ch=c.final||c.est;return `<tr><td><b>${esc(c.ra)}</b></td><td>${pill(c)}</td><td>${esc(c.m.last+', '+c.m.first)}</td><td>${esc(c.m.conf)}</td><td>${esc(c.db.name)}</td><td>${esc(uLab(c.unit))} <span class="note-s">${esc(uName(c.unit))}</span></td><td>${fmtDT(c.out.dt)}</td><td>${c.in?fmtDT(c.in.dt):fmtDT(c.due.dt)}</td><td class="num">${f2(ch.total)}</td><td class="num">${f2(ch.renter)}</td>
+   (L.length?L.map(c=>{const ch=c.final||c.est;return `<tr><td><b>${esc(c.ra)}</b></td><td>${pill(c)}</td><td>${esc(c.m.last+', '+c.m.first)}</td><td>${esc(c.m.conf)}</td><td>${esc(c.db.name)}</td><td>${esc(uLab(c.unit))} <span class="note-s">${esc(uName(c.unit))}</span>${vxN(c)?`<div class="note-s">antes: ${esc(c.vx.map(v=>v.from.plate).join(', '))}</div>`:''}</td><td>${fmtDT(c.out.dt)}</td><td>${c.in?fmtDT(c.in.dt):fmtDT(c.due.dt)}</td><td class="num">${f2(ch.total)}</td><td class="num">${f2(ch.renter)}</td>
     <td>${c.status==='void'?'—':`<input class="tin" style="width:140px;${c.tsd?'':'border-color:#806B0C'}" value="${esc(c.tsd||'')}" placeholder="pendiente" onchange="setTSD('${esc(c.ra)}',this.value)">`}</td>
     <td style="white-space:nowrap"><button class="gb" onclick="openRA('${esc(c.ra)}')">View/Edit</button> ${c.status==='open'?`<button class="gb" onclick="openReturn('${esc(c.ra)}')">Return</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="12">Sin contratos.</td></tr>');
 }
@@ -1449,7 +1531,7 @@ function receiptHTML(c){
   return `<div class="pc">${head(c,'RETURN RECEIPT / RECIBO DE DEVOLUCIÓN')}
   <div class="two"><table><tr><th>Renter</th><td><b>${esc(c.m.last+', '+c.m.first)}</b></td></tr><tr><th>Unit</th><td>${esc(uLab(c.unit))} · ${esc(c.unit.desc)}</td></tr>
    <tr><th>Out</th><td>${fmtDT(c.out.dt)} · ${c.out.miles} mi · ${fuelTxt(c.out.fuel)}</td></tr><tr><th>In</th><td>${fmtDT(c.in.dt)} · ${c.in.miles} mi · ${fuelTxt(c.in.fuel)}</td></tr>
-   <tr><th>Miles driven</th><td>${c.in.miles-c.out.miles}</td></tr><tr><th>Returned at</th><td>${esc(brLabel(c.in.loc))}</td></tr><tr><th>Duration</th><td>${esc(durTxt((new Date(c.in.dt)-new Date(c.out.dt))/60000))}</td></tr><tr><th>Notes</th><td>${esc(c.in.dmg||'—')}</td></tr><tr><th>Agent in</th><td>${esc(c.in.agent)}</td></tr></table>
+   <tr><th>Miles driven</th><td>${c.in.miles-c.out.miles}</td></tr>${(c.vx||[]).map(v=>`<tr><th>Vehicle exchange</th><td>${fmtDT(v.dt)}<br>${esc(v.from.plate)} ${esc(uName(v.from))}: ${v.from.miOut}–${v.from.miIn} mi → ${esc(v.to.plate)}</td></tr>`).join('')}<tr><th>Returned at</th><td>${esc(brLabel(c.in.loc))}</td></tr><tr><th>Duration</th><td>${esc(durTxt((new Date(c.in.dt)-new Date(c.out.dt))/60000))}</td></tr><tr><th>Notes</th><td>${esc(c.in.dmg||'—')}</td></tr><tr><th>Agent in</th><td>${esc(c.in.agent)}</td></tr></table>
   <table>${chgRows(f)}<tr class="tt"><td>TOTAL CHARGES</td><td class="r">${money(f.total)}</td></tr>
    ${c.db.name?`<tr><td>Billed to ${esc(c.db.name)}</td><td class="r">${money(f.db)}</td></tr>`:''}
    <tr><td>Renter charges / Cargos al cliente</td><td class="r">${money(f.renter)}</td></tr><tr><td>Payments / Pagos</td><td class="r">${money(paid)}</td></tr>
@@ -1480,9 +1562,9 @@ function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReade
     save();toast(`Consolidado: ${nc} contratos nuevos, ${uc} actualizados, ${ni} check-ins TSD`);inp.value='';if(curView==='home')renderHome()}catch(e){toast('Error al importar: '+e.message)}};r.readAsText(f)}
 function csvQ(v){v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
 function exportCSV(){
-  const H=['RA','Status','Location','Station','Agent_Out','Confirmation','Source','Direct_Bill','DB_Cap','Rate_Class','Rate_Plan','Rate_Code','Rate_Detail','Last','First','Street','City','State','Zip','Country','Phone','Email','License','Lic_State','Lic_Exp','DOB','Addl_Drivers','Plate','Make','Model','Color','VIN','Unit','Unit_Class','Pickup','Miles_Out','Fuel_Out','Due','Return_Loc','Days','Services','Discount_%','Product','Ins_Carrier','Policy','Card_Type','Card_Last4','Deposit','Auth','Est_Total','Reserva_Total','Reserva_Adj','Returned','Miles_In','Fuel_In','Agent_In','Return_Services','Final_Total','Billed_Direct','Billed_Renter','Payments','TSD_RA','Void_Reason'];
+  const H=['RA','Status','Location','Station','Agent_Out','Confirmation','Source','Direct_Bill','DB_Cap','Rate_Class','Rate_Plan','Rate_Code','Rate_Detail','Last','First','Street','City','State','Zip','Country','Phone','Email','License','Lic_State','Lic_Exp','DOB','Addl_Drivers','Plate','Make','Model','Color','VIN','Unit','Unit_Class','Pickup','Miles_Out','Fuel_Out','Due','Return_Loc','Days','Services','Discount_%','Product','Ins_Carrier','Policy','Card_Type','Card_Last4','Deposit','Auth','Est_Total','Reserva_Total','Reserva_Adj','Returned','Miles_In','Fuel_In','Agent_In','Return_Services','Final_Total','Billed_Direct','Billed_Renter','Payments','TSD_RA','Void_Reason','Vehicle_Exchange'];
   const rows=S.contracts.map(c=>{const pay=txSum(c,'r').paid;return [c.ra,c.status,c.loc,c.station,c.agent,c.m.conf,c.m.src,c.db.name,c.db.cap||'',c.cls,c.rate.plan,c.rate.code,rateSummary(c.rate),c.m.last,c.m.first,c.m.st1,c.m.city,c.m.state,c.m.zip,c.m.country,c.m.hphone||c.m.mphone,c.m.email,c.m.lic,c.m.licst,c.m.licexp,c.m.dob,c.drivers.map(d=>d.name+' '+d.lic).join(' | '),c.unit.plate,c.unit.make,c.unit.model,c.unit.color,c.unit.vin,unitNo(c.unit),c.unit.cls,c.out.dt,c.out.miles,fuelTxt(c.out.fuel),c.due.dt,c.due.loc,c.days,(c.svc||[]).map(s=>s.code+(s.qty>1?'x'+s.qty:'')+'@'+s.amt+(s.bill==='db'?'(DB)':'')).join(' '),c.disc,c.misc.product,c.misc.insCarrier,c.misc.policy,c.m.ctype,c.m.last4,c.pay.deposit,c.pay.auth,c.est.total,c.cobra?c.cobra.total:'',r2((c.adj||[]).filter(a=>a.code==='RESERVA').reduce((s,a)=>s+a.amt,0))||'',
-    c.in?c.in.dt:'',c.in?c.in.miles:'',c.in?fuelTxt(c.in.fuel):'',c.in?c.in.agent:'',(c.svcIn||[]).map(s=>s.code+'@'+s.amt).join(' '),c.final?c.final.total:'',c.final?c.final.db:'',c.final?c.final.renter:'',pay||'',c.tsd,c.voidReason||''].map(csvQ).join(',')});
+    c.in?c.in.dt:'',c.in?c.in.miles:'',c.in?fuelTxt(c.in.fuel):'',c.in?c.in.agent:'',(c.svcIn||[]).map(s=>s.code+'@'+s.amt).join(' '),c.final?c.final.total:'',c.final?c.final.db:'',c.final?c.final.renter:'',pay||'',c.tsd,c.voidReason||'',(c.vx||[]).map(v=>`${v.dt} ${v.from.plate} (${v.from.miOut}-${v.from.miIn} mi) > ${v.to.plate}: ${v.why}`).join(' | ')].map(csvQ).join(',')});
   dl(`contingencia_contratos_${stamp()}.csv`,'﻿'+[H.join(','),...rows].join('\n'),'text/csv');
 }
 function exportCheckinsCSV(){const H=['TSD_RA','Unit','Plate','Model','Returned','Miles_In','Fuel_In','Location','Renter','Notes','Agent','Closed_in_TSD'];
@@ -1615,12 +1697,13 @@ function clApply(t,id,r,ch){
   else if(i>=0)arr[i]=rem;else arr.push(rem);
   M[t][id]={rev:r.rev,h:rem?hsh(r.json):'x'};lsS('_sync',M);ch.push([t,id])}
 function clMerge(a,b){const rk=c=>c.status==='open'?1:2;const w=rk(a)!==rk(b)?(rk(a)>rk(b)?a:b):((a.updatedAt||0)>=(b.updatedAt||0)?a:b),o=w===a?b:a;const c=JSON.parse(JSON.stringify(w));
+  if(vxN(o)>vxN(w))vxCopy(c,o);
   c.txns=uniq(w.txns,o.txns);c.notesList=uniq(w.notesList,o.notesList);c.adj=uniq(w.adj,(o.adj||[]).filter(x=>x.code!=='RESERVA'));c.events=uniq(w.events,o.events).sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);c.sig=w.sig||o.sig||'';c.tsd=w.tsd||o.tsd||'';
   if(c.status==='closed'&&c.in)c.final=recomputeFinal(c);else if(c.status==='open')c.est=compute(c,c.out.dt,c.due.dt);evt(c,'Unido con cambios de otra computadora');c.updatedAt=Date.now();return c}
 function clRefresh(ch){save(false);if(curView==='notas'&&ch.some(x=>x[0]==='n'))notasList();
   ch.filter(x=>x[0]==='c').forEach(([,id])=>{const n=S.contracts.find(x=>x.ra===id);if(!n)return;
-    if(cur&&cur.ra===id&&JSON.stringify(cur)!==JSON.stringify(n)){if(cur._edit&&n.status==='open'){['txns','notesList','events','adj'].forEach(k=>cur[k]=uniq(cur[k],n[k]));toast('Otra computadora cambió '+id+'. Revisa antes de guardar.')}else{if(cur._edit)toast(id+' fue cerrado o anulado en otra computadora.');cur=JSON.parse(JSON.stringify(n));if(curView==='ra')fillForm()}}
-    if(retKind==='c'&&retC&&retC.ra===id&&curView==='ret'){if(n.status!=='open'){toast(id+' ya fue cerrado o anulado en otra computadora.');openReturn()}else{['txns','notesList','events','adj'].forEach(k=>retC[k]=JSON.parse(JSON.stringify(n[k]||[])));calcRet()}}});
+    if(cur&&cur.ra===id&&JSON.stringify(cur)!==JSON.stringify(n)){if(cur._edit&&n.status==='open'){['txns','notesList','events','adj'].forEach(k=>cur[k]=uniq(cur[k],n[k]));if(vxN(n)>vxN(cur)){readForm();vxCopy(cur,n);if(curView==='ra')fillForm()}toast('Otra computadora cambió '+id+'. Revisa antes de guardar.')}else{if(cur._edit)toast(id+' fue cerrado o anulado en otra computadora.');cur=JSON.parse(JSON.stringify(n));if(curView==='ra')fillForm()}}
+    if(retKind==='c'&&retC&&retC.ra===id&&curView==='ret'){if(n.status!=='open'){toast(id+' ya fue cerrado o anulado en otra computadora.');openReturn()}else if(vxN(n)>vxN(retC)){toast('A '+id+' le hicieron un Vehicle Exchange. Verifica el carro y las millas.');retReset();loadRet(id)}else{['txns','notesList','events','adj'].forEach(k=>retC[k]=JSON.parse(JSON.stringify(n[k]||[])));calcRet()}}});
   const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.closest('section.view'))return;if(curView==='list')renderList();if(curView==='fleet')renderFleet();if(curView==='home')renderHome()}
 function cloudStart(){cloudPaint();const go=()=>{CL.lead=true;cloudKick();setInterval(cloudKick,3e4);addEventListener('online',cloudKick)};
   if(navigator.locks)navigator.locks.request(KEY+'_nube',()=>{go();return new Promise(()=>{})});else go()}
