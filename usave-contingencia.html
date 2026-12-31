@@ -166,7 +166,7 @@ h3{font-size:14px;margin:12px 0 6px}
     <a onclick="exportCSV()">Exportar contratos (CSV)</a><a onclick="exportCheckinsCSV()">Exportar check-ins TSD (CSV)</a><a onclick="lockNow()">Logout</a></div></div>
   <div class="mi"><span>Search</span><div class="dd"><a onclick="lookup('edit')">Rental Agreements</a><a onclick="go('list')">Lista de contratos (reconciliación)</a></div></div>
   <div class="mi dim" data-na="1"><span>Quotes</span></div>
-  <div class="mi dim" data-na="1"><span>Reservations</span></div>
+  <div class="mi" data-v="rs"><span>Reservations</span></div>
   <div class="mi" data-m="ag"><span>Agreements</span><div class="dd">
     <a onclick="newRA()">Open Rental Agreement</a><a onclick="lookup('edit')">View/Edit Rental Agreement</a>
     <a onclick="openReturn()">Return Agreement</a><a onclick="openReturnTSD('')">Recibir carro de un contrato de TSD</a><a onclick="printOpenList()">Print Open Agreements</a></div></div>
@@ -176,7 +176,8 @@ h3{font-size:14px;margin:12px 0 6px}
   <div class="mi"><span>Reports</span><div class="dd">
     <a onclick="exportCSV()">Agreements (CSV)</a><a onclick="exportCheckinsCSV()">TSD Check-ins (CSV)</a><a onclick="printOpenList()">Open Agreements (print)</a>
     <a onclick="dispOpen()">Unidades disponibles por categoría</a>
-    <a onclick="go('list');$('l-st').value='tsd';renderList()">Pendientes de pasar a TSD</a></div></div>
+    <a onclick="go('list');$('l-st').value='tsd';renderList()">Pendientes de pasar a TSD</a>
+    <a onclick="go('tb')">Contratos por tablilla</a></div></div>
   <div class="mi"><span onclick="toggleAB()">Activity Bar</span></div>
   <div class="mi dim" data-na="1"><span>Screens</span></div>
   <div class="mi"><span>Help</span><div class="dd"><a onclick="openM('m-help')">Cómo usar el modo contingencia</a></div></div>
@@ -340,6 +341,33 @@ h3{font-size:14px;margin:12px 0 6px}
 </section>
 
 <!-- LISTA / RECONCILIACIÓN -->
+<section class="view" id="v-rs">
+  <h2 class="pg">TSD Contingencia — Reservaciones</h2>
+  <div class="nw"><div class="nf" id="rs-form"><b id="rs-title" style="font-size:16px">Reservación nueva</b>
+    <div class="n2"><div><label for="rs-agent">Tomada por *</label><input id="rs-agent" autocomplete="off"></div><div><label for="rs-loc">Localidad de recogido</label><select id="rs-loc"></select></div></div>
+    <div class="n2"><div><label for="rs-first">Nombre *</label><input id="rs-first" autocomplete="off"></div><div><label for="rs-last">Apellido *</label><input id="rs-last" autocomplete="off"></div></div>
+    <div class="n2"><div><label for="rs-phone">Teléfono *</label><input id="rs-phone" type="tel" autocomplete="off"></div><div><label for="rs-email">Email</label><input id="rs-email" type="email" autocomplete="off"></div></div>
+    <label for="rs-out">Recogido *</label><input id="rs-out" type="datetime-local">
+    <label for="rs-due">Devolución *</label><input id="rs-due" type="datetime-local">
+    <div class="n2"><div><label for="rs-cls">Categoría *</label><select id="rs-cls"></select></div><div><label for="rs-rloc">Devuelve en</label><select id="rs-rloc"></select></div></div>
+    <div class="n2"><div><label for="rs-rate">Tarifa diaria $</label><input id="rs-rate" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label for="rs-src">Source of Business</label><select id="rs-src"></select></div></div>
+    <div class="n2"><div><label for="rs-conf"># de confirmación</label><input id="rs-conf" autocomplete="off" placeholder="si ya tiene uno"></div><div><label for="rs-db">Direct Bill</label><input id="rs-db" list="dl-db" autocomplete="off" placeholder="broker que prepagó"></div></div>
+    <div id="rs-est" class="note-s" style="margin-top:8px"></div>
+    <label for="rs-note">Notas y servicios que pidió</label><textarea id="rs-note" style="height:74px" placeholder="ej. car seat, conductor adicional, vuelo. No escribas el número de la tarjeta."></textarea>
+    <div style="margin-top:12px;display:flex;gap:8px"><button class="bb o" onclick="rsSave()" id="rs-save">Guardar reservación</button><button class="bb" onclick="rsNew()">Limpiar</button></div></div>
+  <div><div class="tools"><input id="rs-q" placeholder="Buscar nombre, teléfono, # de reservación" style="width:280px">
+    <select id="rs-f"><option value="p">Pendientes</option><option value="0">Para hoy</option><option value="1">Para mañana</option><option value="7">Próximos 7 días</option><option value="late">Atrasadas</option><option value="r">Ya recogieron</option><option value="c">Canceladas y no-show</option><option value="tsd">Pendientes de pasar a TSD</option><option value="">Todas</option></select><select id="rs-fl"></select>
+    <button class="gb" onclick="rsPrint()">Imprimir</button><button class="gb" onclick="rsCSV()">Exportar CSV</button><span class="note-s" id="rs-count"></span></div>
+    <div id="rs-sum" style="margin:0 0 9px;font-size:14px"></div><div id="rs-list"></div></div></div>
+</section>
+<section class="view" id="v-tb">
+  <h2 class="pg">Contratos por tablilla</h2>
+  <div class="tools"><input id="tb-q" placeholder="Tablilla, contrato, cliente o # TSD" style="width:300px">
+    <select id="tb-f"><option value="">Todas las tablillas</option><option value="2">2 contratos o más</option><option value="tsd">Con contratos por pasar a TSD</option><option value="x">Con fechas o millas que revisar</option></select><select id="tb-loc"></select>
+    <button class="gb" style="font-weight:700" onclick="tbAll(1)">Abrir todos</button><button class="gb" onclick="tbAll(0)">Cerrar todos</button><button class="gb" onclick="tbPrint()">Imprimir</button><button class="gb" onclick="tbCSV()">Exportar CSV</button><span class="note-s" id="tb-count"></span></div>
+  <p class="note-s" style="margin:0 0 9px">Los contratos de cada tablilla salen en orden de salida, que es el orden para entrarlos en TSD. Cuando pases uno, escribe su # de TSD en la última columna.</p>
+  <div id="tb-list"></div>
+</section>
 <section class="view" id="v-notas">
   <h2 class="pg">TSD Contingencia — Notas de clientes</h2>
   <div class="nw"><div class="nf"><b id="n-title" style="font-size:16px">Nota nueva</b>
@@ -501,6 +529,9 @@ h3{font-size:14px;margin:12px 0 6px}
     <li><b>Servicios que el cliente ya tenía en la reserva:</b> Opt. Services → New. Marca el servicio y pon el precio de la reserva. Sin Class salen TP, TP 2 y TP 3: escoge la que le toca al vehículo.</li>
     <li><b>Prepagos / brokers:</b> escribe el broker en <b>Direct Bill</b>. El tiempo y sus impuestos se le cargan al broker (Billing Party) y al cliente solo los servicios. Si es un voucher de monto fijo, pon el tope $.</li>
     <li><b>Save</b> abre el contrato, pone la unidad On Rent e imprime (portada y T&amp;C).</li>
+    <li><b>Reservations:</b> guarda una reservación para hoy o para otro día. Cuando llegue el cliente, dale a <b>Abrir contrato</b> y los datos pasan solos.</li>
+    <li><b>Vehicle Exchange:</b> si el cliente cambia de carro, usa ese botón en el contrato. El carro anterior vuelve al inventario.</li>
+    <li><b>Reports → Contratos por tablilla:</b> todos los contratos que tuvo cada carro, en orden, para entrarlos en TSD.</li>
     <li><b>Agreements → Return Agreement:</b> escribe el RA o la tablilla. Para un carro que salió con un contrato <b>de TSD</b>, usa <b>Recibir carro de un contrato de TSD</b> y escribe tablilla, marca y modelo (se cierra en TSD después).</li>
     <li>Los datos viven solo en este navegador: arriba, el letrero de la nube debe estar en <b>verde</b>. Si está rojo, dale clic. Aun así, cada contrato que se abre o se cierra <b>descarga un respaldo solo</b> (si Chrome pregunta, dale <b>Permitir</b>). Guarda esos archivos. Para juntar estaciones: File → Importar / consolidar.</li>
     <li>Cuando TSD regrese: Reports → <b>Pendientes de pasar a TSD</b> y anota el # de TSD de cada uno.</li>
@@ -621,7 +652,7 @@ function load(){
   if(S.cfg.cfgV!==CFG_V){['branches','coverages','hoursText','tollText','aobText','taxes','services','sources','depC','depD','depP','prem','premM','fuelSvc','fuelPrice','terms','contNote'].forEach(k=>S.cfg[k]=D.cfg[k]);S.cfg.cfgV=CFG_V;if(!S.cfg.branches[S.cfg.loc])S.cfg.loc=D.cfg.loc}
   // servicios con campos nuevos (v2)
   for(const loc in S.cfg.services)S.cfg.services[loc].forEach(s=>{if(!s.stype){const d=(D.cfg.services[loc]||[]).find(x=>x.code===s.code);s.stype=d?d.stype:'Custom';s.restrict=d?d.restrict:0}});
-  ['contracts','checkins','notes'].forEach(k=>S[k]=S[k]||[]);S.seq=S.seq||{};if(!S.fleet)S.fleet=D.fleet;
+  ['contracts','checkins','notes','resv'].forEach(k=>S[k]=S[k]||[]);S.seq=S.seq||{};if(!S.fleet)S.fleet=D.fleet;
   S.contracts.forEach(migrate);['contracts','checkins','notes','fleet'].forEach(k=>fixLoc(S[k]));
 }
 function fixLoc(o){if(!o||typeof o!=='object')return o;for(const k in o){if(k==='loc'&&o[k]==='USV01')o[k]='SJU';else if(o[k]&&typeof o[k]==='object')fixLoc(o[k])}return o}
@@ -673,9 +704,9 @@ document.querySelectorAll('#menu>.mi').forEach(m=>{const s=m.querySelector('span
   if(m.dataset.na){toast(s.textContent+' no está disponible en modo contingencia');return}
   if(m.dataset.v)go(m.dataset.v)}});
 function go(v){
-  curView=v;document.body.classList.toggle('notas',v==='notas');document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  curView=v;document.body.classList.toggle('notas',v==='rs'||v==='tb'||v==='notas');document.querySelectorAll('section.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   document.querySelectorAll('#menu>.mi').forEach(m=>m.classList.toggle('on',m.dataset.v===v||(m.dataset.m==='ag'&&(v==='ra'||v==='ret'))));
-  ({home:renderHome,ra:()=>{},ret:()=>{},list:renderList,fleet:renderFleet,admin:renderAdmin,notas:renderNotas})[v]();window.scrollTo(0,0);
+  ({home:renderHome,ra:()=>{},ret:()=>{},list:renderList,fleet:renderFleet,admin:renderAdmin,rs:renderRs,tb:renderTb,notas:renderNotas})[v]();window.scrollTo(0,0);
 }
 function bar(){
   $('contLoc').textContent=brLabel(S.cfg.loc)+' · Estación '+S.cfg.station+' · '+(S.cfg.agent||'sin agente');
@@ -717,6 +748,7 @@ function renderAB(){
     abRow('due','Due In',open.filter(c=>sameDay(c.due.dt,now)&&!isOver(c)).map(cI))+
     abRow('ret','Returned R/As',[...ret.map(c=>`<div onclick="openRA('${esc(c.ra)}')">${esc(c.ra)} / ${fmtT(c.in.dt)} / ${esc(c.unit.plate||c.unit.unit)} / ${esc(c.m.last)}</div>`),...ci.map(x=>`<div>${esc(x.tsdRA||'TSD')} / ${fmtT(x.dt)} / ${esc(x.plate||x.unit)} / TSD</div>`)])+
     abRow('pend','Pendientes de pasar a TSD',pend)+
+    abRow('resv','Reservaciones de hoy',S.resv.filter(r=>r.status==='p'&&r.loc===L&&r.out.slice(0,10)<=dayPlus(0)).sort((a,b)=>a.out<b.out?-1:1).map(r=>`<div class="lk" onclick="go('rs')">${fmtDT(r.out).slice(0,5)} ${fmtT(r.out)} / ${esc(rsName(r))} / ${esc(r.cls)}</div>`))+
     abRow('notas','Notas pendientes',S.notes.filter(n=>!n.done&&n.loc===L).map(n=>`<div class="lk" onclick="go('notas')">${esc(n.name)} / ${esc(n.kind)}</div>`))+
     abRow('units','Units (guardadas aquí)',fl.length)+
     abRow('sit','Units Sitting',by('disp').map(uI))+
@@ -883,7 +915,7 @@ function fillForm(){
   const bal=c.final?r2(c.final.renter-txSum(c,'r').paid):0;
   $('ra-status').innerHTML={pending:'Status: Pending',open:'Status: Open',closed:'Status: Closed'+(bal>0.004?' (A/R Balance)':''),void:'Status: Void — '+esc(c.voidReason||'')}[c.status];
   $('ra-status').classList.toggle('open',c.status==='open');
-  $('b-save').textContent=c.status==='open'&&!c._edit?'Edit':'Save';$('b-save').disabled=c.status==='closed'||c.status==='void';$('b-print').disabled=!c.ra;$('b-ret').disabled=c.status!=='open';$('b-vx').disabled=c.status!=='open';$('m-vx').innerHTML=vxBox(c);
+  $('b-save').textContent=c.status==='open'&&!c._edit?'Edit':'Save';$('b-save').disabled=c.status==='closed'||c.status==='void';$('b-print').disabled=!c.ra;$('b-ret').disabled=c.status!=='open';$('b-vx').disabled=c.status!=='open';$('m-vx').innerHTML=rsBox(c)+vxBox(c);
   $('b-void').disabled=!(c.status==='open'||c.status==='void');$('b-void').textContent=c.status==='void'?'Un-Void':'Void';$('b-adj').disabled=c.status==='void';btnFlags();
   document.querySelector('#v-ra .subtabs button[data-t=main]').click();
   recalc();
@@ -1194,6 +1226,7 @@ function vxSave(){const c=S.contracts.find(x=>x.ra===vxRA);if(!c||c.status!=='op
   if(!g('nmi'))bad('nmi','Miles Out');else if(u&&nmi<+u.miles-5)bad('nmi','Miles Out es menor que las millas guardadas ('+u.miles+')');
   const last=vxN(c)?c.vx[c.vx.length-1].dt:c.out.dt;
   if(!dt)bad('dt','Fecha del cambio');else if(new Date(dt)<new Date(last))bad('dt','El cambio es antes de la salida');else if(new Date(dt)>new Date(Date.now()+6e5))bad('dt','La fecha del cambio está en el futuro');
+  {const e=plate&&plEnd(plate,c.ra);if(e&&dt&&new Date(e.dt)>=new Date(dt))bad('dt',`La ${plate} regresó el ${fmtDT(e.dt)} (${e.who}). El cambio tiene que ser después`)}
   if(!g('why'))bad('why','Motivo');
   if(miss.length){toast('Falta / revisar: '+miss.join(', '));return}
   const now=Date.now(),old=c.unit,ofu=+g('ofu'),nfu=+g('nfu');
@@ -1210,6 +1243,18 @@ function vxFix(){closeM('m-vxq');vxFixOK=true;try{saveRA()}finally{vxFixOK=false
 function vxFromEdit(){closeM('m-vxq');const p={plate:cur.m.plate,make:cur.m.make,model:cur.m.model,color:cur.m.color},u=cur.unit;
   const V={plate:u.plate,make:u.make||'',model:u.model||'',color:u.color||'',vin:u.vin||'',unit:unitNo(u)};for(const k in V)$('m-'+k).value=V[k];
   saveRA();if(!cur._edit)openVx(p)}
+
+/* --- una tablilla no puede salir antes de haber regresado --- */
+const plus1=dt=>iso(new Date(+new Date(dt)+6e4));
+function plEnd(pl,ra){ // última devolución registrada de esa tablilla: contratos, Vehicle Exchange y check-ins de TSD
+  const p=normP(pl);let e=null;const put=(dt,who)=>{if(dt&&(!e||new Date(dt)>new Date(e.dt)))e={dt,who}};if(!p)return null;
+  S.contracts.forEach(c=>{if(c.status==='void')return;(c.vx||[]).forEach(v=>{if(normP(v.from.plate)===p)put(v.dt,c.ra)});if(c.ra!==ra&&c.status==='closed'&&c.in&&normP(c.unit.plate)===p)put(c.in.dt,c.ra)});
+  S.checkins.forEach(x=>{if(normP(x.plate)===p)put(x.dt,x.tsdRA||'contrato de TSD')});return e}
+function outOK(c){const e=plEnd(c.m.plate,c.ra);if(!e||new Date(e.dt)<new Date(c.out.dt))return true;const n=plus1(e.dt),t=`La ${c.m.plate} regresó el ${fmtDT(e.dt)} (${e.who}) y este contrato dice que salió el ${fmtDT(c.out.dt)}.`;
+  if(new Date(n)>new Date(Date.now()+9e5))return confirm(t+' Esa devolución está en el futuro y hay que verificarla. ¿Guardar el contrato así y corregirlo después?');
+  if(new Date(n)>=new Date(c.due.dt)){toast(t+' Corrige las fechas.');return false}
+  if(!confirm(t+` ¿Cambiar la salida a ${fmtDT(n)} y guardar?`))return false;
+  setDT('out',n);recalc();evt(c,'Hora de salida ajustada a '+fmtDT(n)+': la unidad regresó el '+fmtDT(e.dt)+' ('+e.who+')');return true}
 
 /* --- SAVE --- */
 function nextRA(loc){const pre=loc+'-E'+S.cfg.station;let max=S.seq[pre]||0;S.contracts.forEach(c=>{if(c.ra.startsWith(pre)){const n=parseInt(c.ra.slice(pre.length));if(n>max)max=n}});S.seq[pre]=max+1;return pre+String(max+1).padStart(4,'0')}
@@ -1230,7 +1275,9 @@ function saveRA(){
   const a=age(c.m.dob,c.out.dt);if(a!=null&&a<21)miss.push('Edad mínima 21');
   c.m.plate=fmtPlate(c.m.plate);const busy=S.contracts.find(x=>x.status==='open'&&x.ra!==c.ra&&normP(x.unit.plate)===normP(c.m.plate));if(busy)miss.push('La tablilla '+c.m.plate+' ya está en '+busy.ra);
   const u0=findUnit(c.m.plate);if(c.status==='pending'&&u0&&+c.m.miout<+u0.miles-5)miss.push('Miles Out menor que Current Miles ('+u0.miles+')');
+  if(c.status==='pending'&&c.resv){const q=rsGet(c.resv.id);if(q&&q.status!=='p')miss.push('La reservación '+q.num+' ya está '+RS_ST[q.status].toLowerCase()+(q.ra?' en '+q.ra:''))}
   if(miss.length){toast('Falta / revisar: '+miss.join(', '));return}
+  if(c.status==='pending'&&!outOK(c))return;
   if(c.status==='open'&&c.unit&&normP(c.unit.plate)!==normP(c.m.plate)&&!vxFixOK){vxAsk();return}
   const now=Date.now();
   const old=c.unit;c.unit={unit:c.m.unit||c.m.plate,plate:c.m.plate,make:c.m.make,model:c.m.model,color:c.m.color,vin:c.m.vin,cls:c.cls||'',year:'',desc:[c.m.make,c.m.model,c.m.color].filter(Boolean).join(' ')};
@@ -1240,7 +1287,8 @@ function saveRA(){
     if(vxN(c))Object.assign(c.vx[c.vx.length-1].to,c.unit)}
   c.est=compute(c,c.out.dt,c.due.dt);c.updatedAt=now;
   const isNew=c.status==='pending';delete c._dirty;delete c._edit;
-  if(isNew){c.ra=nextRA(c.loc);c.status='open';c.createdAt=now;c.agent=S.cfg.agent;c.station=S.cfg.station;evt(c,'Contrato abierto');S.contracts.push(JSON.parse(JSON.stringify(c)));
+  if(isNew){c.ra=nextRA(c.loc);c.status='open';c.createdAt=now;c.agent=S.cfg.agent;c.station=S.cfg.station;evt(c,'Contrato abierto'+(c.resv?' con la reservación '+c.resv.num:''));S.contracts.push(JSON.parse(JSON.stringify(c)));
+    {const q=c.resv&&rsGet(c.resv.id);if(q)rsSet(q,'r','Contrato '+c.ra,{ra:c.ra})}
   }
   else{evt(c,'Contrato actualizado');const i=S.contracts.findIndex(x=>x.ra===c.ra);S.contracts[i]=JSON.parse(JSON.stringify(c))}
   const known=!!findUnit(c.unit.plate);const nu=upsertUnit({...c.unit,unit:c.m.unit},{status:'renta',ra:c.ra,miles:c.out.miles,fuel:c.out.fuel,loc:c.loc});if(!known)nu.born=c.ra;
@@ -1254,8 +1302,8 @@ function saveOrEdit(){if(!cur)return;if(cur.status==='open'&&!cur._edit){cur._ed
 function ensureEdit(){if(!cur)return false;if(cur.status==='open'&&!cur._edit){cur._edit=true;fillForm()}return cur.status==='pending'||cur.status==='open'}
 function voidToggle(){if(!cur||!cur.ra)return;if(cur.status==='void')unVoid(cur.ra);else voidRA(cur.ra)}
 function unVoid(ra){const c=S.contracts.find(x=>x.ra===ra);const busy=S.contracts.find(x=>x.status==='open'&&normP(x.unit.plate)===normP(c.unit.plate));if(busy){toast('La unidad '+uLab(c.unit)+' ya está en '+busy.ra);return}
-  if(!confirm('¿Reactivar (Un-Void) '+ra+'?'))return;c.status='open';delete c.voidReason;c.updatedAt=Date.now();evt(c,'Un-Void');upsertUnit({...c.unit,unit:unitNo(c.unit)},{status:'renta',ra:c.ra});save();openRA(ra);toast(ra+' reactivado')}
-function voidRA(ra){if(!ra)return;const why=prompt('Motivo para anular '+ra+':');if(!why)return;const c=S.contracts.find(x=>x.ra===ra);c.status='void';c.voidReason=why;c.updatedAt=Date.now();evt(c,'Anulado: '+why);
+  if(!confirm('¿Reactivar (Un-Void) '+ra+'?'))return;c.status='open';delete c.voidReason;c.updatedAt=Date.now();evt(c,'Un-Void');{const q=c.resv&&rsGet(c.resv.id);if(q&&q.status==='p')rsSet(q,'r','Contrato '+ra+' reactivado',{ra})}upsertUnit({...c.unit,unit:unitNo(c.unit)},{status:'renta',ra:c.ra});save();openRA(ra);toast(ra+' reactivado')}
+function voidRA(ra){if(!ra)return;const why=prompt('Motivo para anular '+ra+':');if(!why)return;const c=S.contracts.find(x=>x.ra===ra);c.status='void';c.voidReason=why;c.updatedAt=Date.now();evt(c,'Anulado: '+why);{const q=c.resv&&rsGet(c.resv.id);if(q&&q.ra===ra)rsSet(q,'p','Se anuló el contrato '+ra,{ra:''})}
   const u=S.fleet.find(x=>x.ra===ra);if(u)Object.assign(u,{status:'disp',ra:'',updatedAt:Date.now()});save();if(curView==='ra')openRA(ra);if(curView==='list')renderList();toast('Contrato anulado')}
 
 /* ===================== LOOKUP (Rental Agreement Lookup) ===================== */
@@ -1345,6 +1393,7 @@ function saveReturn(){
   const now=Date.now();const mi=+$('r-imi').value;const dt=getDT('in');
   if(!mi){toast('Falta Miles In');$('r-imi').classList.add('err-in');return}$('r-imi').classList.remove('err-in');
   if(!dt){toast('Falta la fecha de devolución');return}
+  if(new Date(dt)>new Date(Date.now()+6e5)){toast('La fecha de devolución está en el futuro ('+fmtDT(dt)+'). Corrígela.');return}
   const iloc=$('r-iloc').value;
   if(retKind==='c'){
     {const s=S.contracts.find(x=>x.ra===retC.ra);if(s&&vxN(s)>vxN(retC)){toast('A este contrato le hicieron un Vehicle Exchange. Verifica el carro y las millas.');retReset();loadRet(s.ra);return}}
@@ -1557,6 +1606,7 @@ function importJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReade
     D.contracts.forEach(c=>{migrate(c);const ex=S.contracts.find(x=>x.ra===c.ra);if(!ex){S.contracts.push(c);nc++}else if((c.updatedAt||0)>(ex.updatedAt||0)){Object.assign(ex,c);uc++}});
     (D.checkins||[]).forEach(c=>{const ex=S.checkins.find(x=>x.id===c.id);if(!ex){S.checkins.push(c);ni++}else if((c.updatedAt||0)>(ex.updatedAt||0))Object.assign(ex,c)});
     (D.fleet||[]).filter(ownUnit).forEach(u=>{const ex=findUnit(u.plate);if(!ex)S.fleet.push(u);else if((u.updatedAt||0)>(ex.updatedAt||0))Object.assign(ex,u)});
+    (D.resv||[]).forEach(c=>{const i=S.resv.findIndex(x=>x.id===c.id);if(i<0)S.resv.push(c);else S.resv[i]=rsMerge(S.resv[i],c)});
     (D.notes||[]).forEach(c=>{const ex=S.notes.find(x=>x.id===c.id);if(!ex)S.notes.push(c);else if((c.updatedAt||0)>(ex.updatedAt||0))Object.assign(ex,c)});
     for(const k in (D.seq||{}))S.seq[k]=Math.max(S.seq[k]||0,D.seq[k]);
     save();toast(`Consolidado: ${nc} contratos nuevos, ${uc} actualizados, ${ni} check-ins TSD`);inp.value='';if(curView==='home')renderHome()}catch(e){toast('Error al importar: '+e.message)}};r.readAsText(f)}
@@ -1603,7 +1653,83 @@ function notasList(){const L=notasSel();$('n-count').textContent=L.length+' de '
     <div class="b">${n.done?`<button class="gb" onclick="notaDone('${i}',false)">Volver a abrir</button>`:`<button class="gb" style="font-weight:700" onclick="notaDone('${i}',true)">✔ Resuelta</button>${n.call?`<button class="gb" onclick="notaCalled('${i}')">Ya se llamó</button>`:''}<button class="gb" onclick="notaEdit('${i}')">Editar</button>`}<button class="gb" onclick="notaAdd('${i}')">Seguimiento</button>${c?`<button class="gb" onclick="openRA('${esc(c.ra)}')">Abrir ${esc(c.ra)}</button>`:''}</div></div>`}).join('')||'<p class="note-s">No hay notas con ese filtro.</p>'}
 function notasPrint(){const L=notasSel();doPrint(`<div class="pc" style="font-size:12px"><h2 style="margin:0 0 4px">TSD Contingencia — Notas (${esc($('n-f').selectedOptions[0].text)})</h2><p>${fmtDT(new Date())} · ${L.length} notas</p>${L.map(n=>`<div style="border-top:1px solid #999;padding:7px 0;break-inside:avoid"><b>☐ ${esc(n.name)}</b> — ${esc(n.kind)}${n.urg?' — URGENTE':''}<br>${[n.phone,n.ra&&'# '+n.ra,n.plate,n.due&&'Nueva devolución '+fmtDT(n.due)].filter(Boolean).map(esc).join(' · ')}<div style="white-space:pre-wrap;margin:3px 0">${esc(n.text)}</div>${n.log.map(x=>`<div style="font-size:10.5px">↳ ${fmtDT(x.t)} ${esc(x.a)}: ${esc(x.m)}</div>`).join('')}<small>${fmtDT(n.createdAt)} · ${esc(n.agent)} · ${esc(br(n.loc).name)}</small></div>`).join('')}</div>`)}
 function notasCSV(){const H=['Fecha','Localidad','Tomada_por','Tipo','Cliente','Telefono','Contrato_Reserva','Tablilla','Nueva_devolucion','Nota','Cambio_TSD','Llamar','Urgente','Resuelta','Seguimiento'];const y=v=>v?'SI':'NO';dl(`contingencia_notas_${stamp()}.csv`,'\ufeff'+[H.join(','),...notasSel().map(n=>[fmtDT(n.createdAt),n.loc,n.agent,n.kind,n.name,n.phone,n.ra,n.plate,fmtDT(n.due),n.text,y(n.tsd),y(n.call),y(n.urg),y(n.done),n.log.map(x=>fmtDT(x.t)+' '+x.a+': '+x.m).join(' | ')].map(csvQ).join(','))].join('\n'),'text/csv')}
-const goHash=()=>{if(location.hash==='#notas')go('notas')};window.addEventListener('hashchange',goHash);
+/* ===================== RESERVACIONES =====================
+   S.resv=[{id,num,status:p pendiente|r recogida|c cancelada|n no-show,stAt,ra,why,loc,first,last,phone,email,out,due,rloc,cls,rate,src,conf,db,note,tsd,agent,createdAt,updatedAt,log}]
+   Al abrir el contrato queda c.resv={id,num}. */
+const RS_ST={p:'PENDIENTE',r:'RECOGIDA',c:'CANCELADA',n:'NO-SHOW'},RS_K=['first','last','phone','email','out','due','rloc','cls','src','conf','db','note'];let rsEdit=null;
+const rsGet=id=>S.resv.find(x=>x.id===id),rsName=r=>(r.first+' '+r.last).trim();
+const dayPlus=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d).slice(0,10)};
+const rsLate=r=>r.status==='p'&&new Date(r.out)<new Date();
+function rsSet(r,st,m,x){r.status=st;r.stAt=r.updatedAt=Date.now();Object.assign(r,x||{});r.log.push({t:iso(new Date()),a:S.cfg.agent||'',m})}
+function rsMerge(a,b){const w=(a.updatedAt||0)>=(b.updatedAt||0)?a:b,o=w===a?b:a,r=JSON.parse(JSON.stringify(w));if((o.stAt||0)>(w.stAt||0))['status','stAt','ra','why'].forEach(k=>r[k]=o[k]);r.tsd=w.tsd||o.tsd||'';r.log=uniq(w.log,o.log).sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);return r}
+function rsNum(loc){const pre=loc+'-R'+S.cfg.station;let max=S.seq[pre]||0;S.resv.forEach(r=>{if(r.num.startsWith(pre)){const n=parseInt(r.num.slice(pre.length));if(n>max)max=n}});S.seq[pre]=max+1;return pre+String(max+1).padStart(4,'0')}
+function rsBox(c){if(!c.resv)return '';const r=rsGet(c.resv.id);return `<div class="warn" style="margin:6px 0"><b>Reservación ${esc(c.resv.num)}</b>${r?`<br>Recogido ${fmtDT(r.out)} · ${esc(r.cls)}${r.note?'<br>'+esc(r.note):''}`:''}</div>`}
+function renderRs(){const l=$('rs-fl'),v=l.options.length?l.value:S.cfg.loc;l.innerHTML='<option value="">Todas las localidades</option>'+locOptions(v);l.value=v;if(!$('rs-loc').options.length)rsNew();rsList()}
+function rsNew(){rsEdit=null;$('rs-loc').innerHTML=locOptions(S.cfg.loc);$('rs-rloc').innerHTML='<option value="">Misma localidad</option>'+locOptions('');$('rs-cls').innerHTML='<option value="">Escoge</option>'+S.cfg.classes.map(x=>`<option>${esc(x.c)}</option>`).join('');$('rs-src').innerHTML='<option value=""></option>'+S.cfg.sources.map(x=>`<option>${esc(x)}</option>`).join('');
+  RS_K.concat('rate').forEach(k=>$('rs-'+k).value='');$('rs-agent').value=S.cfg.agent||'';$('rs-title').textContent='Reservación nueva';$('rs-save').textContent='Guardar reservación';document.querySelectorAll('#rs-form .err-in').forEach(e=>e.classList.remove('err-in'));rsEst()}
+function rsEst(){const o=$('rs-out').value,d=$('rs-due').value,t=+$('rs-rate').value||0;if(!o||!d||new Date(d)<=new Date(o)){$('rs-est').textContent='';return}
+  const p=period(o,d,mkRate(t));$('rs-est').innerHTML=`${p.days} día${p.days===1?'':'s'}`+(t?` × ${money(t)} = <b>${money(p.days*t)}</b>, sin impuestos, cargos ni servicios`:'')}
+['rs-out','rs-due','rs-rate'].forEach(i=>$(i).addEventListener('input',rsEst));
+['rs-q','rs-f','rs-fl'].forEach(i=>$(i).addEventListener('input',()=>rsList()));
+function rsSave(){const g=k=>$('rs-'+k).value.trim(),miss=[];const chk=(k,l,bad)=>{$('rs-'+k).classList.toggle('err-in',!!bad);if(bad)miss.push(l)};
+  chk('agent','Tomada por',!g('agent'));chk('first','Nombre',!g('first'));chk('last','Apellido',!g('last'));chk('phone','Teléfono',!g('phone'));chk('cls','Categoría',!g('cls'));
+  const ex=rsEdit&&rsGet(rsEdit),o=g('out'),d=g('due');chk('out',o?'El recogido es de un día que ya pasó':'Recogido',!o||(o.slice(0,10)<dayPlus(0)&&!(ex&&ex.out===o)));chk('due',d?'La devolución tiene que ser después del recogido':'Devolución',!d||(o&&new Date(d)<=new Date(o)));
+  if(miss.length){toast('Falta / revisar: '+miss.join(', '));return}
+  if(cardIn(g('note'))||cardIn(g('conf'))){toast('Parece que hay un número de tarjeta completo. Quítalo antes de guardar.');return}
+  if(ex&&ex.status!=='p'){toast('Esa reservación ya está '+RS_ST[ex.status].toLowerCase());rsNew();rsList();return}
+  const now=Date.now(),a=g('agent').toUpperCase(),loc=$('rs-loc').value,D={loc,rate:r2(+g('rate')||0)};S.cfg.agent=a;RS_K.forEach(k=>D[k]=['first','last','db','conf'].includes(k)?g(k).toUpperCase():g(k));
+  const dup=S.resv.find(r=>r!==ex&&r.status==='p'&&r.last===D.last&&r.first===D.first&&r.out.slice(0,10)===o.slice(0,10));if(dup&&!confirm(`${rsName(dup)} ya tiene la reservación ${dup.num} para ese día. ¿Guardar otra?`))return;
+  let r=ex;if(ex){const L={out:'recogido',due:'devolución',cls:'categoría',rate:'tarifa',loc:'localidad'};const ch=Object.keys(L).filter(k=>String(ex[k])!==String(D[k])).map(k=>`${L[k]} ${/out|due/.test(k)?fmtDT(ex[k])+' → '+fmtDT(D[k]):ex[k]+' → '+D[k]}`);Object.assign(ex,D,{updatedAt:now});ex.log.push({t:iso(new Date()),a,m:'Editó'+(ch.length?': '+ch.join(', '):' los datos')})}
+  else{r={id:'V'+now.toString(36)+Math.random().toString(36).slice(2,6),num:rsNum(loc),status:'p',stAt:now,ra:'',why:'',tsd:'',agent:a,createdAt:now,updatedAt:now,log:[],...D};S.resv.push(r)}
+  save();rsNew();$('rs-q').value='';if(!['p',''].includes($('rs-f').value))$('rs-f').value='p';if($('rs-fl').value&&$('rs-fl').value!==loc)$('rs-fl').value=loc;rsList();
+  toast((ex?'Reservación actualizada: ':'Reservación guardada: ')+r.num+(lsG('_tk')?'':' — solo en esta computadora. Conecta la nube para que la vean las demás.'))}
+function rsSel(){const q=$('rs-q').value.trim().toLowerCase(),nq=normP(q),f=$('rs-f').value,l=$('rs-fl').value,T=dayPlus(0),M=dayPlus(1),W=dayPlus(6);
+  return S.resv.filter(r=>{const d=r.out.slice(0,10),p=r.status==='p';return (!l||r.loc===l)&&(!f||(f==='p'?p:f==='0'?p&&d===T:f==='1'?p&&d===M:f==='7'?p&&d>=T&&d<=W:f==='late'?rsLate(r):f==='r'?r.status==='r':f==='c'?/[cn]/.test(r.status):p&&!r.tsd))&&(!q||[r.num,r.first,r.last,rsName(r),r.conf,r.phone,r.ra,r.tsd].join(' ').toLowerCase().includes(q)||(nq.length>2&&normP([r.phone,r.num,r.conf].join('|')).includes(nq)))}).sort((a,b)=>a.out<b.out?-1:a.out>b.out?1:0)}
+function rsByCls(L){const m={};L.forEach(r=>m[r.cls]=(m[r.cls]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' '+n).join(' · ')}
+function rsList(){const L=rsSel();$('rs-count').textContent=L.length+' de '+S.resv.length+' reservaciones';const P=L.filter(r=>r.status==='p');$('rs-sum').innerHTML=P.length?`<b>${P.length} por recoger:</b> ${esc(rsByCls(P))}`:'';
+  let day='';$('rs-list').innerHTML=L.map(r=>{const i=esc(r.id),d=r.out.slice(0,10),h=d!==day?`<h3 style="margin:12px 0 5px">${d===dayPlus(0)?'Hoy ':d===dayPlus(1)?'Mañana ':''}${fmtD(d)}</h3>`:'';day=d;const p=r.status==='p';
+    return h+`<div class="nc ${r.status==='r'?'done':rsLate(r)?'urg':''}"><div class="h"><b style="font-size:16px">${fmtT(r.out)} · ${esc(rsName(r))}</b><span class="st st-open">${esc(r.cls)}</span><span class="st st-${{p:'renta',r:'disp',c:'void',n:'void'}[r.status]}">${RS_ST[r.status]}</span>${rsLate(r)?'<span class="st st-over">ATRASADA</span>':''}<span class="note-s" style="margin-left:auto">${esc(r.num)} · ${esc(br(r.loc).name)} · ${esc(r.agent)}</span></div>
+    <div style="font-size:14px;margin-top:3px">${[`Devuelve <b>${fmtDT(r.due)}</b>${r.rloc&&r.rloc!==r.loc?' en '+esc(br(r.rloc).name):''}`,`Tel. <b>${esc(r.phone)}</b>`,r.rate?`<b>${money(r.rate)}</b> diario`:'',r.conf&&`Conf. <b>${esc(r.conf)}</b>`,r.db&&`Prepagó ${esc(r.db)}`].filter(Boolean).join(' &nbsp;·&nbsp; ')}</div>${r.note?`<div class="x">${esc(r.note)}</div>`:''}${r.why?`<div class="note-s">Motivo: ${esc(r.why)}</div>`:''}
+    ${r.log.map(x=>`<div class="note-s">↳ ${fmtDT(x.t)} ${esc(x.a)}: ${esc(x.m)}</div>`).join('')}
+    <div class="b">${p?`<button class="bb o" onclick="rsOpen('${i}')">Abrir contrato</button><button class="gb" onclick="rsEd('${i}')">Editar</button><button class="gb" onclick="rsEnd('${i}','c')">Cancelar</button><button class="gb" onclick="rsEnd('${i}','n')">No-show</button>`:r.status==='r'?`<button class="gb" onclick="openRA('${esc(r.ra)}')">Ver ${esc(r.ra)}</button>`:`<button class="gb" onclick="rsBack('${i}')">Reactivar</button>`}
+    ${p||r.tsd?`<input class="tin" style="width:170px;margin-left:auto" value="${esc(r.tsd||'')}" placeholder="# TSD al pasarla" aria-label="# TSD de ${esc(r.num)}" onchange="rsTSD('${i}',this.value)">`:''}</div></div>`}).join('')||'<p class="note-s">No hay reservaciones con ese filtro.</p>'}
+function rsTSD(id,v){const r=rsGet(id);if(!r)return;r.tsd=v.trim();r.updatedAt=Date.now();save();toast(v?'Marcada como entrada en TSD':'Marcada pendiente')}
+function rsEd(id){const r=rsGet(id);if(!r||r.status!=='p')return;rsNew();rsEdit=id;$('rs-loc').value=r.loc;RS_K.forEach(k=>{const e=$('rs-'+k);if(e.tagName==='SELECT'&&r[k]&&![...e.options].some(o=>o.value===r[k]))e.add(new Option(r[k]));e.value=r[k]||''});$('rs-rate').value=r.rate||'';$('rs-title').textContent='Editando '+r.num;$('rs-save').textContent='Guardar cambios';rsEst();window.scrollTo(0,0)}
+function rsEnd(id,st){const r=rsGet(id);if(!r)return;gen(st==='c'?'Cancelar '+r.num:'No-show '+r.num,`<p>${esc(rsName(r))} · ${fmtDT(r.out)}</p><input id="g-w" class="tin" style="width:100%;height:32px" placeholder="${st==='c'?'Motivo de la cancelación':'Nota (opcional)'}">`,()=>{const w=$('g-w').value.trim(),x=rsGet(id);if(!x||x.status!=='p'){toast('La reservación cambió en otra computadora');rsList();return}if(st==='c'&&!w){toast('Falta el motivo. No se canceló.');return}rsSet(x,st,RS_ST[st]+(w?': '+w:''),{why:w});save();rsList();toast(x.num+' — '+RS_ST[st])});setTimeout(()=>$('g-w').focus(),60)}
+function rsBack(id){const r=rsGet(id);if(!r)return;rsSet(r,'p','Reactivada',{why:'',ra:''});save();rsList();toast(r.num+' está pendiente otra vez')}
+function rsOpen(id){const r=rsGet(id);if(!r)return;if(r.status!=='p'){toast(r.num+' ya está '+RS_ST[r.status].toLowerCase()+(r.ra?' en '+r.ra:''));rsList();return}
+  if(r.loc!==S.cfg.loc&&!confirm(`Esta reservación es de ${brLabel(r.loc)} y esta computadora está en ${brLabel(S.cfg.loc)}. ¿Abrir el contrato en ${brLabel(S.cfg.loc)}?`))return;
+  if(r.out.slice(0,10)>dayPlus(0)&&!confirm(`El recogido es el ${fmtDT(r.out)}. ¿Abrir el contrato ahora?`))return;
+  const was=cur;newRA(true);if(cur===was)return;const c=cur;c.resv={id:r.id,num:r.num};
+  Object.assign(c.m,{first:r.first,last:r.last,hphone:r.phone,email:r.email||'',conf:r.conf||'',cls:r.cls,rloc:r.rloc&&r.rloc!==S.cfg.loc?r.rloc:'',src:r.src||''});c.cls=r.cls;c.rate=mkRate(r.rate);c.rate.incl=r.db?1:0;c.db={name:r.db||'',cap:0};
+  if(new Date(r.due)>new Date(c.out.dt))c.due.dt=r.due;c._dirty=true;fillForm();toast('Datos de '+r.num+' copiados. Falta la licencia, la dirección, la tarjeta y el carro.')}
+function rsPrint(){const L=rsSel();doPrint(`<div class="pc" style="font-size:11px"><style>@page{size:letter landscape}</style><h2 style="margin:0 0 4px">Reservaciones de contingencia (${esc($('rs-f').selectedOptions[0].text)})</h2><p>${fmtDT(new Date())} · ${L.length} reservaciones · ${esc(rsByCls(L.filter(r=>r.status==='p')))}</p><table><tr>${['Recogido','Cliente','Teléfono','Categoría','Devolución','Tarifa','#','Confirmación','Status','Notas'].map(x=>`<th style="width:auto">${x}</th>`).join('')}</tr>${L.map(r=>`<tr>${[fmtDT(r.out),rsName(r),r.phone,r.cls,fmtDT(r.due),r.rate?money(r.rate):'',r.num,r.conf,RS_ST[r.status]+(r.ra?' '+r.ra:''),r.note].map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`)}
+function rsCSV(){const H=['Reservacion','Status','Localidad','Recogido','Devolucion','Devuelve_en','Nombre','Apellido','Telefono','Email','Categoria','Tarifa_diaria','Source','Confirmacion','Direct_Bill','Notas','Contrato','Motivo','TSD','Tomada_por','Creada'];dl(`contingencia_reservaciones_${stamp()}.csv`,'\ufeff'+[H.join(','),...rsSel().map(r=>[r.num,RS_ST[r.status],r.loc,r.out,r.due,r.rloc||r.loc,r.first,r.last,r.phone,r.email,r.cls,r.rate||'',r.src,r.conf,r.db,r.note,r.ra,r.why,r.tsd,r.agent,fmtDT(r.createdAt)].map(csvQ).join(','))].join('\n'),'text/csv')}
+
+/* ===================== CONTRATOS POR TABLILLA =====================
+   Un contrato con Vehicle Exchange sale en cada tablilla que tuvo, con las fechas y millas de ese carro */
+const tbOn=new Set();['tb-q','tb-f','tb-loc'].forEach(i=>$(i).addEventListener('input',()=>tbDraw()));
+function tbData(){const G={},put=(pl,o)=>{const k=normP(pl);if(!k)return;const g=G[k]=G[k]||{k,plate:fmtPlate(pl),veh:'',L:[]};if(o.veh)g.veh=o.veh;g.L.push(o)};
+  S.contracts.forEach(c=>{const V=c.vx||[],n=V.length;[...V.map(v=>v.from),c.unit].forEach((u,i)=>{const last=i===n;put(u.plate,{c,i,veh:uName(u),st:c.status==='void'?'void':c.status==='closed'?'closed':last?(isOver(c)?'over':'open'):'closed',vx:n?(last?'cambió de '+V[n-1].from.plate:'cambió a '+V[i].to.plate):'',a:i?V[i-1].dt:c.out.dt,b:last?(c.in?c.in.dt:null):V[i].dt,ma:last?c.out.miles:u.miOut,mb:last?(c.in?c.in.miles:null):u.miIn})})});
+  S.checkins.forEach(x=>put(x.plate,{x,veh:x.model,st:'ci',a:null,b:x.dt,ma:null,mb:x.miles}));
+  return Object.values(G).map(g=>{g.L.sort((p,q)=>new Date(p.a||p.b)-new Date(q.a||q.b));let pr=null;g.L.forEach(o=>{o.w='';if(o.st==='void')return;if(pr&&o.a){if(!pr.b)o.w='el contrato anterior sigue abierto';else if(new Date(pr.b)>new Date(o.a)){o.w='sale antes de que regrese el anterior';const f=plus1(pr.b);if(o.c&&new Date(f)<new Date(o.b||o.c.due.dt)&&new Date(f)<=new Date(Date.now()+9e5))o.fix=f}else if(o.ma!=null&&pr.mb!=null&&+o.ma<+pr.mb)o.w='sale con menos millas que las del regreso anterior'}pr=o});
+    const V=g.L.filter(o=>o.c&&o.st!=='void');g.n=new Set(V.map(o=>o.c.ra)).size;g.p=new Set(V.filter(o=>!o.c.tsd).map(o=>o.c.ra)).size;g.w=g.L.filter(o=>o.w).length;return g})}
+function tbSel(){const q=$('tb-q').value.trim().toLowerCase(),nq=normP(q),f=$('tb-f').value,l=$('tb-loc').value;
+  return tbData().filter(g=>(!l||g.L.some(o=>(o.c||o.x).loc===l))&&(!f||(f==='2'?g.n>1:f==='tsd'?g.p>0:g.w>0))&&(!q||(nq&&g.k.includes(nq))||g.L.some(o=>(o.c?[o.c.ra,renterName(o.c),o.c.m.last,o.c.tsd,o.c.m.conf]:[o.x.tsdRA,o.x.name]).join(' ').toLowerCase().includes(q)))).sort((a,b)=>b.n-a.n||(a.plate<b.plate?-1:1))}
+function renderTb(){const l=$('tb-loc'),v=l.value;l.innerHTML='<option value="">Todas las localidades</option>'+locOptions(v);l.value=v;tbDraw()}
+const tbPill=o=>o.st==='ci'?'<span class="st st-renta">CONTRATO DE TSD</span>':`<span class="st st-${o.st}">${{open:'OPEN',over:'OVERDUE',closed:'CLOSED',void:'VOID'}[o.st]}</span>`;
+function tbDraw(){const L=tbSel(),q=$('tb-q').value.trim(),n=L.reduce((s,g)=>s+g.n,0);$('tb-count').textContent=`${L.length} tablillas · ${n} contratos`;
+  $('tb-list').innerHTML=L.map(g=>{const on=tbOn.has(g.k)||(q&&L.length<=3);return `<div class="nc ${g.w?'urg':g.n&&!g.p?'done':''}" style="padding:7px 12px"><div class="h" style="cursor:pointer" onclick="tbTog('${g.k}')"><span>${on?'▼':'▶'}</span><b style="font-size:16px">${esc(g.plate)}</b><span>${esc(g.veh)}</span><b style="margin-left:auto">${g.n} contrato${g.n===1?'':'s'}</b><span class="note-s">${g.n?(g.p?g.p+' por pasar a TSD':'todos en TSD'):'solo check-in de TSD'}${g.w?` · <b style="color:#c00">${g.w} por revisar</b>`:''}</span></div>`+
+    (on?`<div style="overflow-x:auto;margin-top:6px"><table class="grid"><tr><th></th><th>Contrato</th><th>Status</th><th>Cliente</th><th>Confirmación</th><th>Salió</th><th>Regresó</th><th class="num">Millas</th><th># TSD</th><th></th></tr>${g.L.map((o,i)=>{const c=o.c;return `<tr><td>${i+1}</td><td><b>${esc(c?c.ra:o.x.tsdRA||'(sin número)')}</b>${o.vx?`<div class="note-s">${esc(o.vx)}</div>`:''}</td><td>${tbPill(o)}</td><td>${esc(c?c.m.last+', '+c.m.first:o.x.name)}</td><td>${esc(c?c.m.conf||'':'')}</td><td>${o.a?fmtDT(o.a):'en TSD'}${o.w?`<div style="color:#c00;font-size:12px">⚠ ${o.w}${o.fix?` <button class="gb" onclick="tbFix('${esc(c.ra)}',${o.i},'${o.fix}','${o.a}')">Cambiar a ${fmtT(o.fix)}</button>`:''}</div>`:''}</td><td>${o.b?fmtDT(o.b):o.st==='void'?'—':'vence '+fmtDT(c.due.dt)}</td><td class="num">${o.ma??'—'} – ${o.mb??'—'}</td><td>${c?(o.st==='void'?'—':`<input class="tin" style="width:140px;${c.tsd?'':'border-color:#FF5000'}" value="${esc(c.tsd||'')}" placeholder="pendiente" aria-label="# TSD de ${esc(c.ra)}" onchange="setTSD('${esc(c.ra)}',this.value);setTimeout(tbDraw,0)">`):(o.x.tsdDone?'cerrado':'por cerrar en TSD')}</td><td>${c?`<button class="gb" onclick="openRA('${esc(c.ra)}')">Abrir</button>`:''}</td></tr>`}).join('')}</table></div>`:'')+'</div>'}).join('')||'<p class="note-s">No hay contratos con ese filtro.</p>'}
+function tbFix(ra,i,f,was){const c=S.contracts.find(x=>x.ra===ra);if(!c)return;if((i?c.vx[i-1].dt:c.out.dt)!==was){toast('Ese contrato cambió. Revisa otra vez.');tbDraw();return}
+  if(!confirm(`${ra}: cambiar la salida de ${fmtDT(was)} a ${fmtDT(f)}. Los cargos no cambian. ¿Seguir?`))return;
+  if(i)c.vx[i-1].dt=f;else c.out.dt=f;c.updatedAt=Date.now();evt(c,`Hora de salida corregida: ${fmtDT(was)} → ${fmtDT(f)} (la unidad no había regresado)`);if(cur&&cur.ra===ra)cur=JSON.parse(JSON.stringify(c));save();tbDraw();toast(ra+' corregido')}
+function tbTog(k){tbOn.has(k)?tbOn.delete(k):tbOn.add(k);tbDraw()}
+function tbAll(v){tbSel().forEach(g=>v?tbOn.add(g.k):tbOn.delete(g.k));tbDraw()}
+const tbStat=o=>o.st==='ci'?'CONTRATO DE TSD':o.st.toUpperCase();
+function tbPrint(){const L=tbSel();doPrint(`<div class="pc" style="font-size:10px"><style>@page{size:letter landscape}</style><h2 style="margin:0 0 4px">Contratos por tablilla</h2><p>${fmtDT(new Date())} · ${L.length} tablillas · ${L.reduce((s,g)=>s+g.n,0)} contratos</p>${L.map(g=>`<div style="break-inside:avoid;margin-bottom:9px"><b style="font-size:12px">${esc(g.plate)}</b> ${esc(g.veh)} — ${g.n} contrato${g.n===1?'':'s'}<table>${g.L.map((o,i)=>`<tr>${[i+1,(o.c?o.c.ra:o.x.tsdRA||'sin número')+(o.vx?' ('+o.vx+')':''),tbStat(o),o.c?o.c.m.last+', '+o.c.m.first:o.x.name,o.c?o.c.m.conf||'':'',o.a?fmtDT(o.a):'en TSD',o.b?fmtDT(o.b):o.st==='void'?'—':'vence '+fmtDT(o.c.due.dt),(o.ma??'—')+' – '+(o.mb??'—'),'TSD: '+(o.c&&o.c.tsd||'____________'),o.w].map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`).join('')}</div>`)}
+function tbCSV(){const H=['Tablilla','Vehiculo','Contratos_de_la_tablilla','Orden','Contrato','Status','Cliente','Confirmacion','Localidad','Salio','Regreso','Vence','Millas_salida','Millas_regreso','Vehicle_Exchange','TSD','Revisar'];dl(`contingencia_por_tablilla_${stamp()}.csv`,'\ufeff'+[H.join(','),...tbSel().flatMap(g=>g.L.map((o,i)=>[g.plate,g.veh,g.n,i+1,o.c?o.c.ra:o.x.tsdRA,tbStat(o),o.c?o.c.m.last+', '+o.c.m.first:o.x.name,o.c?o.c.m.conf:'',(o.c||o.x).loc,o.a||'',o.b||'',o.c?o.c.due.dt:'',o.ma??'',o.mb??'',o.vx,o.c?o.c.tsd||'':o.x.tsdDone?'cerrado':'',o.w].map(csvQ).join(',')))].join('\n'),'text/csv')}
+const goHash=()=>{const h={'#notas':'notas','#reservaciones':'rs'}[location.hash];if(h)go(h)};window.addEventListener('hashchange',goHash);
 
 /* Categoría según el modelo */
 const FC_C=[['ECAR','Mirage'],['CCAR','Rio'],['EDAR',''],['ICAR','Versa, Corolla'],['SCAR','Elantra, Sentra, Soul, Forte'],['FCAR','K4, Sonata'],['CFAR','Venue, Outlander Sport, Kicks, Kona, Trax'],['IFAR','Tucson, Eclipse Cross, Rogue'],['FFAR','Santa Fe, Outlander 7, Pathfinder, Palisade'],['GFAR','Durango'],['JFAR','Wrangler'],['MVAR','Carnival, Pacifica, Voyager'],['LFAR','QX50'],['LFAN','QX60, MDX'],['PFAR','Tahoe, Yukon, Expedition'],['FVAR','Transit'],['PPAR','Ram 1500'],['SPAR','Tacoma']];
@@ -1630,8 +1756,8 @@ const CL={tok:null,exp:0,priv:false,busy:false,again:false,es:null,lead:false,t:
 const lsG=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch(e){return null}},lsS=(k,v)=>{try{v===null?localStorage.removeItem(KEY+k):localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}};
 const hsh=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=a*33^c;b=b*33^c}return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length};
 const uniq=(a,b)=>{const m=new Set((a||[]).map(x=>JSON.stringify(x)));return [...(a||[]),...(b||[]).filter(x=>!m.has(JSON.stringify(x)))]};
-const TT={c:{list:()=>S.contracts,id:x=>x.ra},k:{list:()=>S.checkins,id:x=>x.id},f:{list:()=>S.fleet,id:x=>normP(x.plate)},n:{list:()=>S.notes,id:x=>x.id}};
-function clMeta(){const m=lsG('_sync');return {c:{},k:{},f:{},n:{},...(m&&m.did===S.cfg.did?m:{did:S.cfg.did})}}
+const TT={c:{list:()=>S.contracts,id:x=>x.ra},k:{list:()=>S.checkins,id:x=>x.id},f:{list:()=>S.fleet,id:x=>normP(x.plate)},n:{list:()=>S.notes,id:x=>x.id},r:{list:()=>S.resv,id:x=>x.id}};
+function clMeta(){const m=lsG('_sync');return {c:{},k:{},f:{},r:{},n:{},...(m&&m.did===S.cfg.did?m:{did:S.cfg.did})}}
 function clSet(st,txt){lsS('_cs',{st,txt,at:Date.now()});cloudPaint()}
 function cloudPaint(){const c=lsG('_cs'),b=$('cloudBtn');const on=!!lsG('_tk');const t=!on?'☁ NO CONECTADO A LA NUBE — Conectar':(c?c.txt:'☁ Conectando…');b.textContent=t;b.style.cssText='font-weight:700;padding:2px 9px;border-radius:10px;text-decoration:none;'+(on&&c&&c.st==='ok'?'background:#0a7a2f;color:#fff':on&&c&&c.st==='up'?'background:#fff;color:#1A1A1A':'background:#c00;color:#fff')}
 function cloudOpen(){const on=!!lsG('_tk');const c=lsG('_cs');$('cl-form').style.display=on?'none':'';$('cl-go').style.display=on?'none':'';$('cl-out').style.display=on?'':'none';$('cl-err').textContent='';$('cl-pw').value='';
@@ -1687,10 +1813,11 @@ function clApply(t,id,r,ch){
   const dirty=loc&&(!m||m.h!==hsh(JSON.stringify(loc)));let use=rem;
   if(dirty&&rem&&hsh(r.json)!==hsh(JSON.stringify(loc))){
     if(t==='c'&&loc.createdAt!==rem.createdAt){ // dos contratos distintos con el mismo número: se renombra el de aquí
-      let n=2;while(S.contracts.some(x=>x.ra===id+'-'+n))n++;const nr=id+'-'+n;loc.ra=nr;evt(loc,'Número repetido en otra computadora: '+id+' → '+nr);loc.updatedAt=Date.now();S.fleet.forEach(u=>{if(u.ra===id&&normP(u.plate)===normP(loc.unit.plate))u.ra=nr;if(u.born===id)u.born=nr});
+      let n=2;while(S.contracts.some(x=>x.ra===id+'-'+n))n++;const nr=id+'-'+n;loc.ra=nr;evt(loc,'Número repetido en otra computadora: '+id+' → '+nr);loc.updatedAt=Date.now();S.fleet.forEach(u=>{if(u.ra===id&&normP(u.plate)===normP(loc.unit.plate))u.ra=nr;if(u.born===id)u.born=nr});S.resv.forEach(q=>{if(q.ra===id&&loc.resv&&loc.resv.id===q.id){q.ra=nr;q.updatedAt=Date.now()}});
       if(cur&&cur.ra===id&&cur.createdAt===loc.createdAt){cur.ra=nr;if(curView==='ra')fillForm()}if(retC&&retC.ra===id&&retC.createdAt===loc.createdAt){retC.ra=nr;$('r-ra').value=nr}
       arr.push(rem);alert('El contrato '+id+' de '+renterName(loc)+' tenía el mismo número que otro. Ahora es '+nr+'. Escribe el número nuevo en la copia impresa.');
     }else if(t==='c'){use=clMerge(loc,rem);arr[i]=use}
+    else if(t==='r')use=arr[i]=rsMerge(loc,rem);
     else if(t==='n'){use=(loc.updatedAt||0)>(rem.updatedAt||0)?loc:rem;use.log=uniq((use===loc?rem:loc).log,use.log).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:0);{const o=use===loc?rem:loc;if(o.text!==use.text)use.log.push({t:iso(new Date(o.updatedAt)),a:'OTRA COMPUTADORA',m:'También escribió: '+o.text})}use=arr[i]=JSON.parse(JSON.stringify(use))}
     else{use=(loc.updatedAt||0)>(rem.updatedAt||0)?loc:rem;arr[i]=use}
   }else if(!rem){if(i>=0&&!dirty)arr.splice(i,1)}
@@ -1700,7 +1827,7 @@ function clMerge(a,b){const rk=c=>c.status==='open'?1:2;const w=rk(a)!==rk(b)?(r
   if(vxN(o)>vxN(w))vxCopy(c,o);
   c.txns=uniq(w.txns,o.txns);c.notesList=uniq(w.notesList,o.notesList);c.adj=uniq(w.adj,(o.adj||[]).filter(x=>x.code!=='RESERVA'));c.events=uniq(w.events,o.events).sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);c.sig=w.sig||o.sig||'';c.tsd=w.tsd||o.tsd||'';
   if(c.status==='closed'&&c.in)c.final=recomputeFinal(c);else if(c.status==='open')c.est=compute(c,c.out.dt,c.due.dt);evt(c,'Unido con cambios de otra computadora');c.updatedAt=Date.now();return c}
-function clRefresh(ch){save(false);if(curView==='notas'&&ch.some(x=>x[0]==='n'))notasList();
+function clRefresh(ch){save(false);if(curView==='notas'&&ch.some(x=>x[0]==='n'))notasList();if(curView==='rs'&&ch.some(x=>x[0]==='r'))rsList();if(curView==='tb'&&!(document.activeElement&&document.activeElement.closest('#tb-list')))tbDraw();
   ch.filter(x=>x[0]==='c').forEach(([,id])=>{const n=S.contracts.find(x=>x.ra===id);if(!n)return;
     if(cur&&cur.ra===id&&JSON.stringify(cur)!==JSON.stringify(n)){if(cur._edit&&n.status==='open'){['txns','notesList','events','adj'].forEach(k=>cur[k]=uniq(cur[k],n[k]));if(vxN(n)>vxN(cur)){readForm();vxCopy(cur,n);if(curView==='ra')fillForm()}toast('Otra computadora cambió '+id+'. Revisa antes de guardar.')}else{if(cur._edit)toast(id+' fue cerrado o anulado en otra computadora.');cur=JSON.parse(JSON.stringify(n));if(curView==='ra')fillForm()}}
     if(retKind==='c'&&retC&&retC.ra===id&&curView==='ret'){if(n.status!=='open'){toast(id+' ya fue cerrado o anulado en otra computadora.');openReturn()}else if(vxN(n)>vxN(retC)){toast('A '+id+' le hicieron un Vehicle Exchange. Verifica el carro y las millas.');retReset();loadRet(id)}else{['txns','notesList','events','adj'].forEach(k=>retC[k]=JSON.parse(JSON.stringify(n[k]||[])));calcRet()}}});
@@ -1717,7 +1844,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{}); // pide al navegador no borrar los datos por falta de espacio
 // otra pestaña de esta computadora guardó algo: usar esos datos para no pisarlos
-window.addEventListener('storage',e=>{if(e.key===KEY+'_cs')return cloudPaint();if(e.key===KEY+'_tk'){CL.tok=null;CL.priv=false;return cloudKick()}if(e.key!==KEY||!e.newValue)return;cloudKick();try{S=JSON.parse(e.newValue)}catch(_){return}S.notes=S.notes||[];if(curView==='notas')notasList();bar();renderAB();if(curView==='home')renderHome();if(curView==='list')renderList();if(curView==='fleet')renderFleet()});
+window.addEventListener('storage',e=>{if(e.key===KEY+'_cs')return cloudPaint();if(e.key===KEY+'_tk'){CL.tok=null;CL.priv=false;return cloudKick()}if(e.key!==KEY||!e.newValue)return;cloudKick();try{S=JSON.parse(e.newValue)}catch(_){return}S.notes=S.notes||[];S.resv=S.resv||[];if(curView==='notas')notasList();if(curView==='rs')rsList();if(curView==='tb')tbDraw();bar();renderAB();if(curView==='home')renderHome();if(curView==='list')renderList();if(curView==='fleet')renderFleet()});
 load();
 if(!S.cfg.did){S.cfg.did=Date.now().toString(36)+Math.random().toString(36).slice(2,8);save(false)}
 $('lockLogo').src=logo();
